@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607" crossorigin="anonymous"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Designators, values, nets and ERC | Free PCB Design Course (Beginner) | VIN Technologies</title>
+<meta name="description" content="Naming conventions that keep a design readable, annotation, no-connect flags and what each ERC message means.">
+<link rel="canonical" href="https://vintechnologies.co.in/pcb/beginner/nets-designators-erc/">
+<meta name="robots" content="index,follow">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/pcb/pcb.css?v=1">
+
+</head>
+<body data-page="lesson">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/gate/">Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/ugc-net/">UGC NET</a><a href="/pcb/" aria-current="page">PCB Course</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav><span id="acct" class="acct"></span></div></header>
+<main id="main" class="pcbm">
+<div class="lwrap"><aside class="lside"><div class="lsh">Beginner level</div><ol><li data-done="beginner/what-is-a-pcb"><a href="/pcb/beginner/what-is-a-pcb/"><span class="n">1</span>What is a PCB?</a></li><li data-done="beginner/design-workflow"><a href="/pcb/beginner/design-workflow/"><span class="n">2</span>The PCB design workflow</a></li><li data-done="beginner/components-and-packages"><a href="/pcb/beginner/components-and-packages/"><span class="n">3</span>Components, packages and datasheets</a></li><li data-done="beginner/first-schematic"><a href="/pcb/beginner/first-schematic/"><span class="n">4</span>Your first schematic</a></li><li data-done="beginner/nets-designators-erc" class=on><a href="/pcb/beginner/nets-designators-erc/"><span class="n">5</span>Designators, values, nets and ERC</a></li><li data-done="beginner/footprints-and-ratsnest"><a href="/pcb/beginner/footprints-and-ratsnest/"><span class="n">6</span>From schematic to PCB: footprints and ratsnest</a></li><li data-done="beginner/outline-and-placement"><a href="/pcb/beginner/outline-and-placement/"><span class="n">7</span>Board outline and component placement</a></li><li data-done="beginner/routing-basics"><a href="/pcb/beginner/routing-basics/"><span class="n">8</span>Routing your first tracks</a></li><li data-done="beginner/design-rules-drc"><a href="/pcb/beginner/design-rules-drc/"><span class="n">9</span>Design rules and DRC</a></li><li data-done="beginner/gerbers-and-ordering"><a href="/pcb/beginner/gerbers-and-ordering/"><span class="n">10</span>Gerbers, drill files, BOM and ordering your first board</a></li></ol></aside><article class="lesson">
+<nav class="crumb"><a href="/pcb/">PCB Design Course</a> › <a href="/pcb/beginner/">Beginner</a> › Designators, values, nets and ERC</nav>
+<h1>5. Designators, values, nets and ERC</h1><p class="lead">Naming conventions that keep a design readable, annotation, no-connect flags and what each ERC message means.</p>
+<div class="lmeta"><span>Beginner level</span><span>Lesson 5 of 10</span><span>About 15 min</span></div>
+<div class="obj"><h2>In this lesson you will</h2><ul><li>Use standard designator prefixes</li><li>Annotate a schematic</li><li>Mark unused pins as no-connect</li><li>Fix the common ERC errors</li></ul></div>
+<div class="lbody"><h3>Designator prefixes</h3>
+<table><tr><th>Prefix</th><th>Part</th><th>Prefix</th><th>Part</th></tr>
+<tr><td>R</td><td>Resistor</td><td>U</td><td>Integrated circuit</td></tr><tr><td>C</td><td>Capacitor</td><td>Q</td><td>Transistor / MOSFET</td></tr>
+<tr><td>L</td><td>Inductor</td><td>D</td><td>Diode / LED</td></tr><tr><td>J</td><td>Connector</td><td>SW</td><td>Switch</td></tr>
+<tr><td>Y</td><td>Crystal</td><td>F</td><td>Fuse</td></tr><tr><td>RV</td><td>Variable resistor</td><td>H</td><td>Mounting hole</td></tr></table>
+<p><b>Annotation</b> gives every part a unique number (R1, R2…). Unique designators are essential: the BOM, the silkscreen and the assembly drawing all rely on them.</p>
+<h3>Values</h3>
+<p>Write values the way a buyer will read them: <code>10k</code>, <code>4.7uF</code>, <code>100nF 50V X7R</code>. In professional work each part also gets a manufacturer part number (MPN).</p>
+<h3>Nets</h3>
+<p>Name important nets: <code>VCC</code>, <code>GND</code>, <code>RESET</code>, <code>SCK</code>. Named nets make the PCB much easier to route because you know what each ratsnest line is. Unnamed nets get automatic names such as <code>N$3</code>.</p>
+<h3>ERC messages and their fixes</h3>
+<ul>
+<li><b>Pin not connected</b>: wire it, or if it is deliberately unused, put a <b>no-connect flag</b> (press <b>Q</b>) on it.</li>
+<li><b>Net has only one pin</b>: usually a misspelt label (<code>VCC</code> vs <code>Vcc</code>) or a wire that stops short.</li>
+<li><b>Duplicate designator</b>: run <b>Annotate</b> or rename one part.</li>
+<li><b>No footprint</b>: pick one in Properties, or the part will not appear on the PCB.</li>
+</ul>
+<div class="note"><b>Unused inputs are not harmless.</b> A floating CMOS input can oscillate and waste power. In real designs tie unused logic inputs high or low; only mark a pin no-connect when the datasheet says it may float (unused outputs, "NC" pins).</div></div>
+<h2 id="steps">Step-by-step</h2><ol class="lsteps"><li>Open <a href='/pcb/studio/?template=atmega'>the ATmega starter project</a> and look at the small blue ✕ marks: those are no-connect flags on unused I/O pins.</li><li>Select one ✕ and press <b>Del</b>. Run <b>Check (ERC)</b>: the pin is now reported as unconnected. Press <b>Ctrl+Z</b> to undo.</li><li>Select the label <code>LED_A</code> next to R2 and rename it <code>LED_B</code>. Run ERC again and read the 'only one pin' warnings. Undo.</li><li>Place a new resistor, change its designator to <code>R1</code> (already used) and see the error. Fix it with <b>Annotate</b>.</li></ol>
+<div class="practice"><div><b>Practise in VIN PCB Studio</b><p>Break and repair the ATmega schematic three different ways using ERC.</p></div><a class="btn primary" href="/pcb/studio/?template=atmega&amp;tab=sch" target="_blank" rel="noopener">Open the studio</a></div>
+<h2 id="quiz">Check your understanding</h2><div class="quiz" data-quiz="[{&quot;q&quot;: &quot;Which prefix is used for an integrated circuit?&quot;, &quot;o&quot;: [&quot;IC&quot;, &quot;U&quot;, &quot;Q&quot;, &quot;X&quot;], &quot;a&quot;: 1, &quot;why&quot;: &quot;U is the standard prefix for ICs; Q is for transistors.&quot;}, {&quot;q&quot;: &quot;ERC reports &#x27;net VCC has only one pin&#x27;. The most likely cause is…&quot;, &quot;o&quot;: [&quot;A misspelt or missing label/wire&quot;, &quot;Wrong footprint&quot;, &quot;The track is too thin&quot;, &quot;A missing via&quot;], &quot;a&quot;: 0, &quot;why&quot;: &quot;Something that should join VCC is not connected, often a label spelt differently.&quot;}, {&quot;q&quot;: &quot;When is a no-connect flag appropriate?&quot;, &quot;o&quot;: [&quot;On any pin you are too busy to wire&quot;, &quot;On a pin the datasheet allows to be left open&quot;, &quot;On ground pins&quot;, &quot;On power pins&quot;], &quot;a&quot;: 1, &quot;why&quot;: &quot;Only where floating is allowed; tie unused CMOS inputs to a fixed level instead.&quot;}, {&quot;q&quot;: &quot;Why must designators be unique?&quot;, &quot;o&quot;: [&quot;The schematic will not print&quot;, &quot;BOM, silkscreen and assembly rely on them&quot;, &quot;The autorouter needs them for speed&quot;, &quot;It is only a style rule&quot;], &quot;a&quot;: 1, &quot;why&quot;: &quot;Every downstream document refers to parts by designator.&quot;}]"></div>
+<div class="take"><h2>Key takeaways</h2><ul><li>Standard prefixes: R C L D Q U J SW Y F.</li><li>Name your important nets.</li><li>Every ERC message points to a real mistake until proven otherwise.</li></ul></div>
+<div class="lnav"><a class="btn" href="/pcb/beginner/first-schematic/">← Your first schematic</a><button class="btn green" data-complete="beginner/nets-designators-erc">Mark lesson complete</button><a class="btn primary" href="/pcb/beginner/footprints-and-ratsnest/">From schematic to PCB: footprints and ratsnest →</a></div>
+</article></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN TECHNOLOGIES · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/pcb/">PCB Course</a><a href="/pcb/studio/">PCB Studio</a><a href="/gate/">GATE Notes</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/pcb/refund/">Refunds</a></div></div></footer>
+<script>document.getElementById('year').textContent=new Date().getFullYear()</script>
+<script src="/pcb/config.js?v=2026-12-02"></script>
+<script src="/pcb/pcb.js?v=2026-12-02"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607" crossorigin="anonymous"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What is a PCB? | Free PCB Design Course (Beginner) | VIN Technologies</title>
+<meta name="description" content="The layers of a printed circuit board, through-hole versus surface-mount parts, and why boards replaced point-to-point wiring.">
+<link rel="canonical" href="https://vintechnologies.co.in/pcb/beginner/what-is-a-pcb/">
+<meta name="robots" content="index,follow">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/pcb/pcb.css?v=1">
+
+</head>
+<body data-page="lesson">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/gate/">Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/ugc-net/">UGC NET</a><a href="/pcb/" aria-current="page">PCB Course</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav><span id="acct" class="acct"></span></div></header>
+<main id="main" class="pcbm">
+<div class="lwrap"><aside class="lside"><div class="lsh">Beginner level</div><ol><li data-done="beginner/what-is-a-pcb" class=on><a href="/pcb/beginner/what-is-a-pcb/"><span class="n">1</span>What is a PCB?</a></li><li data-done="beginner/design-workflow"><a href="/pcb/beginner/design-workflow/"><span class="n">2</span>The PCB design workflow</a></li><li data-done="beginner/components-and-packages"><a href="/pcb/beginner/components-and-packages/"><span class="n">3</span>Components, packages and datasheets</a></li><li data-done="beginner/first-schematic"><a href="/pcb/beginner/first-schematic/"><span class="n">4</span>Your first schematic</a></li><li data-done="beginner/nets-designators-erc"><a href="/pcb/beginner/nets-designators-erc/"><span class="n">5</span>Designators, values, nets and ERC</a></li><li data-done="beginner/footprints-and-ratsnest"><a href="/pcb/beginner/footprints-and-ratsnest/"><span class="n">6</span>From schematic to PCB: footprints and ratsnest</a></li><li data-done="beginner/outline-and-placement"><a href="/pcb/beginner/outline-and-placement/"><span class="n">7</span>Board outline and component placement</a></li><li data-done="beginner/routing-basics"><a href="/pcb/beginner/routing-basics/"><span class="n">8</span>Routing your first tracks</a></li><li data-done="beginner/design-rules-drc"><a href="/pcb/beginner/design-rules-drc/"><span class="n">9</span>Design rules and DRC</a></li><li data-done="beginner/gerbers-and-ordering"><a href="/pcb/beginner/gerbers-and-ordering/"><span class="n">10</span>Gerbers, drill files, BOM and ordering your first board</a></li></ol></aside><article class="lesson">
+<nav class="crumb"><a href="/pcb/">PCB Design Course</a> › <a href="/pcb/beginner/">Beginner</a> › What is a PCB?</nav>
+<h1>1. What is a PCB?</h1><p class="lead">The layers of a printed circuit board, through-hole versus surface-mount parts, and why boards replaced point-to-point wiring.</p>
+<div class="lmeta"><span>Beginner level</span><span>Lesson 1 of 10</span><span>About 15 min</span></div>
+<div class="obj"><h2>In this lesson you will</h2><ul><li>Name the layers of a standard two-layer PCB</li><li>Tell a through-hole part from a surface-mount part</li><li>Explain why a PCB beats a breadboard for a finished product</li></ul></div>
+<div class="lbody"><p>A <b>printed circuit board (PCB)</b> holds electronic parts in place and connects them with copper paths instead of wires. Almost every electronic product, from a phone charger to a satellite, is built on one.</p>
+<h3>The layers of a two-layer board</h3>
+<p>Look at a typical green board edge-on and you would see a sandwich:</p>
+<ol>
+<li><b>Substrate (core)</b>: usually <i>FR-4</i>, a glass-fibre cloth soaked in epoxy. It is rigid, does not burn easily (FR = flame retardant) and insulates. The most common thickness is <b>1.6 mm</b>.</li>
+<li><b>Copper</b>: a thin foil on each side. Copper thickness is given in ounces per square foot: <b>1 oz ≈ 35 µm</b>. The unwanted copper is etched away, leaving <i>tracks</i> (also called traces) and <i>pads</i>.</li>
+<li><b>Solder mask</b>: the green (or blue, black, red) lacquer. It covers the tracks so solder cannot bridge them, and leaves the pads open.</li>
+<li><b>Silkscreen</b>: white printing on top of the mask: part outlines, designators such as R1 or U2, the board name, polarity marks.</li>
+</ol>
+<p>Holes drilled through the board are <b>plated</b> with copper inside, so a hole can carry a signal from the top copper to the bottom copper. A small plated hole used only to change layers is a <b>via</b>.</p>
+<figure class="fig"><svg viewBox="0 0 520 150" role="img" aria-label="Cross-section of a two-layer PCB">
+<rect x="20" y="60" width="480" height="40" fill="#cfc29a"/><text x="260" y="85" text-anchor="middle" font-size="13">FR-4 core 1.6 mm</text>
+<rect x="60" y="52" width="110" height="8" fill="#c87533"/><rect x="250" y="52" width="70" height="8" fill="#c87533"/><rect x="380" y="52" width="90" height="8" fill="#c87533"/>
+<rect x="20" y="44" width="230" height="8" fill="#2e7d32" opacity=".85"/><rect x="330" y="44" width="170" height="8" fill="#2e7d32" opacity=".85"/>
+<rect x="60" y="100" width="300" height="8" fill="#c87533"/><rect x="20" y="108" width="480" height="8" fill="#2e7d32" opacity=".85"/>
+<rect x="268" y="52" width="6" height="56" fill="#c87533"/><rect x="296" y="52" width="6" height="56" fill="#c87533"/>
+<text x="100" y="35" font-size="12">solder mask</text><text x="255" y="35" font-size="12">exposed pad</text><text x="400" y="35" font-size="12">track (copper)</text>
+<text x="300" y="140" font-size="12">plated hole joins top and bottom copper</text>
+</svg></figure>
+<h3>Through-hole and surface-mount</h3>
+<p><b>Through-hole (THT)</b> parts have wire legs that pass through drilled holes and are soldered on the other side. They are strong and easy to hand-solder: ideal for a first board, for connectors and for parts that get pulled or heated.</p>
+<p><b>Surface-mount (SMD/SMT)</b> parts sit on flat pads on the surface. They are much smaller, cheaper to assemble by machine and better at high frequency. Most modern boards are mainly SMD.</p>
+<h3>Why not just use a breadboard?</h3>
+<table><tr><th></th><th>Breadboard</th><th>Perfboard</th><th>PCB</th></tr>
+<tr><td>Build time</td><td>Minutes</td><td>Hours</td><td>Days (to manufacture)</td></tr>
+<tr><td>Reliability</td><td>Poor: loose contacts</td><td>Fair</td><td>Excellent</td></tr>
+<tr><td>Repeatable</td><td>No</td><td>No</td><td>Yes: 1 or 10,000 identical boards</td></tr>
+<tr><td>High-speed / RF</td><td>No</td><td>Poor</td><td>Yes, when designed for it</td></tr></table>
+<p>Use a breadboard to <i>try</i> a circuit and a PCB to <i>build</i> it.</p></div>
+<h2 id="steps">Step-by-step</h2><ol class="lsteps"><li>Pick up any old electronic gadget board (a dead charger or remote is fine) and find the solder mask, silkscreen, pads, tracks and vias.</li><li>Hold it up to a bright light: thin tracks and vias become visible through the FR-4.</li><li>Open <a href='/pcb/studio/?template=555&amp;tab=3d'>VIN PCB Studio's board view</a> and compare the picture with the real board.</li><li>Switch between <i>Top side</i> and <i>Bottom side</i> in the board view and notice the plated holes appear on both.</li></ol>
+<div class="practice"><div><b>Practise in VIN PCB Studio</b><p>Look at the finished 555 flasher board in the board view and name every layer you can see.</p></div><a class="btn primary" href="/pcb/studio/?template=555&amp;tab=3d" target="_blank" rel="noopener">Open the studio</a></div>
+<h2 id="quiz">Check your understanding</h2><div class="quiz" data-quiz="[{&quot;q&quot;: &quot;What is the most common thickness of an FR-4 PCB?&quot;, &quot;o&quot;: [&quot;0.4 mm&quot;, &quot;1.6 mm&quot;, &quot;3.2 mm&quot;, &quot;6 mm&quot;], &quot;a&quot;: 1, &quot;why&quot;: &quot;1.6 mm (about 0.062 in) is the default thickness almost every fabricator offers.&quot;}, {&quot;q&quot;: &quot;1 oz copper is about how thick?&quot;, &quot;o&quot;: [&quot;3.5 µm&quot;, &quot;35 µm&quot;, &quot;350 µm&quot;, &quot;1 mm&quot;], &quot;a&quot;: 1, &quot;why&quot;: &quot;1 oz/ft² of copper is about 35 µm (1.37 mil) thick.&quot;}, {&quot;q&quot;: &quot;What does the solder mask do?&quot;, &quot;o&quot;: [&quot;Conducts current between layers&quot;, &quot;Prints part names&quot;, &quot;Stops solder bridging between tracks and protects copper&quot;, &quot;Makes the board rigid&quot;], &quot;a&quot;: 2, &quot;why&quot;: &quot;The mask covers copper that should not be soldered and leaves pads open.&quot;}, {&quot;q&quot;: &quot;A small plated hole used only to move a signal from one copper layer to another is a…&quot;, &quot;o&quot;: [&quot;Pad&quot;, &quot;Via&quot;, &quot;Fiducial&quot;, &quot;Slot&quot;], &quot;a&quot;: 1, &quot;why&quot;: &quot;That is a via. A pad is where a component lead is soldered.&quot;}]"></div>
+<div class="take"><h2>Key takeaways</h2><ul><li>A two-layer PCB = FR-4 core + copper both sides + solder mask + silkscreen.</li><li>Plated holes and vias connect the layers.</li><li>Through-hole is easy to solder; SMD is smaller and suits machine assembly.</li></ul></div>
+<div class="lnav"><span></span><button class="btn green" data-complete="beginner/what-is-a-pcb">Mark lesson complete</button><a class="btn primary" href="/pcb/beginner/design-workflow/">The PCB design workflow →</a></div>
+</article></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN TECHNOLOGIES · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/pcb/">PCB Course</a><a href="/pcb/studio/">PCB Studio</a><a href="/gate/">GATE Notes</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/pcb/refund/">Refunds</a></div></div></footer>
+<script>document.getElementById('year').textContent=new Date().getFullYear()</script>
+<script src="/pcb/config.js?v=2026-12-02"></script>
+<script src="/pcb/pcb.js?v=2026-12-02"></script>
+</body>
+</html>

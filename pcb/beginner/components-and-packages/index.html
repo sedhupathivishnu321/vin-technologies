@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607" crossorigin="anonymous"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Components, packages and datasheets | Free PCB Design Course (Beginner) | VIN Technologies</title>
+<meta name="description" content="Resistor and capacitor codes, SMD size codes, IC packages, polarity, and how to read the parts of a datasheet a PCB designer needs.">
+<link rel="canonical" href="https://vintechnologies.co.in/pcb/beginner/components-and-packages/">
+<meta name="robots" content="index,follow">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/pcb/pcb.css?v=1">
+
+</head>
+<body data-page="lesson">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/gate/">Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/ugc-net/">UGC NET</a><a href="/pcb/" aria-current="page">PCB Course</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav><span id="acct" class="acct"></span></div></header>
+<main id="main" class="pcbm">
+<div class="lwrap"><aside class="lside"><div class="lsh">Beginner level</div><ol><li data-done="beginner/what-is-a-pcb"><a href="/pcb/beginner/what-is-a-pcb/"><span class="n">1</span>What is a PCB?</a></li><li data-done="beginner/design-workflow"><a href="/pcb/beginner/design-workflow/"><span class="n">2</span>The PCB design workflow</a></li><li data-done="beginner/components-and-packages" class=on><a href="/pcb/beginner/components-and-packages/"><span class="n">3</span>Components, packages and datasheets</a></li><li data-done="beginner/first-schematic"><a href="/pcb/beginner/first-schematic/"><span class="n">4</span>Your first schematic</a></li><li data-done="beginner/nets-designators-erc"><a href="/pcb/beginner/nets-designators-erc/"><span class="n">5</span>Designators, values, nets and ERC</a></li><li data-done="beginner/footprints-and-ratsnest"><a href="/pcb/beginner/footprints-and-ratsnest/"><span class="n">6</span>From schematic to PCB: footprints and ratsnest</a></li><li data-done="beginner/outline-and-placement"><a href="/pcb/beginner/outline-and-placement/"><span class="n">7</span>Board outline and component placement</a></li><li data-done="beginner/routing-basics"><a href="/pcb/beginner/routing-basics/"><span class="n">8</span>Routing your first tracks</a></li><li data-done="beginner/design-rules-drc"><a href="/pcb/beginner/design-rules-drc/"><span class="n">9</span>Design rules and DRC</a></li><li data-done="beginner/gerbers-and-ordering"><a href="/pcb/beginner/gerbers-and-ordering/"><span class="n">10</span>Gerbers, drill files, BOM and ordering your first board</a></li></ol></aside><article class="lesson">
+<nav class="crumb"><a href="/pcb/">PCB Design Course</a> › <a href="/pcb/beginner/">Beginner</a> › Components, packages and datasheets</nav>
+<h1>3. Components, packages and datasheets</h1><p class="lead">Resistor and capacitor codes, SMD size codes, IC packages, polarity, and how to read the parts of a datasheet a PCB designer needs.</p>
+<div class="lmeta"><span>Beginner level</span><span>Lesson 3 of 10</span><span>About 20 min</span></div>
+<div class="obj"><h2>In this lesson you will</h2><ul><li>Decode resistor colour bands and SMD codes</li><li>Recognise common packages: axial, radial, 0805, SOT-23, DIP, SOIC, TO-220</li><li>Find pin-1 and polarity marks</li><li>Find the recommended land pattern in a datasheet</li></ul></div>
+<div class="lbody"><h3>Passive parts</h3>
+<p><b>Resistors</b> (R): through-hole resistors use colour bands; four-band code = digit, digit, multiplier, tolerance. Brown-black-red-gold = 1, 0, ×100 = <b>1 kΩ ±5%</b>. SMD resistors use a printed code: <code>102</code> = 10 × 10² = 1 kΩ; <code>4R7</code> = 4.7 Ω.</p>
+<p><b>Capacitors</b> (C): ceramic capacitors are not polarised. The code <code>104</code> = 10 × 10⁴ pF = <b>100 nF</b>. <b>Electrolytic</b> capacitors <i>are</i> polarised: the stripe marks the negative lead, and the longer leg is positive. Fitting one backwards can make it fail violently.</p>
+<h3>SMD size codes</h3>
+<p>Chip parts use a four-digit imperial size code (length and width in hundredths of an inch):</p>
+<table><tr><th>Code (imperial)</th><th>Metric</th><th>Size (mm)</th><th>Hand-solderable?</th></tr>
+<tr><td>1206</td><td>3216</td><td>3.2 × 1.6</td><td>Easy</td></tr><tr><td>0805</td><td>2012</td><td>2.0 × 1.25</td><td>Easy with practice</td></tr>
+<tr><td>0603</td><td>1608</td><td>1.6 × 0.8</td><td>Possible</td></tr><tr><td>0402</td><td>1005</td><td>1.0 × 0.5</td><td>Hard; normally machine-placed</td></tr></table>
+<p>Watch out: "0603" metric is a different, tiny part (0.6 × 0.3 mm). Always check which system a library uses.</p>
+<h3>Semiconductor and IC packages</h3>
+<ul>
+<li><b>Diodes and LEDs</b>: the cathode (K) is marked by a band on diodes; on a 5 mm LED the cathode leg is shorter and the rim is flat on that side.</li>
+<li><b>TO-92</b>: small transistors (2N3904, BC547). Pin order differs between part numbers. <i>Always check the datasheet.</i></li>
+<li><b>SOT-23</b>: SMD three-lead transistors and regulators.</li>
+<li><b>TO-220</b>: power regulators and MOSFETs with a metal tab for a heatsink.</li>
+<li><b>DIP</b> (dual in-line): through-hole ICs, 2.54 mm pitch, rows 7.62 mm apart. <b>SOIC</b>: the SMD version, 1.27 mm pitch.</li>
+</ul>
+<p><b>Pin 1</b> of an IC is marked by a dot or notch. Pins are numbered anticlockwise when viewed from the top. In footprints, pin 1 usually has a <b>square pad</b>.</p>
+<h3>Reading a datasheet like a PCB designer</h3>
+<p>For layout you need four sections: <b>pin configuration</b> (which pin is which), <b>package dimensions</b>, the <b>recommended land pattern</b> or footprint, and any <b>layout guidelines</b> (decoupling capacitor placement, thermal pad, keep-out areas). Many datasheets include an example layout. Copy it unless you have a good reason not to.</p></div>
+<h2 id="steps">Step-by-step</h2><ol class="lsteps"><li>In VIN PCB Studio's Schematic tab, place a <b>Resistor</b> and select it.</li><li>In <b>Properties</b> change the footprint between AXIAL-0.4, R_0805 and R_1206, then open the PCB tab to see each one.</li><li>Place an <b>NPN transistor</b>; compare the TO-92 and SOT-23 options. The pin numbers differ, and the tool maps them for you.</li><li>Place a <b>555 timer</b> and check that pin 1 has a square pad in the DIP-8 footprint.</li></ol>
+<div class="practice"><div><b>Practise in VIN PCB Studio</b><p>Place one part of each package type and compare footprints on the PCB tab.</p></div><a class="btn primary" href="/pcb/studio/?tab=sch" target="_blank" rel="noopener">Open the studio</a></div>
+<h2 id="quiz">Check your understanding</h2><div class="quiz" data-quiz="[{&quot;q&quot;: &quot;A resistor marked brown-black-orange-gold is…&quot;, &quot;o&quot;: [&quot;1 kΩ&quot;, &quot;10 kΩ&quot;, &quot;100 kΩ&quot;, &quot;103 Ω&quot;], &quot;a&quot;: 1, &quot;why&quot;: &quot;1, 0, ×1000 = 10 kΩ, ±5%.&quot;}, {&quot;q&quot;: &quot;The ceramic capacitor code 104 means…&quot;, &quot;o&quot;: [&quot;104 pF&quot;, &quot;10 nF&quot;, &quot;100 nF&quot;, &quot;1 µF&quot;], &quot;a&quot;: 2, &quot;why&quot;: &quot;10 × 10⁴ pF = 100,000 pF = 100 nF.&quot;}, {&quot;q&quot;: &quot;What is the pin pitch of a standard DIP IC?&quot;, &quot;o&quot;: [&quot;1.27 mm&quot;, &quot;2.54 mm&quot;, &quot;5.08 mm&quot;, &quot;0.65 mm&quot;], &quot;a&quot;: 1, &quot;why&quot;: &quot;DIP uses 0.1 in = 2.54 mm pitch; SOIC uses 1.27 mm.&quot;}, {&quot;q&quot;: &quot;Which section of a datasheet gives the copper pad sizes to use?&quot;, &quot;o&quot;: [&quot;Absolute maximum ratings&quot;, &quot;Recommended land pattern&quot;, &quot;Ordering information&quot;, &quot;Typical characteristics&quot;], &quot;a&quot;: 1, &quot;why&quot;: &quot;The recommended land pattern (or PCB layout) section.&quot;}]"></div>
+<div class="take"><h2>Key takeaways</h2><ul><li>Know the codes: 104 = 100 nF, 102 = 1 kΩ, 0805 = 2.0 × 1.25 mm.</li><li>Polarity matters for diodes, LEDs and electrolytics.</li><li>Pin order is set by the datasheet, not by the package shape.</li></ul></div>
+<div class="lnav"><a class="btn" href="/pcb/beginner/design-workflow/">← The PCB design workflow</a><button class="btn green" data-complete="beginner/components-and-packages">Mark lesson complete</button><a class="btn primary" href="/pcb/beginner/first-schematic/">Your first schematic →</a></div>
+</article></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN TECHNOLOGIES · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/pcb/">PCB Course</a><a href="/pcb/studio/">PCB Studio</a><a href="/gate/">GATE Notes</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/pcb/refund/">Refunds</a></div></div></footer>
+<script>document.getElementById('year').textContent=new Date().getFullYear()</script>
+<script src="/pcb/config.js?v=2026-12-02"></script>
+<script src="/pcb/pcb.js?v=2026-12-02"></script>
+</body>
+</html>

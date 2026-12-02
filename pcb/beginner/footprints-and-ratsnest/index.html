@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607" crossorigin="anonymous"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From schematic to PCB: footprints and ratsnest | Free PCB Design Course (Beginner) | VIN Technologies</title>
+<meta name="description" content="How symbols become footprints, how to check pad numbering, and how to read the ratsnest.">
+<link rel="canonical" href="https://vintechnologies.co.in/pcb/beginner/footprints-and-ratsnest/">
+<meta name="robots" content="index,follow">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/pcb/pcb.css?v=1">
+
+</head>
+<body data-page="lesson">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/gate/">Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/ugc-net/">UGC NET</a><a href="/pcb/" aria-current="page">PCB Course</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav><span id="acct" class="acct"></span></div></header>
+<main id="main" class="pcbm">
+<div class="lwrap"><aside class="lside"><div class="lsh">Beginner level</div><ol><li data-done="beginner/what-is-a-pcb"><a href="/pcb/beginner/what-is-a-pcb/"><span class="n">1</span>What is a PCB?</a></li><li data-done="beginner/design-workflow"><a href="/pcb/beginner/design-workflow/"><span class="n">2</span>The PCB design workflow</a></li><li data-done="beginner/components-and-packages"><a href="/pcb/beginner/components-and-packages/"><span class="n">3</span>Components, packages and datasheets</a></li><li data-done="beginner/first-schematic"><a href="/pcb/beginner/first-schematic/"><span class="n">4</span>Your first schematic</a></li><li data-done="beginner/nets-designators-erc"><a href="/pcb/beginner/nets-designators-erc/"><span class="n">5</span>Designators, values, nets and ERC</a></li><li data-done="beginner/footprints-and-ratsnest" class=on><a href="/pcb/beginner/footprints-and-ratsnest/"><span class="n">6</span>From schematic to PCB: footprints and ratsnest</a></li><li data-done="beginner/outline-and-placement"><a href="/pcb/beginner/outline-and-placement/"><span class="n">7</span>Board outline and component placement</a></li><li data-done="beginner/routing-basics"><a href="/pcb/beginner/routing-basics/"><span class="n">8</span>Routing your first tracks</a></li><li data-done="beginner/design-rules-drc"><a href="/pcb/beginner/design-rules-drc/"><span class="n">9</span>Design rules and DRC</a></li><li data-done="beginner/gerbers-and-ordering"><a href="/pcb/beginner/gerbers-and-ordering/"><span class="n">10</span>Gerbers, drill files, BOM and ordering your first board</a></li></ol></aside><article class="lesson">
+<nav class="crumb"><a href="/pcb/">PCB Design Course</a> › <a href="/pcb/beginner/">Beginner</a> › From schematic to PCB: footprints and ratsnest</nav>
+<h1>6. From schematic to PCB: footprints and ratsnest</h1><p class="lead">How symbols become footprints, how to check pad numbering, and how to read the ratsnest.</p>
+<div class="lmeta"><span>Beginner level</span><span>Lesson 6 of 10</span><span>About 15 min</span></div>
+<div class="obj"><h2>In this lesson you will</h2><ul><li>Explain symbol pin to footprint pad mapping</li><li>Bring a schematic into the PCB editor</li><li>Use the ratsnest to plan placement</li></ul></div>
+<div class="lbody"><p>A schematic symbol is a drawing; a footprint is a manufacturing instruction. The link between them is the <b>pin number</b>: symbol pin 1 connects to footprint pad 1.</p>
+<h3>When numbering goes wrong</h3>
+<p>The most common beginner disaster is a transistor fitted to a footprint whose pins are in a different order. A 2N3904 in TO-92 is E-B-C (pins 1-2-3); an MMBT3904 in SOT-23 is B-E-C (pins 1-2-3). VIN PCB Studio stores a pin map for each footprint option. In other tools you must check this yourself against the datasheet.</p>
+<h3>What happens when you open the PCB tab</h3>
+<ol><li>The schematic's netlist is rebuilt.</li><li>Every part with a footprint that is not already on the PCB is placed <i>beside</i> the board outline.</li><li>Parts you deleted from the schematic are removed from the PCB.</li><li>Ratsnest lines are drawn for every connection that copper does not yet make.</li></ol>
+<p>The ratsnest always shows the <i>shortest</i> way to join the separate copper islands of each net. As you move parts, the lines re-arrange. <b>Use them as a placement guide</b>: long crossing ratsnest lines mean parts are in the wrong place.</p></div>
+<h2 id="steps">Step-by-step</h2><ol class="lsteps"><li>Load your LED schematic (or <a href='/pcb/studio/?template=led'>the starter</a>).</li><li>Switch to the <b>PCB</b> tab. If the parts sit outside the board, drag each one onto the dark green board area.</li><li>Zoom in (mouse wheel) until pad numbers appear. Check: the LED's square pad 1 should be the cathode (K).</li><li>Rotate the LED with <b>R</b> and watch the ratsnest re-draw.</li><li>Go back to the schematic, change R1's footprint to <b>R_0805</b>, return to the PCB: the footprint updates and the ratsnest follows.</li></ol>
+<div class="practice"><div><b>Practise in VIN PCB Studio</b><p>Move the three parts onto the board so no ratsnest lines cross.</p></div><a class="btn primary" href="/pcb/studio/?template=led&amp;tab=pcb" target="_blank" rel="noopener">Open the studio</a></div>
+<h2 id="quiz">Check your understanding</h2><div class="quiz" data-quiz="[{&quot;q&quot;: &quot;What links a schematic symbol to its footprint?&quot;, &quot;o&quot;: [&quot;The value&quot;, &quot;Pin/pad numbers&quot;, &quot;The colour&quot;, &quot;The designator prefix&quot;], &quot;a&quot;: 1, &quot;why&quot;: &quot;Symbol pin n connects to footprint pad n (or via an explicit pin map).&quot;}, {&quot;q&quot;: &quot;Long, crossing ratsnest lines usually mean…&quot;, &quot;o&quot;: [&quot;A DRC error&quot;, &quot;Poor placement&quot;, &quot;Missing vias&quot;, &quot;A wrong drill size&quot;], &quot;a&quot;: 1, &quot;why&quot;: &quot;Rearrange parts so connected pads are near each other.&quot;}, {&quot;q&quot;: &quot;A 2N3904 TO-92 has pins E-B-C. An SOT-23 version has B-E-C. What must you check?&quot;, &quot;o&quot;: [&quot;Nothing; the package size is enough&quot;, &quot;That the footprint pin map matches the actual part&#x27;s datasheet&quot;, &quot;Only the value&quot;, &quot;Only the silkscreen&quot;], &quot;a&quot;: 1, &quot;why&quot;: &quot;Pin order changes between packages and manufacturers.&quot;}]"></div>
+<div class="take"><h2>Key takeaways</h2><ul><li>Pin numbers are the contract between symbol and footprint.</li><li>The ratsnest is your placement guide.</li><li>Verify transistor and regulator pinouts in the datasheet every time.</li></ul></div>
+<div class="lnav"><a class="btn" href="/pcb/beginner/nets-designators-erc/">← Designators, values, nets and ERC</a><button class="btn green" data-complete="beginner/footprints-and-ratsnest">Mark lesson complete</button><a class="btn primary" href="/pcb/beginner/outline-and-placement/">Board outline and component placement →</a></div>
+</article></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN TECHNOLOGIES · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/pcb/">PCB Course</a><a href="/pcb/studio/">PCB Studio</a><a href="/gate/">GATE Notes</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/pcb/refund/">Refunds</a></div></div></footer>
+<script>document.getElementById('year').textContent=new Date().getFullYear()</script>
+<script src="/pcb/config.js?v=2026-12-02"></script>
+<script src="/pcb/pcb.js?v=2026-12-02"></script>
+</body>
+</html>

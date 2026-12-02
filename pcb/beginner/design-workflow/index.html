@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607" crossorigin="anonymous"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The PCB design workflow | Free PCB Design Course (Beginner) | VIN Technologies</title>
+<meta name="description" content="The eight stages every board goes through, from idea to tested hardware, and what can go wrong at each one.">
+<link rel="canonical" href="https://vintechnologies.co.in/pcb/beginner/design-workflow/">
+<meta name="robots" content="index,follow">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/pcb/pcb.css?v=1">
+
+</head>
+<body data-page="lesson">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/gate/">Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/ugc-net/">UGC NET</a><a href="/pcb/" aria-current="page">PCB Course</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav><span id="acct" class="acct"></span></div></header>
+<main id="main" class="pcbm">
+<div class="lwrap"><aside class="lside"><div class="lsh">Beginner level</div><ol><li data-done="beginner/what-is-a-pcb"><a href="/pcb/beginner/what-is-a-pcb/"><span class="n">1</span>What is a PCB?</a></li><li data-done="beginner/design-workflow" class=on><a href="/pcb/beginner/design-workflow/"><span class="n">2</span>The PCB design workflow</a></li><li data-done="beginner/components-and-packages"><a href="/pcb/beginner/components-and-packages/"><span class="n">3</span>Components, packages and datasheets</a></li><li data-done="beginner/first-schematic"><a href="/pcb/beginner/first-schematic/"><span class="n">4</span>Your first schematic</a></li><li data-done="beginner/nets-designators-erc"><a href="/pcb/beginner/nets-designators-erc/"><span class="n">5</span>Designators, values, nets and ERC</a></li><li data-done="beginner/footprints-and-ratsnest"><a href="/pcb/beginner/footprints-and-ratsnest/"><span class="n">6</span>From schematic to PCB: footprints and ratsnest</a></li><li data-done="beginner/outline-and-placement"><a href="/pcb/beginner/outline-and-placement/"><span class="n">7</span>Board outline and component placement</a></li><li data-done="beginner/routing-basics"><a href="/pcb/beginner/routing-basics/"><span class="n">8</span>Routing your first tracks</a></li><li data-done="beginner/design-rules-drc"><a href="/pcb/beginner/design-rules-drc/"><span class="n">9</span>Design rules and DRC</a></li><li data-done="beginner/gerbers-and-ordering"><a href="/pcb/beginner/gerbers-and-ordering/"><span class="n">10</span>Gerbers, drill files, BOM and ordering your first board</a></li></ol></aside><article class="lesson">
+<nav class="crumb"><a href="/pcb/">PCB Design Course</a> › <a href="/pcb/beginner/">Beginner</a> › The PCB design workflow</nav>
+<h1>2. The PCB design workflow</h1><p class="lead">The eight stages every board goes through, from idea to tested hardware, and what can go wrong at each one.</p>
+<div class="lmeta"><span>Beginner level</span><span>Lesson 2 of 10</span><span>About 12 min</span></div>
+<div class="obj"><h2>In this lesson you will</h2><ul><li>List the stages of PCB design in order</li><li>Know what a netlist, footprint and Gerber file are</li><li>Understand why checks (ERC, DRC) come before ordering</li></ul></div>
+<div class="lbody"><p>Every professional EDA tool (VIN PCB Studio included) follows the same flow. Learn it once and you can move between tools easily.</p>
+<ol class="flow">
+<li><b>Requirements.</b> What must the board do? Supply voltage, size, connectors, cost, how many you will make.</li>
+<li><b>Schematic capture.</b> Draw the circuit with symbols. The schematic is the <i>logical</i> design: what connects to what.</li>
+<li><b>Electrical rules check (ERC).</b> The tool looks for unconnected pins, duplicate designators and nets with only one pin.</li>
+<li><b>Footprint assignment.</b> Each symbol gets a <i>footprint</i>: the exact copper pads and holes for the real part you will buy. A resistor symbol could become an 0805 SMD footprint or a through-hole footprint.</li>
+<li><b>Layout.</b> Set the board outline, place footprints, then <i>route</i> copper tracks so every connection in the netlist is made.</li>
+<li><b>Design rules check (DRC).</b> The tool checks spacing, track widths, hole sizes and unrouted connections against the fabricator's limits.</li>
+<li><b>Outputs.</b> Export <b>Gerber</b> files (one per layer), a <b>drill</b> file, a <b>bill of materials (BOM)</b> and, for machine assembly, a <b>pick-and-place</b> file.</li>
+<li><b>Fabrication, assembly and test.</b> The fab makes bare boards; you or an assembler solder the parts; then you test.</li>
+</ol>
+<h3>The netlist links schematic and PCB</h3>
+<p>When you finish the schematic the tool builds a <b>netlist</b>: a list of every <i>net</i> (an electrical node) and the pins on it, for example <code>VCC: J1.1 R1.1 U1.8</code>. The PCB editor reads this list and draws thin straight <b>ratsnest</b> lines between pads that must be joined. Routing means turning every ratsnest line into copper.</p>
+<div class="note"><b>Rule of thumb:</b> fix problems as early as possible. A wrong connection in the schematic costs a minute to fix. The same mistake found after the boards arrive costs a new order and a week or two of waiting.</div></div>
+<h2 id="steps">Step-by-step</h2><ol class="lsteps"><li>Open <a href='/pcb/studio/?template=led'>the LED starter project</a>.</li><li>On the <b>Schematic</b> tab click <b>Check (ERC)</b>: it should report no problems.</li><li>Switch to <b>PCB</b>: the white ratsnest lines are the netlist, drawn on the board.</li><li>Switch to <b>Outputs</b>: look at the list of files a fab needs. You will make them yourself in lesson 10.</li></ol>
+<div class="practice"><div><b>Practise in VIN PCB Studio</b><p>Walk the LED project through all four tabs and name the design stage each tab belongs to.</p></div><a class="btn primary" href="/pcb/studio/?template=led&amp;tab=sch" target="_blank" rel="noopener">Open the studio</a></div>
+<h2 id="quiz">Check your understanding</h2><div class="quiz" data-quiz="[{&quot;q&quot;: &quot;What does a footprint describe?&quot;, &quot;o&quot;: [&quot;The circuit&#x27;s logic&quot;, &quot;The copper pads and holes for a real part&quot;, &quot;The board&#x27;s colour&quot;, &quot;The part&#x27;s price&quot;], &quot;a&quot;: 1, &quot;why&quot;: &quot;A footprint is the physical land pattern: pads, holes, outline.&quot;}, {&quot;q&quot;: &quot;Which check compares your layout with the fab&#x27;s limits?&quot;, &quot;o&quot;: [&quot;ERC&quot;, &quot;DRC&quot;, &quot;BOM&quot;, &quot;SPICE&quot;], &quot;a&quot;: 1, &quot;why&quot;: &quot;Design Rules Check (DRC) checks clearances, widths, drills and unrouted nets.&quot;}, {&quot;q&quot;: &quot;The thin straight lines between pads in the PCB editor are called…&quot;, &quot;o&quot;: [&quot;Tracks&quot;, &quot;Vias&quot;, &quot;Ratsnest&quot;, &quot;Silkscreen&quot;], &quot;a&quot;: 2, &quot;why&quot;: &quot;Ratsnest lines show connections still to be routed.&quot;}, {&quot;q&quot;: &quot;Which file set does a fabricator need to make bare boards?&quot;, &quot;o&quot;: [&quot;BOM only&quot;, &quot;Gerbers + drill file&quot;, &quot;Schematic PDF&quot;, &quot;Pick-and-place file&quot;], &quot;a&quot;: 1, &quot;why&quot;: &quot;Gerbers (one per layer) plus the Excellon drill file describe the bare board.&quot;}]"></div>
+<div class="take"><h2>Key takeaways</h2><ul><li>Schematic → ERC → footprints → layout → DRC → outputs → fab.</li><li>The netlist is the bridge between schematic and PCB.</li><li>Catch mistakes early; checks are cheap, re-spins are not.</li></ul></div>
+<div class="lnav"><a class="btn" href="/pcb/beginner/what-is-a-pcb/">← What is a PCB?</a><button class="btn green" data-complete="beginner/design-workflow">Mark lesson complete</button><a class="btn primary" href="/pcb/beginner/components-and-packages/">Components, packages and datasheets →</a></div>
+</article></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN TECHNOLOGIES · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/pcb/">PCB Course</a><a href="/pcb/studio/">PCB Studio</a><a href="/gate/">GATE Notes</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/pcb/refund/">Refunds</a></div></div></footer>
+<script>document.getElementById('year').textContent=new Date().getFullYear()</script>
+<script src="/pcb/config.js?v=2026-12-02"></script>
+<script src="/pcb/pcb.js?v=2026-12-02"></script>
+</body>
+</html>

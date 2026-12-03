@@ -352,3 +352,5 @@ body.in-room .me-card{justify-content:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 body.in-room #toasts{bottom:92px}
 .chat .composer select{max-width:118px;min-width:96px;font-size:12.5px;padding:8px 6px}
+.tile.pending::after{content:"Connecting…";position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;color:#cbd5e1;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:10px}
+.large-info input{margin-top:6px;padding:6px 10px;font-size:13px}

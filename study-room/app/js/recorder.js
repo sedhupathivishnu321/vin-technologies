@@ -20,10 +20,11 @@ export class Recorder {
     const mixAudio = () => {
       const want = new Map();
       if (room.media.audio && room.media.micOn) want.set('me', room.media.audio);
-      for (const p of room.peers.values()) {
-        const m = room.members.get(p.uid);
-        const t = p.streams.audio && p.streams.audio.getAudioTracks()[0];
-        if (m && m.consent === true && t) want.set(p.uid, t);
+      for (const m of room.members.values()) {
+        if (m.uid === room.me) continue;
+        const st = room.streamOf(m.uid, 'audio');
+        const t = st && st.getAudioTracks()[0];
+        if (m.consent === true && t) want.set(m.uid, t);
       }
       for (const [k, s] of this.srcs) if (!want.has(k) || s.track !== want.get(k)) { s.node.disconnect(); this.srcs.delete(k); }
       for (const [k, t] of want) if (!this.srcs.has(k)) {
@@ -34,15 +35,16 @@ export class Recorder {
     const draw = () => {
       mixAudio();
       const tiles = [];
-      const screenOwner = [...room.peers.values()].find((p) => room.members.get(p.uid)?.screen && room.members.get(p.uid)?.consent === true && p.streams.screen);
+      const screenOwner = [...room.members.values()].map((m) => ({ uid: m.uid, m, s: m.uid !== room.me && room.streamOf(m.uid, 'screen') })).find((x) => x.m.screen && x.m.consent === true && x.s);
       if (room.media.screen) tiles.push({ name: 'Screen (' + room.prof().name + ')', track: room.media.screen, key: 'my-screen', ok: true });
-      else if (screenOwner) tiles.push({ name: 'Screen', stream: screenOwner.streams.screen, key: 'scr-' + screenOwner.uid, ok: true });
-      for (const m of room.members.values()) {
+      else if (screenOwner) tiles.push({ name: 'Screen', stream: screenOwner.s, key: 'scr-' + screenOwner.uid, ok: true });
+      const people = room.large ? [room.state.spotlight, ...room.tileUids(), room.me].filter((u, i, a) => u && a.indexOf(u) === i && room.members.has(u)).map((u) => room.members.get(u)) : [...room.members.values()];
+      for (const m of people) {
         const me = m.uid === room.me;
         const p = room.peers.get(m.uid);
         const ok = me || m.consent === true;
         const track = me && room.media.camOn ? room.media.cam : null;
-        const stream = me ? null : (m.cam && p && p.streams.cam);
+        const stream = me ? null : (m.cam && room.streamOf(m.uid, 'cam'));
         tiles.push({ name: m.prof.name, track, stream: ok ? stream : null, key: 'cam-' + m.uid, ok });
       }
       const n = tiles.length, cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols);

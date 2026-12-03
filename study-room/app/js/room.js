@@ -17,8 +17,9 @@ export const DEFAULT_ROOM_STATE = {
   hostUid: '', mods: [], bans: [], kicked: {}, invited: [], locked: false,
   chatEnabled: true, slowMode: 0, screenShare: 'all', whiteboard: 'all', polls: 'all',
   session: 'idle', sessionStart: 0, pausedAt: 0, hardMuted: {}, videoOff: {}, recording: null,
+  large: false, speakers: [], spotlight: '',
 };
-const HOST_ONLY = ['hostUid', 'mods', 'name', 'subject', 'desc', 'visibility', 'inviteOnly', 'cap'];
+const HOST_ONLY = ['hostUid', 'mods', 'name', 'subject', 'desc', 'visibility', 'inviteOnly', 'cap', 'large'];
 
 export class Room extends EventTarget {
   constructor({ net, identity, info, settings, media }) {
@@ -65,9 +66,9 @@ export class Room extends EventTarget {
     if (this.info.verifier && this.info.verifier !== k.verifier) throw new Error('bad-password');
     this.key = k.key; this.topic = k.topicId; this.verifier = k.verifier;
     const saved = store.u.get('room:' + this.id);
-    this.state = { ...DEFAULT_ROOM_STATE, ...pick(this.info, ['name', 'subject', 'desc', 'visibility', 'inviteOnly', 'cap', 'hostUid']), ...(saved && saved.state) };
+    this.state = { ...DEFAULT_ROOM_STATE, ...pick(this.info, ['name', 'subject', 'desc', 'visibility', 'inviteOnly', 'cap', 'hostUid', 'large']), ...(saved && saved.state) };
     if (!this.state.hostUid) this.state.hostUid = this.info.hostUid || '';
-    this.state.cap = Math.min(this.state.cap || 8, this.net.policy.maxCapacity, HARD_MAX_PARTICIPANTS);
+    this.state.cap = Math.min(this.state.cap || 8, this.capLimit());
     this.bus = new MultiBus(BROKERS, {
       will: { topic: T('rooms/' + this.id + '/' + this.me), payload: '', retain: true },
       onMessage: (t, m) => { if (m) this._sig(m).catch((e) => console.warn('sig', e)); },
@@ -82,9 +83,13 @@ export class Room extends EventTarget {
     this.knockTimer = setInterval(() => this.knock(), 2500);
     this.knock();
     this.founderTimer = setTimeout(() => this.maybeFound(), 6500);
-    this.beatTimer = setInterval(() => this.beat(), 12000);
+    this.beatTimer = setInterval(() => this.beat(), this.beatMs || 12000);
     this.statsTimer = setInterval(() => this.pollStats(), 3000);
     this.levelTimer = setInterval(() => this.measureLevels(), 220);
+  }
+  capLimit() {
+    const pol = this.net.policy;
+    return this.state.large ? Math.min(pol.maxLargeCapacity || 200, 200) : Math.min(pol.maxCapacity, HARD_MAX_PARTICIPANTS);
   }
   founderAllowed() {
     const st = this.state;
@@ -167,6 +172,7 @@ export class Room extends EventTarget {
       case 'beat': return this.onBeat(from, b);
       case 'kick': return this.onKick(from, b);
       case 'bye': if (this.members.has(from)) this.removeMember(from, 'left'); return;
+      default: return this.onSig(from, b);
       case 'end':
         if (this.phase === 'in' && this.members.has(from) && this.canModerate(from)) {
           this.emit('ended', this.members.get(from).prof.name); this.leave(false, 'ended');
@@ -180,7 +186,7 @@ export class Room extends EventTarget {
       if (this.me < from && this.founderAllowed()) this.found(); else return;
     }
     if (this.phase !== 'in') return;
-    if (this.members.has(from) && this.peerUp(from)) return;
+    if (this.members.has(from) && (this.peerUp(from) || Date.now() - (this.members.get(from).admittedAt || 0) < 8000)) return;
     const st = this.state;
     const gate = this.actingHost() === this.me;
     const deny = (reason) => gate && this.send({ t: 'deny', reason }, from);
@@ -207,7 +213,8 @@ export class Room extends EventTarget {
     this.knocks.delete(uid); this.emit('knocks');
     this.addMember(uid, prof, joinedAt);
     this.send({ t: 'admitted', uid, prof, joinedAt });
-    const members = [...this.members.values()].map((m) => ({ uid: m.uid, prof: m.prof, joinedAt: m.joinedAt }));
+    this.members.get(uid).admittedAt = Date.now();
+    const members = [...this.members.values()].map((m) => this.memberSummary(m));
     this.send({ t: 'admit', members, state: this.publicState() }, uid);
     this.send({ t: 'knock-done', uid });
     if (this.me < uid) this.connect(uid);
@@ -252,16 +259,19 @@ export class Room extends EventTarget {
   }
   beat() {
     if (this.phase !== 'in') return;
-    this.send({ t: 'beat', n: this.members.size, acting: this.actingHost(), prof: this.prof(), joinedAt: this.joinedAt });
+    this.send({ t: 'beat', n: this.members.size, acting: this.actingHost(), prof: this.prof(), joinedAt: this.joinedAt, ...this.beatExtra() });
     // Drop members whose connection never came up / died and who stopped beating.
     const now = Date.now();
     for (const [uid, m] of this.members) {
       if (uid === this.me) continue;
       const p = this.peers.get(uid);
       const seen = Math.max(m.lastBeat || 0, m.joinedAt || 0, (p && p.lastUp) || 0);
-      if (!this.peerUp(uid) && now - seen > 40000) this.removeMember(uid, 'lost');
+      if (!this.peerUp(uid) && now - seen > (this.ghostMs || 40000)) this.removeMember(uid, 'lost');
     }
   }
+  beatExtra() { return {}; }
+  memberSummary(m) { return { uid: m.uid, prof: m.prof, joinedAt: m.joinedAt }; }
+  onSig() {}
   onBeat(from, b) {
     if (this.phase !== 'in') return;
     const m = this.members.get(from);
@@ -484,8 +494,7 @@ export class Room extends EventTarget {
   measureLevels() {
     if (!this.ac) { try { this.ac = new AudioContext(); } catch (e) { return; } }
     if (this.ac.state === 'suspended') this.ac.resume().catch(() => {});
-    const sources = [[this.me, this.media.micOn && this.media.audio ? this.media.audio : null]];
-    for (const p of this.peers.values()) sources.push([p.uid, p.streams.audio && p.streams.audio.getAudioTracks()[0]]);
+    const sources = this.levelSources();
     const speaking = [];
     for (const [uid, track] of sources) {
       let a = this.levels.get(uid);
@@ -506,6 +515,14 @@ export class Room extends EventTarget {
     const key = speaking.sort().join();
     if (key !== this.speakingKey) { this.speakingKey = key; this.speaking = new Set(speaking); this.emit('speaking', this.speaking); }
   }
+
+  levelSources() {
+    const sources = [[this.me, this.media.micOn && this.media.audio ? this.media.audio : null]];
+    for (const p of this.peers.values()) sources.push([p.uid, p.streams.audio && p.streams.audio.getAudioTracks()[0]]);
+    return sources;
+  }
+  // Remote stream of a participant: kind 'cam' | 'screen' | 'audio'.
+  streamOf(uid, kind) { const p = this.peers.get(uid); return p ? p.streams[kind] || null : null; }
 
   // ------------------------------------------------------------------ data channel
   ctl(uid, obj) {
@@ -639,7 +656,7 @@ export class Room extends EventTarget {
     const s = { ...this.state, recording: null, session: 'idle', kicked: {} };
     store.u.set('room:' + this.id, { ...(store.u.get('room:' + this.id) || {}), id: this.id, state: s, password: this.info.password || '', t: Date.now() });
   }
-  canShare(uid) { return this.net.policy.allowScreenShare && (this.state.screenShare === 'all' || this.canModerate(uid)); }
+  canShare(uid) { return this.net.policy.allowScreenShare && (this.state.screenShare === 'all' || this.canModerate(uid) || (this.state.large && this.state.speakers.includes(uid))); }
   mute(uid, minutes) {
     const hm = { ...this.state.hardMuted, [uid]: minutes ? Date.now() + minutes * 60000 : -1 };
     this.patch({ hardMuted: hm });
@@ -702,9 +719,12 @@ export class Room extends EventTarget {
   endForAll() {
     if (!this.canModerate()) return;
     this.bcast({ t: 'end' });
-    this.send({ t: 'end' }); // also via signaling, for peers whose data channel is not open yet
+    // also via signaling (repeated: broker delivery is best-effort), for peers without an open channel
+    this.send({ t: 'end' });
+    setTimeout(() => this.send({ t: 'end' }), 450);
+    setTimeout(() => this.send({ t: 'end' }), 950);
     this.publishStats();
-    setTimeout(() => this.leave(false, 'ended'), 400);
+    setTimeout(() => this.leave(false, 'ended'), 1300);
   }
   setRecording(on) {
     if (!this.canModerate()) return;
@@ -840,8 +860,12 @@ export class Room extends EventTarget {
     this.emit('files');
   }
   async serveFile(uid, id) {
-    const f = this.files.get(id); const p = this.peers.get(uid);
-    if (!f || !f.blob || !p || p.file.readyState !== 'open') return;
+    const p = this.peers.get(uid);
+    if (p && p.file.readyState === 'open') return this.serveFileOn({ file: p.file }, id);
+  }
+  async serveFileOn(p, id) {
+    const f = this.files.get(id);
+    if (!f || !f.blob || p.file.readyState !== 'open') return;
     const n = this.tx++;
     p.file.send(JSON.stringify({ t: 'start', id, n, size: f.size }));
     const buf = new Uint8Array(await f.blob.arrayBuffer());
@@ -896,7 +920,7 @@ export class Room extends EventTarget {
     const body = {
       type: 'listing', id: this.id, name: this.state.name, subject: this.state.subject, desc: this.state.desc,
       hostName: host ? host.prof.name : this.prof().name, hostUid: this.state.hostUid,
-      count: this.members.size, cap: this.state.cap, locked: this.state.locked, inviteOnly: this.state.inviteOnly,
+      count: this.members.size, cap: this.state.cap, large: !!this.state.large, locked: this.state.locked, inviteOnly: this.state.inviteOnly,
       pw: this.info.password ? this.verifier : '', session: this.state.session,
       people: [...this.members.values()].slice(0, 6).map((m) => m.prof.name), ts: Date.now(),
     };

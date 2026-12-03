@@ -273,6 +273,7 @@ export function joinLink(d) {
   if (d.name) q.set('n', d.name);
   if (d.pw) q.set('k', d.pw);
   if (d.host) q.set('h', d.host);
+  if (d.large) q.set('L', '1');
   return '#/join/' + encodeURIComponent(d.roomId || d.id) + '?' + q.toString();
 }
 function incomingCall(d) {

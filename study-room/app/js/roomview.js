@@ -1,6 +1,6 @@
 import * as store from './store.js';
 import { Media } from './media.js';
-import { Room } from './room.js';
+import { HybridRoom } from './large.js';
 import { Whiteboard } from './whiteboard.js';
 import { Recorder } from './recorder.js';
 import { app, refreshChrome, route, joinLink } from './main.js';
@@ -41,8 +41,9 @@ export async function prejoin(v, r) {
       visibility: saved ? saved.state.visibility : (listing || official ? 'public' : 'private'),
       subject: (listing && listing.subject) || (official && official.subject) || '', desc: (official && official.desc) || '',
       cap: (listing && listing.cap) || undefined, inviteOnly: listing ? listing.inviteOnly : undefined,
+      large: !!((saved && saved.state.large) || (listing && listing.large) || q.get('L') === '1'),
     };
-    const room = new Room({ net: app.net, identity: app.id, info, settings: store.settings(), media: app.media });
+    const room = new HybridRoom({ net: app.net, identity: app.id, info, settings: store.settings(), media: app.media });
     app.room = room;
     wireRoomGlobal(room, q.get('calling'));
     $('#cj-x', v).onclick = () => { room.leave(true); location.hash = '#/'; };
@@ -246,7 +247,7 @@ export function roomPage(v, r) {
     $('#rm-top', v).innerHTML = `<div class="rt-l"><h1>${esc(st.name)}</h1><span class="muted">${esc(st.subject || '')}</span></div>
       <div class="rt-badges">
         ${st.visibility === 'public' ? `<span class="tag">${ic('globe')} Public</span>` : `<span class="tag">${ic('lock')} Private</span>`}
-        ${st.locked ? '<span class="tag bad">Locked</span>' : ''}${st.inviteOnly ? '<span class="tag">Waiting room</span>' : ''}
+        ${st.large ? '<span class="tag">Large meeting</span>' : ''}${st.locked ? '<span class="tag bad">Locked</span>' : ''}${st.inviteOnly ? '<span class="tag">Waiting room</span>' : ''}
         ${live ? `<span class="tag live" id="timer">${st.session === 'paused' ? 'Paused' : 'Live'} ${dur(Date.now() - st.sessionStart)}</span>` : ''}
         ${st.recording ? '<span class="tag rec">● REC</span>' : ''}
         <span class="tag">${ic('people')} ${room.members.size}/${st.cap}</span>
@@ -276,18 +277,24 @@ export function roomPage(v, r) {
     const s = room.s;
     const order = [...room.members.values()].sort((a, b) => (a.uid === room.me ? -1 : b.uid === room.me ? 1 : a.joinedAt - b.joinedAt));
     const items = [];
-    // screen shares become their own tiles
+    // screen shares become their own tiles (the presenter is shown first, big)
     for (const m of order) {
       const me = m.uid === room.me;
-      const p = room.peers.get(m.uid);
-      if (me ? app.media.screen && room.canShare(room.me) : m.screen && room.canShare(m.uid) && p && p.streams.screen) {
-        items.push({ key: 'scr:' + m.uid, m, screen: true, stream: me ? new MediaStream([app.media.screen]) : p.streams.screen });
+      const scr = me ? null : room.streamOf(m.uid, 'screen');
+      if (me ? app.media.screen && room.canShare(room.me) : m.screen && room.canShare(m.uid) && (scr || room.large)) {
+        items.push({ key: 'scr:' + m.uid, m, screen: true, stream: scr });
       }
     }
-    for (const m of order) items.push({ key: m.uid, m });
+    if (room.large) {
+      // large meeting: spotlight, then the cameras this viewer picked (auto-filled), then me
+      const spot = room.state.spotlight;
+      if (spot && room.members.has(spot) && spot !== room.me) items.push({ key: spot, m: room.members.get(spot), spot: true });
+      for (const u of room.tileUids()) items.push({ key: u, m: room.members.get(u) });
+      items.push({ key: room.me, m: room.members.get(room.me) });
+    } else for (const m of order) items.push({ key: m.uid, m });
     const keys = new Set(items.map((i) => i.key));
     for (const [k, t] of tiles) if (!keys.has(k)) { setVideo(t.video, null); t.el.remove(); tiles.delete(k); }
-    const focus = ui.pin && keys.has(ui.pin) ? ui.pin : items.find((i) => i.screen)?.key;
+    const focus = ui.pin && keys.has(ui.pin) ? ui.pin : (items.find((i) => i.screen) || items.find((i) => i.spot))?.key;
     grid.className = 'grid' + (focus ? ' focus' : '') + (ui.stage === 'wb' ? ' strip' : '');
     const n = focus || ui.stage === 'wb' ? 1 : items.length;
     const cols = n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4;
@@ -295,6 +302,7 @@ export function roomPage(v, r) {
     for (const it of items) {
       const t = tileFor(it.key);
       const m = it.m, me = m.uid === room.me, p = room.peers.get(m.uid);
+      const camS = me ? null : room.streamOf(m.uid, 'cam');
       t.el.classList.toggle('big', it.key === focus);
       t.el.classList.toggle('screen', !!it.screen);
       t.el.classList.toggle('me', me);
@@ -304,20 +312,27 @@ export function roomPage(v, r) {
         else stream = it.stream;
       } else if (me) {
         if (app.media.camOn && app.media.cam && !room.state.videoOff[me ? room.me : m.uid]) { t._ms = t._ms && t._ms.getVideoTracks()[0] === app.media.cam ? t._ms : new MediaStream([app.media.cam]); stream = t._ms; }
-      } else if (m.cam && !room.state.videoOff[m.uid] && p && p.streams.cam && !s.audioOnly && !store.u.get('blocked', []).includes(m.uid)) stream = p.streams.cam;
+      } else if (m.cam && !room.state.videoOff[m.uid] && camS && !s.audioOnly && !store.u.get('blocked', []).includes(m.uid)) stream = camS;
+      t.el.classList.toggle('pending', room.large && !me && !stream && (it.screen || m.cam));
       setVideo(t.video, stream);
       t.video.classList.toggle('mirror', me && !it.screen && s.mirror);
       t.video.hidden = !stream;
-      if (t.avKey !== m.prof.photo + m.prof.name) { t.av.innerHTML = avatar({ uid: m.uid, ...m.prof }, 72); t.avKey = m.prof.photo + m.prof.name; }
+      const photo = m.prof.photo || (app.net.users.get(m.uid) || {}).photo || '';
+      if (t.avKey !== photo + m.prof.name) { t.av.innerHTML = avatar({ uid: m.uid, ...m.prof, photo }, 72); t.avKey = photo + m.prof.name; }
       const role = room.role(m.uid);
       t.name.innerHTML = (it.screen ? ic('screen') + ' ' : '') + esc(me ? (it.screen ? 'Your screen' : 'You') : m.prof.name + (it.screen ? "'s screen" : '')) + (role !== 'student' && !it.screen ? ` <em class="rb ${role}">${role === 'host' ? 'Host' : 'Mod'}</em>` : '');
       const hm = room.state.hardMuted[m.uid];
       const micOn = me ? app.media.micOn : m.mic;
       t.icons.innerHTML = it.screen ? '' : (micOn && !hm ? '' : `<span class="mi-off" title="${hm ? 'Muted by host' : 'Muted'}">${ic('micoff')}</span>`) + (room.state.recording && m.consent === false ? '<span title="Not recorded" class="nr">NR</span>' : '');
       t.hand.hidden = !m.hand || it.screen;
-      const pq = p && p.net ? p.net.q : '';
-      t.q.className = 'tq ' + (me || it.screen ? '' : 'q-' + pq);
-      t.q.title = p && p.net && p.net.rtt != null ? `RTT ${p.net.rtt} ms · loss ${p.net.loss}%${p.net.relay ? ' · via relay' : ''}` : pq;
+      let pq = p && p.net ? p.net.q : '', title = p && p.net && p.net.rtt != null ? `RTT ${p.net.rtt} ms · loss ${p.net.loss}%${p.net.relay ? ' · via relay' : ''}` : pq;
+      if (room.large && !me) {
+        const inc = room.incoming.get(m.uid + (it.screen ? ':s' : it.spot ? ':h' : ':v'));
+        pq = inc ? inc.edge.q || 'connecting' : (it.screen || m.cam ? 'connecting' : '');
+        title = inc ? `Relayed via ${room.members.get(inc.edge.peer)?.prof.name || 'peer'}${inc.edge.rtt != null ? ' · RTT ' + inc.edge.rtt + ' ms' : ''}` : 'Connecting through the relay tree…';
+      }
+      t.q.className = 'tq ' + (me ? '' : 'q-' + pq);
+      t.q.title = title;
       if (t.el.parentNode !== grid) grid.appendChild(t.el);
     }
     // keep DOM order
@@ -334,7 +349,7 @@ export function roomPage(v, r) {
     $('#controls', v).innerHTML = `
       <div class="c-l"><span class="clock" id="clk">${clock(Date.now())}</span></div>
       <div class="c-m">
-        <button class="ctl ${app.media.micOn ? '' : 'off'}" data-c="mic" title="Microphone (M)" aria-pressed="${app.media.micOn}">${ic(app.media.micOn ? 'mic' : 'micoff')}<span>${app.media.micOn ? 'Mute' : 'Unmute'}</span></button>
+        ${room.large && !room.isSpeaker(room.me) ? `<button class="ctl off" data-c="ask" title="Only speakers can talk in a large meeting">${ic('micoff')}<span>Ask to speak</span></button>` : `<button class="ctl ${app.media.micOn ? '' : 'off'}" data-c="mic" title="Microphone (M)" aria-pressed="${app.media.micOn}">${ic(app.media.micOn ? 'mic' : 'micoff')}<span>${app.media.micOn ? 'Mute' : 'Unmute'}</span></button>`}
         <button class="ctl ${app.media.camOn ? '' : 'off'}" data-c="cam" title="Camera (V)" aria-pressed="${app.media.camOn}">${ic(app.media.camOn ? 'cam' : 'camoff')}<span>Camera</span></button>
         <button class="ctl ${app.media.screen ? 'act' : ''}" data-c="screen" title="${canShare ? 'Share screen (S)' : 'The host has limited screen sharing'}" ${canShare ? '' : 'disabled'}>${ic('screen')}<span>${app.media.screen ? 'Stop share' : 'Share'}</span></button>
         <button class="ctl ${m.hand ? 'act' : ''}" data-c="hand" title="Raise hand (H)">${ic('hand')}<span>${m.hand ? 'Lower' : 'Hand'}</span></button>
@@ -368,6 +383,7 @@ export function roomPage(v, r) {
     }
     if (c === 'screen') { if (app.media.screen) app.media.stopScreen(); else if (!(await app.media.startScreen())) toast('Screen sharing was cancelled or is not supported here.', 'warn'); }
     if (c === 'hand') room.setHand(!(room.members.get(room.me) || {}).hand);
+    if (c === 'ask') { room.setHand(true); toast('Hand raised. The host can allow you to speak.', 'ok'); }
     if (c === 'react') { const p = $('#emo', v); p.hidden = !p.hidden; return; }
     if (c === 'wb') setStage(ui.stage === 'wb' ? 'grid' : 'wb');
     if (c === 'rec') await toggleRecording(room);
@@ -460,26 +476,34 @@ export function roomPage(v, r) {
   const onTyping = (e) => { const el = $('#ctyp', v); if (!el) return; const m = room.members.get(e.detail); el.textContent = (m ? m.prof.name : 'Someone') + ' is typing…'; clearTimeout(typT); typT = setTimeout(() => { if ($('#ctyp', v)) $('#ctyp', v).textContent = ''; }, 3000); };
 
   // people
+  let peopleQ = '';
   const drawPeople = (pb) => {
     const priv = room.canModerate();
-    const members = [...room.members.values()];
+    const L = room.large;
+    const all = [...room.members.values()];
+    const members = L && peopleQ ? all.filter((m) => m.prof.name.toLowerCase().includes(peopleQ)) : all;
     const hands = members.filter((m) => m.hand).sort((a, b) => a.handAt - b.handAt);
     const roleOrder = { host: 0, mod: 1, student: 2 };
     members.sort((a, b) => roleOrder[room.role(a.uid)] - roleOrder[room.role(b.uid)] || a.prof.name.localeCompare(b.prof.name));
     pb.innerHTML = `<div class="people">
       ${priv && room.knocks.size ? `<section><h3>Waiting to join (${room.knocks.size})</h3>${[...room.knocks.values()].map((k) => `<div class="prow">${avatar({ uid: k.uid, ...k.prof }, 32)}<b>${esc(k.prof.name)}</b><span class="grow"></span><button class="btn sm primary" data-admit="${esc(k.uid)}">Admit</button><button class="btn sm" data-reject="${esc(k.uid)}">Reject</button></div>`).join('')}
         ${room.knocks.size > 1 ? `<button class="btn sm block" data-admit-all>Admit all</button>` : ''}</section>` : ''}
-      ${hands.length ? `<section><h3>Raised hands</h3>${hands.map((m, i) => `<div class="prow"><span class="num">${i + 1}</span>${avatar({ uid: m.uid, ...m.prof }, 28)}<b>${esc(m.prof.name)}</b><span class="grow"></span>${priv || m.uid === room.me ? `<button class="btn sm" data-lower="${esc(m.uid)}">Lower</button>` : ''}</div>`).join('')}</section>` : ''}
-      <section><h3>In the room (${members.length}/${room.state.cap})</h3>
-        ${members.map((m) => {
+      ${hands.length ? `<section><h3>Raised hands</h3>${hands.map((m, i) => `<div class="prow"><span class="num">${i + 1}</span>${avatar({ uid: m.uid, ...m.prof }, 28)}<b>${esc(m.prof.name)}</b><span class="grow"></span>${L && priv && !room.isSpeaker(m.uid) ? `<button class="btn sm primary" data-speak="${esc(m.uid)}">Allow to speak</button>` : ''}${priv || m.uid === room.me ? `<button class="btn sm" data-lower="${esc(m.uid)}">Lower</button>` : ''}</div>`).join('')}</section>` : ''}
+      ${L ? `<section class="large-info"><p class="fine">Large meeting: you watch up to <b>${room.maxTiles()}</b> cameras (${room.watch.size} picked). Tap <b>Watch</b> on anyone with a camera on. Speakers: ${[...room.members.keys()].filter((u) => room.isSpeaker(u)).length}.</p>
+        <input type="search" id="pq" placeholder="Search ${all.length} people" value="${esc(peopleQ)}" aria-label="Search people"></section>` : ''}
+      <section><h3>In the room (${all.length}/${room.state.cap})</h3>
+        ${members.slice(0, L ? 150 : 999).map((m) => {
           const role = room.role(m.uid), me = m.uid === room.me, p = room.peers.get(m.uid);
           const hm = room.state.hardMuted[m.uid];
-          const st = me ? 'you' : p ? (p.pc.connectionState === 'connected' ? (p.net.q || 'good') : p.pc.connectionState) : 'connecting';
+          const st = me ? 'you' : L ? (room.isSpeaker(m.uid) ? 'speaker' : 'listener') : p ? (p.pc.connectionState === 'connected' ? (p.net.q || 'good') : p.pc.connectionState) : 'connecting';
+          const watching = room.watch && room.watch.has(m.uid);
           return `<div class="prow" data-uid="${esc(m.uid)}">${avatar({ uid: m.uid, ...m.prof }, 32, me || (p && p.pc.connectionState === 'connected') ? 'on' : '')}
             <span class="pn"><b>${esc(m.prof.name)}${me ? ' (you)' : ''}</b><small>${role !== 'student' ? `<em class="rb ${role}">${role === 'host' ? 'Host' : 'Moderator'}</em> ` : ''}${esc(st)}${hm ? ' · muted by host' : ''}${room.state.recording ? (m.consent === true ? ' · recorded' : m.consent === false ? ' · not recorded' : ' · consent pending') : ''}</small></span>
             <span class="pi">${(me ? app.media.micOn : m.mic) && !hm ? ic('mic') : ic('micoff', 'dim')}${(me ? app.media.camOn : m.cam) ? ic('cam') : ic('camoff', 'dim')}${m.hand ? '✋' : ''}</span>
+            ${L && !me && m.cam ? `<button class="btn sm ${watching ? 'primary' : 'ghost'}" data-watch="${esc(m.uid)}" aria-pressed="${watching}">${watching ? 'Watching' : 'Watch'}</button>` : ''}
             ${me ? '' : `<button class="icon-btn sm" data-pmenu="${esc(m.uid)}" aria-label="Actions for ${esc(m.prof.name)}">${ic('more')}</button>`}</div>`;
         }).join('')}
+        ${L && members.length > 150 ? `<p class="fine">Showing 150 of ${members.length}. Search to find someone.</p>` : ''}
       </section>
       <div class="row wrap"><button class="btn sm" data-inv>${ic('plus')} Invite students</button><button class="btn sm ghost" data-copy-link>${ic('link')} Copy invite link</button></div>
       ${priv ? `<div class="row wrap"><button class="btn sm" data-muteall>${ic('micoff')} Mute all</button><button class="btn sm ghost" data-unmuteall>Allow everyone to unmute</button></div>` : ''}
@@ -531,6 +555,10 @@ export function roomPage(v, r) {
         <label class="sw"><input type="checkbox" data-st="locked" ${st.locked ? 'checked' : ''}><span>Lock room (no one new can join)</span></label>
         <label class="sw"><input type="checkbox" data-st="inviteOnly" ${st.inviteOnly ? 'checked' : ''} ${isHost ? '' : 'disabled'}><span>Waiting room: admit people one by one</span></label>
         ${isHost ? `<a class="btn sm ghost" href="#/create?edit=${esc(room.id)}">Edit name, subject, capacity…</a>` : ''}</section>
+      ${st.large ? `<section><h3>Speakers (large meeting)</h3>
+        <p class="fine">Only the host, moderators and these people can talk or present. Others raise a hand.</p>
+        ${st.speakers.length ? st.speakers.map((u) => `<div class="prow"><b>${esc(room.members.get(u)?.prof.name || u.slice(0, 8))}</b><span class="grow"></span><button class="btn sm" data-unspeak="${esc(u)}">Remove</button></div>`).join('') : '<p class="fine">No extra speakers yet.</p>'}
+        ${st.spotlight ? `<div class="prow">${ic('star')}<b>Spotlight: ${esc(room.members.get(st.spotlight)?.prof.name || '')}</b><span class="grow"></span><button class="btn sm" data-unspot>Clear</button></div>` : '<p class="fine">Spotlight someone from People → ⋯ to show their camera big for everyone.</p>'}</section>` : ''}
       <section><h3>Chat</h3>
         <label class="sw"><input type="checkbox" data-st="chatEnabled" ${st.chatEnabled ? 'checked' : ''}><span>Students can chat</span></label>
         <label class="fld inline"><span>Slow mode</span><select data-st="slowMode">${[0, 5, 10, 30, 60].map((s) => `<option value="${s}" ${st.slowMode === s ? 'selected' : ''}>${s ? s + ' s' : 'Off'}</option>`).join('')}</select></label></section>
@@ -553,6 +581,10 @@ export function roomPage(v, r) {
     else if (t('[data-admit-all]')) [...room.knocks.keys()].forEach((u) => room.admit(u));
     else if ((b = t('[data-reject]'))) room.reject(b.dataset.reject);
     else if ((b = t('[data-lower]'))) room.lowerHand(b.dataset.lower);
+    else if ((b = t('[data-watch]'))) { const err = room.setWatch(b.dataset.watch, !room.watch.has(b.dataset.watch)); if (err) toast(err, 'warn'); }
+    else if ((b = t('[data-speak]'))) { const err = room.setSpeakerRole(b.dataset.speak, true); if (err) toast(err, 'warn'); else room.lowerHand(b.dataset.speak); }
+    else if ((b = t('[data-unspeak]'))) room.setSpeakerRole(b.dataset.unspeak, false);
+    else if (t('[data-unspot]')) room.setSpotlight('');
     else if ((b = t('[data-pmenu]'))) memberMenu(room, b.dataset.pmenu, b);
     else if (t('[data-inv]')) inviteDialog(room);
     else if (t('[data-copy-link]')) copyInvite(room);
@@ -575,6 +607,13 @@ export function roomPage(v, r) {
     else if ((b = t('[data-unban]'))) room.unban(b.dataset.unban);
     else return;
     drawPanel();
+  });
+  $('#panel', v).addEventListener('input', (e) => {
+    if (e.target.id !== 'pq') return;
+    peopleQ = e.target.value.toLowerCase();
+    const pos = e.target.selectionStart;
+    drawPeople($('#pbody', v));
+    const q = $('#pq', v); if (q) { q.focus(); q.setSelectionRange(pos, pos); }
   });
   $('#panel', v).addEventListener('change', (e) => {
     const el = e.target.closest('[data-st]'); if (!el) return;
@@ -663,6 +702,8 @@ function moreMenu(room) {
     <label class="fld"><span>Speaker</span><select id="mm-spk"></select></label>
     <label class="chk"><input type="checkbox" id="mm-low" ${s.lowBandwidth ? 'checked' : ''}> Low-bandwidth mode</label>
     <label class="chk"><input type="checkbox" id="mm-ao" ${s.audioOnly ? 'checked' : ''}> Audio only (stop receiving video)</label>
+    ${room.large ? `<div class="two"><label class="fld"><span>Cameras to watch</span><select id="mm-tiles">${[4, 5, 6, 7, 8].map((n) => `<option ${room.maxTiles() === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label class="fld"><span>Help relay video to others</span><select id="mm-relay"><option value="">Automatic</option><option value="leaf" ${s.relay === 'leaf' ? 'selected' : ''}>Don't relay (weak network / phone)</option><option value="normal" ${s.relay === 'normal' ? 'selected' : ''}>Normal (~2 Mbps upload)</option><option value="high" ${s.relay === 'high' ? 'selected' : ''}>High (~4 Mbps upload)</option></select></label></div>` : ''}
     <div class="row wrap"><button class="btn sm" id="mm-fs">Full screen (F)</button><button class="btn sm" id="mm-net">Connection details</button><button class="btn sm" id="mm-keys">Shortcuts</button>${room.canModerate() ? '<a class="btn sm" href="#/mod">Moderator dashboard</a>' : ''}</div>
     <div class="row end"><button class="btn primary" data-close>Done</button></div></div>`, {
     onMount: async (el) => {
@@ -682,9 +723,23 @@ function moreMenu(room) {
         if (e.target.checked) app.media.setCam(false);
         room.emit('update');
       };
+      if (room.large) {
+        $('#mm-tiles', el).onchange = (e) => { save('maxTiles', +e.target.value); room.reconcile(); room.emit('update'); };
+        $('#mm-relay', el).onchange = (e) => { save('relay', e.target.value); room.emit('update'); };
+      }
       $('#mm-fs', el).onclick = () => toggleFullscreen();
       $('#mm-keys', el).onclick = shortcutsHelp;
       $('#mm-net', el).onclick = () => {
+        if (room.large) {
+          const ti = room.treeInfo();
+          const nm = (u) => esc(room.members.get(u)?.prof.name || u.slice(0, 6));
+          const label = (t) => { const [u, k] = t.split(':'); return nm(u) + ' · ' + ({ v: 'camera', h: 'spotlight', s: 'screen', a: 'voice' }[k] || k); };
+          modal(`<h2>Connection details</h2><p class="muted">Rendezvous: ${Object.entries(room.bus.status || {}).map(([k, s2]) => esc(k) + ' ' + esc(s2)).join(', ')} · relay load ${ti.usage}/${ti.cap} units</p>
+            <h3>Receiving</h3><table class="tbl"><tr><th>Stream</th><th>From (relay)</th><th>Quality</th><th>RTT</th><th>Forwarding to</th></tr>${ti.rows.map((r) => `<tr><td>${label(r.tree)}</td><td>${nm(r.from)}</td><td>${esc(r.q || '–')}</td><td>${r.rtt ?? '–'} ms</td><td>${r.kids}</td></tr>`).join('') || '<tr><td colspan=5>Nothing yet</td></tr>'}</table>
+            ${ti.sourcing.length ? `<h3>Your streams</h3><table class="tbl"><tr><th>Stream</th><th>Viewers</th><th>Max hops</th><th>Avg hops</th></tr>${ti.sourcing.map((x) => `<tr><td>${label(x.tree)}</td><td>${x.placed}</td><td>${x.maxDepth}</td><td>${x.avgDepth.toFixed(1)}</td></tr>`).join('')}</table>` : ''}
+            <div class="row end"><button class="btn primary" data-close>Close</button></div>`, { wide: true });
+          return;
+        }
         const rows = [...room.peers.values()].map((p) => `<tr><td>${esc(room.members.get(p.uid)?.prof.name || p.uid)}</td><td>${esc(p.pc.connectionState)}</td><td>${p.net.rtt ?? '–'} ms</td><td>${p.net.loss ?? '–'}%</td><td>${p.net.relay ? 'relay' : 'direct'}</td></tr>`).join('');
         modal(`<h2>Connection details</h2><p class="muted">Rendezvous: ${Object.entries(room.bus.status || {}).map(([k, s2]) => esc(k) + ' ' + esc(s2)).join(', ')}</p><table class="tbl"><tr><th>Peer</th><th>State</th><th>RTT</th><th>Loss</th><th>Path</th></tr>${rows || '<tr><td colspan=5>No peers yet</td></tr>'}</table><div class="row end"><button class="btn primary" data-close>Close</button></div>`, { wide: true });
       };
@@ -701,11 +756,15 @@ function memberMenu(room, uid, anchor) {
   const canAct = priv && !targetIsHost && (role !== 'mod' || isHost);
   const p = room.peers.get(uid);
   const blocked = store.u.get('blocked', []).includes(uid);
+  const lmuted = room.large ? room.localMuted.has(uid) : !!(p && p.localMute);
   modal(`<div class="mm-head">${avatar({ uid, ...m.prof }, 48)}<div><h2>${esc(m.prof.name)}</h2><small class="muted">${esc(m.prof.course || '')} · ${role}</small></div></div>
     <div class="menu-list">
       <button data-a="pm">${ic('chat')} Private message in room</button>
       <a href="#/user/${esc(uid)}" data-close>${ic('user')} View profile</a>
-      <button data-a="lmute">${ic(p && p.localMute ? 'mic' : 'micoff')} ${p && p.localMute ? 'Unmute for me' : 'Mute for me only'}</button>
+      <button data-a="lmute">${ic(lmuted ? 'mic' : 'micoff')} ${lmuted ? 'Unmute for me' : 'Mute for me only'}</button>
+      ${room.large && m.cam ? `<button data-a="watch">${ic('cam')} ${room.watch.has(uid) ? 'Stop watching' : 'Watch camera'}</button>` : ''}
+      ${room.large && priv ? `<button data-a="speak">${ic('mic')} ${room.isSpeaker(uid) ? (room.state.speakers.includes(uid) ? 'Stop as speaker' : 'Is a speaker (host/mod)') : 'Allow to speak'}</button>
+      <button data-a="spot">${ic('star')} ${room.state.spotlight === uid ? 'Remove spotlight' : 'Spotlight for everyone'}</button>` : ''}
       ${canAct ? `<hr>
       ${hm ? `<button data-a="unmute">${ic('mic')} Allow to unmute / ask to unmute</button>` : `<button data-a="mute">${ic('micoff')} Mute</button><button data-a="tmute">${ic('micoff')} Mute for 5 minutes</button>`}
       <button data-a="vid">${ic(room.state.videoOff[uid] ? 'cam' : 'camoff')} ${room.state.videoOff[uid] ? 'Allow camera' : 'Turn off camera'}</button>
@@ -723,7 +782,10 @@ function memberMenu(room, uid, anchor) {
         const b = e.target.closest('[data-a]'); if (!b) return;
         const a = b.dataset.a; close();
         if (a === 'pm') { ui.to = uid; setPanel('chat'); setTimeout(() => { const s = $('#cto'); if (s) { s.value = uid; s.dispatchEvent(new Event('change')); $('#cin').focus(); } }, 50); }
-        if (a === 'lmute' && p) { p.localMute = !p.localMute; room.applyAudioRules(); }
+        if (a === 'lmute') { if (room.large) { if (room.localMuted.has(uid)) room.localMuted.delete(uid); else room.localMuted.add(uid); } else if (p) p.localMute = !p.localMute; room.applyAudioRules(); }
+        if (a === 'watch') { const err = room.setWatch(uid, !room.watch.has(uid)); if (err) toast(err, 'warn'); }
+        if (a === 'speak' && room.role(uid) === 'student') { const err = room.setSpeakerRole(uid, !room.state.speakers.includes(uid)); if (err) toast(err, 'warn'); }
+        if (a === 'spot') room.setSpotlight(room.state.spotlight === uid ? '' : uid);
         if (a === 'mute') room.mute(uid);
         if (a === 'tmute') { room.mute(uid, 5); toast(m.prof.name + ' is muted for 5 minutes.', 'ok'); }
         if (a === 'unmute') room.unmuteAllow(uid);
@@ -743,12 +805,12 @@ function memberMenu(room, uid, anchor) {
   });
 }
 function copyInvite(room) {
-  const url = inviteUrl(room.id, room.state.name, room.info.password);
+  const url = inviteUrl(room.id, room.state.name, room.info.password, room.state.large);
   navigator.clipboard.writeText(url).then(() => toast('Invite link copied' + (room.info.password ? ' (includes the password)' : '') + '.', 'ok'), () => promptBox('Invite link', 'Copy this link', { value: url }));
 }
 function inviteDialog(room) {
   const online = app.net.onlineUsers().filter((u) => u.uid !== app.id.uid && !room.members.has(u.uid));
-  const url = inviteUrl(room.id, room.state.name, room.info.password);
+  const url = inviteUrl(room.id, room.state.name, room.info.password, room.state.large);
   modal(`<h2>Invite to “${esc(room.state.name)}”</h2>
     <label class="fld"><span>Invite link${room.info.password ? ' (contains the room password)' : ''}</span><div class="row"><input readonly value="${esc(url)}" id="iv-url"><button class="btn" id="iv-copy">${ic('copy')} Copy</button></div></label>
     <div class="qr-note fine">Room code: <code>${esc(room.id)}</code>${room.info.password ? ' · password required' : ''}</div>
@@ -822,7 +884,7 @@ export function hostDashboard(v) {
           <td>${r.state.visibility === 'public' ? 'Public' : 'Private'}${r.password ? ' · password' : ''}${r.state.inviteOnly ? ' · waiting room' : ''}<br><small class="muted">max ${r.state.cap}</small></td>
           <td><small>${r.state.chatEnabled === false ? 'chat off' : 'chat on'}${r.state.slowMode ? ' · slow ' + r.state.slowMode + 's' : ''} · share: ${r.state.screenShare || 'all'}${(r.state.mods || []).length ? ' · ' + r.state.mods.length + ' mods' : ''}${(r.state.bans || []).length ? ' · ' + r.state.bans.length + ' banned' : ''}</small></td>
           <td>${sess.length ? `<button class="btn sm ghost" data-sess="${esc(r.id)}">${sess.length} session${sess.length === 1 ? '' : 's'}</button>` : '<span class="muted">none yet</span>'}</td>
-          <td class="nowrap"><a class="btn sm primary" href="${esc(joinLink({ roomId: r.id, name: r.state.name, pw: r.password }))}">Open</a> <a class="btn sm" href="#/create?edit=${esc(r.id)}">Edit</a> <button class="btn sm ghost" data-link="${esc(inviteUrl(r.id, r.state.name, r.password))}">${ic('link')}</button> <button class="btn sm ghost danger" data-delr="${esc(r.id)}">${ic('trash')}</button></td></tr>`;
+          <td class="nowrap"><a class="btn sm primary" href="${esc(joinLink({ roomId: r.id, name: r.state.name, pw: r.password, large: r.state.large }))}">Open</a> <a class="btn sm" href="#/create?edit=${esc(r.id)}">Edit</a> <button class="btn sm ghost" data-link="${esc(inviteUrl(r.id, r.state.name, r.password, r.state.large))}">${ic('link')}</button> <button class="btn sm ghost danger" data-delr="${esc(r.id)}">${ic('trash')}</button></td></tr>`;
         }).join('')}</table>` : `<div class="empty">${ic('crown')}<p>You haven't created any rooms yet.</p><a class="btn primary sm" href="#/create">Create a room</a></div>`}
       </section></div>`;
     const cl = $('#csv-live', v); if (cl) cl.onclick = () => exportCsv(room.state.name, room.analytics().rows);

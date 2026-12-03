@@ -129,9 +129,10 @@ export function adminPage(v) {
     } else if (tab === 'settings') {
       el.innerHTML = `<section class="card form"><h2>Limits</h2>
         <label class="fld"><span>Maximum room capacity (mesh hard limit ${HARD_MAX_PARTICIPANTS})</span><input type="number" min="2" max="${HARD_MAX_PARTICIPANTS}" data-p="maxCapacity" value="${pol.maxCapacity}"></label>
+        <label class="fld"><span>Maximum large-meeting size (relay trees, up to 200)</span><input type="number" min="12" max="200" data-p="maxLargeCapacity" value="${pol.maxLargeCapacity || 200}"></label>
         <label class="fld"><span>Maximum file size (MB)</span><input type="number" min="1" max="500" data-p="maxFileMB" value="${pol.maxFileMB}"></label></section>
         <section class="card form"><h2>Permissions</h2>
-        ${[['allowPublicRooms', 'Students may create public rooms'], ['verifiedHostsOnly', 'Only verified hosts may create public rooms'], ['allowFileSharing', 'File sharing in rooms'], ['allowScreenShare', 'Screen sharing'], ['allowRecording', 'Session recording (with consent)']].map(([k, l]) => `<label class="sw"><input type="checkbox" data-p="${k}" ${pol[k] ? 'checked' : ''}><span>${l}</span></label>`).join('')}</section>
+        ${[['allowPublicRooms', 'Students may create public rooms'], ['allowLargeRooms', 'Large meetings (up to 200 people)'], ['verifiedHostsOnly', 'Only verified hosts may create public rooms'], ['allowFileSharing', 'File sharing in rooms'], ['allowScreenShare', 'Screen sharing'], ['allowRecording', 'Session recording (with consent)']].map(([k, l]) => `<label class="sw"><input type="checkbox" data-p="${k}" ${pol[k] ? 'checked' : ''}><span>${l}</span></label>`).join('')}</section>
         <section class="card form"><h2>Content</h2>
         <label class="fld"><span>Blocked words (comma separated, masked with *** in chat)</span><textarea data-p="wordFilter" rows="2">${esc(pol.wordFilter.join(', '))}</textarea></label>
         <label class="fld"><span>Announcement banner shown to every student (empty for none)</span><input data-p="announcement" maxlength="200" value="${esc(pol.announcement)}"></label></section>

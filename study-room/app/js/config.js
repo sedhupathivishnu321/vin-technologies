@@ -1,6 +1,6 @@
 // VIN Study Room — static configuration. No server: everything below is either a public
 // rendezvous broker (used only to exchange encrypted, signed connection messages) or a STUN server.
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.1.0';
 
 // Topic namespace. Change it to fork a completely separate network.
 const testNs = typeof location !== 'undefined' && /^[\w-]{1,24}$/.test(new URLSearchParams(location.search).get('ns') || '') ? new URLSearchParams(location.search).get('ns') : '';
@@ -25,6 +25,8 @@ export const HARD_MAX_PARTICIPANTS = 12;
 export const DEFAULT_POLICY = {
   version: 0,
   maxCapacity: 8,
+  allowLargeRooms: true,
+  maxLargeCapacity: 200, // large meetings use relay trees instead of a full mesh
   allowPublicRooms: true,
   verifiedHostsOnly: false,
   allowFileSharing: true,

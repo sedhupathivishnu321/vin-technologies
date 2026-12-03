@@ -15,11 +15,11 @@ export function roomCard(l, { mine } = {}) {
   const full = l.count >= l.cap;
   return `<article class="rcard${l.official ? ' official' : ''}">
     <div class="rc-top"><span class="subj">${esc(l.subject || 'Study room')}</span>
-      <span class="rc-flags">${l.official ? '<span class="tag gold">Official</span>' : ''}${l.pw ? `<span class="tag" title="Password protected">${ic('lock')}</span>` : ''}${l.inviteOnly ? '<span class="tag" title="Host admits each person">Waiting room</span>' : ''}${l.locked ? '<span class="tag bad">Locked</span>' : ''}${l.session === 'live' ? '<span class="tag live">Live</span>' : ''}</span></div>
+      <span class="rc-flags">${l.official ? '<span class="tag gold">Official</span>' : ''}${l.large ? '<span class="tag">Large meeting</span>' : ''}${l.pw ? `<span class="tag" title="Password protected">${ic('lock')}</span>` : ''}${l.inviteOnly ? '<span class="tag" title="Host admits each person">Waiting room</span>' : ''}${l.locked ? '<span class="tag bad">Locked</span>' : ''}${l.session === 'live' ? '<span class="tag live">Live</span>' : ''}</span></div>
     <h3>${esc(l.name)}</h3>
     ${l.desc ? `<p class="rc-desc">${esc(l.desc)}</p>` : ''}
     <div class="rc-meta">${l.hostName ? `Host: <b>${esc(l.hostName)}</b> · ` : ''}<span class="${full ? 'bad-t' : ''}">${l.count || 0}/${l.cap || '?'} inside</span>${l.people && l.people.length ? ' · ' + esc(l.people.slice(0, 3).join(', ')) + (l.people.length > 3 ? '…' : '') : ''}</div>
-    <div class="rc-act">${mine ? mine : `<a class="btn primary sm" href="${esc(joinLink({ roomId: l.id, name: l.name }))}" ${full || l.locked ? 'aria-disabled="true"' : ''}>${full ? 'Full' : 'Join'}</a>`}</div>
+    <div class="rc-act">${mine ? mine : `<a class="btn primary sm" href="${esc(joinLink({ roomId: l.id, name: l.name, large: l.large }))}" ${full || l.locked ? 'aria-disabled="true"' : ''}>${full ? 'Full' : 'Join'}</a>`}</div>
   </article>`;
 }
 function userRow(u, { actions = true } = {}) {
@@ -56,9 +56,9 @@ export async function startCall(uid, video) {
 function myRooms() {
   return store.u.keys('room:').map((k) => store.u.get(k)).filter((r) => r && r.state && r.state.hostUid === app.id.uid && !r.call).sort((a, b) => (b.t || 0) - (a.t || 0));
 }
-export function inviteUrl(id, name, pw) {
+export function inviteUrl(id, name, pw, large) {
   const base = location.href.split('#')[0];
-  return base + joinLink({ roomId: id, name, pw });
+  return base + joinLink({ roomId: id, name, pw, large });
 }
 
 // ---------------------------------------------------------------- dashboard
@@ -78,7 +78,7 @@ export function dashboard(v) {
         <section class="card span-2"><header><h2>Active rooms</h2><a href="#/explore">See all</a></header>
           ${rooms.length ? `<div class="rgrid">${rooms.map((l) => roomCard(l)).join('')}</div>` : `<div class="empty">${ic('compass')}<p>No public rooms are live right now.</p><a class="btn primary sm" href="#/create">Start one</a></div>`}
           ${mine.length ? `<h3 class="sub">Your rooms</h3><div class="mylist">${mine.map((r) => `<div class="myroom"><span><b>${esc(r.state.name)}</b><small>${r.state.visibility === 'public' ? 'Public' : 'Private'}${r.password ? ' · password' : ''}${r.state.inviteOnly ? ' · waiting room' : ''}</small></span>
-            <span class="row"><button class="btn sm ghost" data-copy="${esc(inviteUrl(r.id, r.state.name, r.password))}">${ic('link')} Invite link</button><a class="btn sm primary" href="${esc(joinLink({ roomId: r.id, name: r.state.name, pw: r.password }))}">Open</a></span></div>`).join('')}</div>` : ''}
+            <span class="row"><button class="btn sm ghost" data-copy="${esc(inviteUrl(r.id, r.state.name, r.password, r.state.large))}">${ic('link')} Invite link</button><a class="btn sm primary" href="${esc(joinLink({ roomId: r.id, name: r.state.name, pw: r.password, large: r.state.large }))}">Open</a></span></div>`).join('')}</div>` : ''}
         </section>
         <section class="card"><header><h2>Online students</h2><span class="muted">${online.length}</span></header>
           <div class="ulist">${online.length ? online.slice(0, 12).map((u) => userRow(u)).join('') : '<p class="muted pad">Nobody else is online yet. Share the Study Room with your friends.</p>'}</div>
@@ -153,14 +153,21 @@ export function create(v, r) {
   const editId = r.q.get('edit');
   const ex = editId ? store.u.get('room:' + editId) : null;
   const st = ex ? ex.state : {};
-  const maxCap = Math.min(pol.maxCapacity, HARD_MAX_PARTICIPANTS);
+  const maxSmall = Math.min(pol.maxCapacity, HARD_MAX_PARTICIPANTS);
+  const maxLarge = Math.min(pol.maxLargeCapacity || 200, 200);
+  const isLarge = !!st.large;
+  const maxCap = isLarge ? maxLarge : maxSmall;
   const canPublic = pol.allowPublicRooms && (!pol.verifiedHostsOnly || pol.verifiedHosts.includes(app.id.uid));
   v.innerHTML = `<div class="page narrow">
     <h1>${ex ? 'Edit room' : 'Create a room'}</h1>
     <form id="cf" class="card form">
       <label class="fld"><span>Room name</span><input name="name" required maxlength="60" value="${esc(st.name || '')}" placeholder="e.g. Network Theory – doubt clearing" autofocus></label>
+      <fieldset class="seg"><legend>Meeting size</legend>
+        <label><input type="radio" name="size" value="small" ${isLarge ? '' : 'checked'} ${ex ? 'disabled' : ''}><span>${ic('people')} <b>Small group</b><small>Up to ${maxSmall}. Everyone sees and hears everyone.</small></span></label>
+        <label><input type="radio" name="size" value="large" ${isLarge ? 'checked' : ''} ${ex || pol.allowLargeRooms === false ? 'disabled' : ''}><span>${ic('screen')} <b>Large meeting</b><small>Up to ${maxLarge}. Presenter first; each person picks 4–8 cameras to watch; only allowed speakers talk.</small></span></label>
+      </fieldset>
       <div class="two"><label class="fld"><span>Subject</span><input name="subject" list="subj" maxlength="40" value="${esc(st.subject || '')}" placeholder="Choose or type"><datalist id="subj">${SUBJECTS.map((s) => `<option>${esc(s)}</option>`).join('')}</datalist></label>
-        <label class="fld"><span>Max participants (video mesh limit ${maxCap})</span><input name="cap" type="number" min="2" max="${maxCap}" value="${Math.min(st.cap || Math.min(6, maxCap), maxCap)}"></label></div>
+        <label class="fld"><span id="cap-l">Max participants (limit ${maxCap})</span><input name="cap" type="number" min="2" max="${maxCap}" value="${Math.min(st.cap || Math.min(6, maxCap), maxCap)}"></label></div>
       <label class="fld"><span>Description (optional)</span><textarea name="desc" maxlength="300" rows="2" placeholder="What will you study?">${esc(st.desc || '')}</textarea></label>
       <fieldset class="seg"><legend>Who can find it</legend>
         <label><input type="radio" name="vis" value="public" ${(st.visibility || (canPublic ? 'public' : 'private')) === 'public' ? 'checked' : ''} ${canPublic ? '' : 'disabled'}><span>${ic('globe')} <b>Public</b><small>Listed in Explore${canPublic ? '' : ' (only verified hosts may create public rooms)'}</small></span></label>
@@ -178,21 +185,30 @@ export function create(v, r) {
         </div></details>
       <div class="row end">${ex ? `<button type="button" class="btn danger ghost" id="del">${ic('trash')} Delete room</button>` : ''}<a class="btn" href="#/">Cancel</a><button class="btn primary" type="submit">${ex ? 'Save changes' : 'Create and open'}</button></div>
     </form></div>`;
+  v.querySelectorAll('input[name=size]').forEach((r) => r.addEventListener('change', () => {
+    const large = v.querySelector('input[name=size]:checked').value === 'large';
+    const cap = v.querySelector('input[name=cap]'), lim = large ? maxLarge : maxSmall;
+    cap.max = lim; cap.value = large ? Math.min(100, lim) : Math.min(6, lim);
+    v.querySelector('#cap-l').textContent = 'Max participants (limit ' + lim + ')';
+    if (large) { const ss = v.querySelector('select[name=screenShare]'); if (ss) ss.value = 'hosts'; }
+  }));
   $('#cf', v).onsubmit = (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
+    const large = ex ? isLarge : f.get('size') === 'large';
+    const lim = large ? maxLarge : maxSmall;
     const id = ex ? ex.id : C.randId(10);
     const state = {
       ...(ex ? ex.state : {}),
       name: String(f.get('name')).trim(), subject: String(f.get('subject') || '').trim(), desc: String(f.get('desc') || '').trim(),
-      visibility: f.get('vis') || 'private', cap: Math.max(2, Math.min(maxCap, +f.get('cap') || 6)),
+      visibility: f.get('vis') || 'private', cap: Math.max(2, Math.min(lim, +f.get('cap') || 6)), large,
       inviteOnly: !!f.get('inviteOnly'), chatEnabled: !!f.get('chatEnabled'), slowMode: +f.get('slowMode') || 0,
       screenShare: f.get('screenShare'), whiteboard: f.get('whiteboard'), polls: f.get('polls'), hostUid: app.id.uid,
     };
     const password = ex ? ex.password || '' : String(f.get('pw') || '');
     store.u.set('room:' + id, { ...(ex || {}), id, state, password, t: Date.now(), created: ex ? ex.created : Date.now() });
     if (app.room && app.room.id === id) { app.room.patch(state); toast('Room updated.', 'ok'); location.hash = '#/room/' + id; return; }
-    location.hash = joinLink({ roomId: id, name: state.name, pw: password });
+    location.hash = joinLink({ roomId: id, name: state.name, pw: password, large: state.large });
   };
   if (ex) $('#del', v).onclick = async () => {
     if (!(await confirmBox('Delete this room?', 'It is removed from your list. If people are inside, it closes for everyone.', 'Delete', true))) return;

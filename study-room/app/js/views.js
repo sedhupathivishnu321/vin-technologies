@@ -185,58 +185,128 @@ export function create(v, r) {
   const st = ex ? ex.state : {};
   const maxSmall = Math.min(pol.maxCapacity, HARD_MAX_PARTICIPANTS);
   const maxLarge = Math.min(pol.maxLargeCapacity || 200, 200);
-  const isLarge = !!st.large;
   const liveNow = !!(ex && app.room && app.room.id === ex.id && app.room.phase === 'in');
-  const maxCap = isLarge ? maxLarge : maxSmall;
   const canPublic = pol.allowPublicRooms && (!pol.verifiedHostsOnly || pol.verifiedHosts.includes(app.id.uid));
-  v.innerHTML = `<div class="page narrow">
-    <h1>${ex ? 'Edit room' : 'Create a room'}</h1>
-    <form id="cf" class="card form">
-      <label class="fld"><span>Room name</span><input name="name" required maxlength="60" value="${esc(st.name || '')}" placeholder="e.g. Network Theory – doubt clearing" autofocus></label>
-      <fieldset class="seg"><legend>Meeting size</legend>
-        <label><input type="radio" name="size" value="small" ${isLarge ? '' : 'checked'} ${liveNow ? 'disabled' : ''}><span>${ic('people')} <b>Small group</b><small>Up to ${maxSmall}. Everyone sees and hears everyone.</small></span></label>
-        <label><input type="radio" name="size" value="large" ${isLarge ? 'checked' : ''} ${liveNow || pol.allowLargeRooms === false ? 'disabled' : ''}><span>${ic('screen')} <b>Large meeting</b><small>Up to ${maxLarge}. Presenter first; each person picks 4–8 cameras to watch; only allowed speakers talk.</small></span></label>
-      </fieldset>
-      <div class="two"><label class="fld"><span>Subject</span><input name="subject" list="subj" maxlength="40" value="${esc(st.subject || '')}" placeholder="Choose or type"><datalist id="subj">${SUBJECTS.map((s) => `<option>${esc(s)}</option>`).join('')}</datalist></label>
-        <label class="fld"><span id="cap-l">Max participants (limit ${maxCap})</span><input name="cap" type="number" min="2" max="${maxCap}" value="${Math.min(st.cap || Math.min(6, maxCap), maxCap)}"></label></div>
-      <label class="fld"><span>Description (optional)</span><textarea name="desc" maxlength="300" rows="2" placeholder="What will you study?">${esc(st.desc || '')}</textarea></label>
-      <fieldset class="seg"><legend>Who can find it</legend>
-        <label><input type="radio" name="vis" value="public" ${(st.visibility || (canPublic ? 'public' : 'private')) === 'public' ? 'checked' : ''} ${canPublic ? '' : 'disabled'}><span>${ic('globe')} <b>Public</b><small>Listed in Explore${canPublic ? '' : ' (only verified hosts may create public rooms)'}</small></span></label>
-        <label><input type="radio" name="vis" value="private" ${(st.visibility || (canPublic ? 'public' : 'private')) === 'private' ? 'checked' : ''}><span>${ic('lock')} <b>Private</b><small>Only people with the invite link</small></span></label>
-      </fieldset>
-      <div class="two"><label class="fld"><span>Room password (optional)</span><input name="pw" type="text" maxlength="64" value="${esc(ex ? ex.password || '' : '')}" placeholder="Leave empty for none" ${ex ? 'disabled title="The password is part of the room key and cannot change; create a new room instead."' : ''}></label>
-        <label class="chk tall"><input type="checkbox" name="inviteOnly" ${st.inviteOnly ? 'checked' : ''}> Waiting room: I admit each person (invited people skip it)</label></div>
-      <details ${ex ? 'open' : ''}><summary>Room rules</summary>
-        <div class="two">
-          <label class="chk"><input type="checkbox" name="chatEnabled" ${st.chatEnabled === false ? '' : 'checked'}> Chat enabled</label>
-          <label class="fld"><span>Slow mode</span><select name="slowMode">${[0, 5, 10, 30, 60].map((s) => `<option value="${s}" ${(st.slowMode || 0) === s ? 'selected' : ''}>${s ? 'One message per ' + s + ' s' : 'Off'}</option>`).join('')}</select></label>
-          <label class="fld"><span>Screen sharing</span><select name="screenShare"><option value="all">Everyone</option><option value="hosts" ${st.screenShare === 'hosts' ? 'selected' : ''}>Host and moderators only</option></select></label>
-          <label class="fld"><span>Whiteboard drawing</span><select name="whiteboard"><option value="all">Everyone</option><option value="hosts" ${st.whiteboard === 'hosts' ? 'selected' : ''}>Host and moderators only</option></select></label>
-          <label class="fld"><span>Who can create polls</span><select name="polls"><option value="all">Everyone</option><option value="hosts" ${st.polls === 'hosts' ? 'selected' : ''}>Host and moderators only</option></select></label>
-        </div></details>
-      <div class="row end">${ex ? `<button type="button" class="btn danger ghost" id="del">${ic('trash')} Delete room</button>` : ''}<a class="btn" href="#/">Cancel</a><button class="btn primary" type="submit">${ex ? 'Save changes' : 'Create and open'}</button></div>
+  const canLarge = pol.allowLargeRooms !== false;
+  const isLarge = !!st.large;
+  const vis0 = st.visibility || (canPublic ? 'public' : 'private');
+  const cap0 = Math.min(st.cap || (isLarge ? Math.min(100, maxLarge) : Math.min(6, maxSmall)), isLarge ? maxLarge : maxSmall);
+  const opt = (name, value, cur, icon, title, text, disabled) => `<label class="opt"><input type="radio" name="${name}" value="${value}" ${cur === value ? 'checked' : ''} ${disabled ? 'disabled' : ''}>
+    <span class="opt-b"><span class="opt-ic">${ic(icon)}</span><span class="opt-t"><b>${title}</b><small>${text}</small></span><span class="opt-chk">${ic('check')}</span></span></label>`;
+  const segc = (name, cur, items) => `<span class="segc" role="radiogroup">${items.map(([val, label]) => `<label><input type="radio" name="${name}" value="${val}" ${String(cur) === String(val) ? 'checked' : ''}><span>${label}</span></label>`).join('')}</span>`;
+  const sw = (name, on, title, text) => `<label class="swrow"><span class="swt"><b>${title}</b><small>${text}</small></span><input type="checkbox" class="switch" name="${name}" ${on ? 'checked' : ''}></label>`;
+  v.innerHTML = `<div class="page create-page">
+    <div class="hello"><div><h1>${ex ? 'Edit room' : 'Create a study room'}</h1><p class="muted">${ex ? 'Changes apply right away if the room is open.' : 'Takes a few seconds. You can change most of this later from the Host tab.'}</p></div></div>
+    <form id="cf" class="cr-layout" novalidate>
+      <div class="cr-main">
+        <section class="card cr-sec"><header class="cr-h"><span class="cr-num">1</span><div><h2>Basics</h2><p>What will people see in Explore and invitations?</p></div></header>
+          <label class="fld"><span>Room name</span><input name="name" required maxlength="60" value="${esc(st.name || '')}" placeholder="e.g. Network Theory – doubt clearing" autocomplete="off" autofocus></label>
+          <div class="fld"><span>Subject</span>
+            <div class="chips" id="subj-chips">${SUBJECTS.map((s) => `<button type="button" class="chip ${st.subject === s ? 'on' : ''}" data-subj="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+            <input name="subject" maxlength="40" value="${esc(st.subject || '')}" placeholder="Or type your own subject" autocomplete="off"></div>
+          <label class="fld"><span>Description <em class="opt-l">optional · <b id="desc-n">${(st.desc || '').length}</b>/300</em></span><textarea name="desc" maxlength="300" rows="2" placeholder="Topics, exam, time plan…">${esc(st.desc || '')}</textarea></label>
+        </section>
+
+        <section class="card cr-sec"><header class="cr-h"><span class="cr-num">2</span><div><h2>Meeting size</h2><p>${liveNow ? 'Size cannot change while the room is open.' : 'Pick how the call works.'}</p></div></header>
+          <div class="opts">
+            ${opt('size', 'small', isLarge ? 'large' : 'small', 'people', 'Small group', `Up to ${maxSmall}. Everyone sees and hears everyone.`, liveNow)}
+            ${opt('size', 'large', isLarge ? 'large' : 'small', 'groups', 'Large meeting', `Up to ${maxLarge}. Presenter first, each person picks 4–8 cameras, only allowed speakers talk.`, liveNow || !canLarge)}
+          </div>
+          <div class="fld cap-f"><span>Max participants</span>
+            <div class="cap-row"><input type="range" id="cap-r" min="2" max="${isLarge ? maxLarge : maxSmall}" value="${cap0}" aria-label="Max participants"><input name="cap" type="number" min="2" max="${isLarge ? maxLarge : maxSmall}" value="${cap0}" aria-label="Max participants number"><span class="cap-lim" id="cap-l">of ${isLarge ? maxLarge : maxSmall}</span></div></div>
+        </section>
+
+        <section class="card cr-sec"><header class="cr-h"><span class="cr-num">3</span><div><h2>Who can join</h2><p>Private rooms are end-to-end encrypted; the invite link is the key.</p></div></header>
+          <div class="opts">
+            ${opt('vis', 'public', vis0, 'globe', 'Public', canPublic ? 'Listed in Explore for every student.' : 'Only verified hosts may create public rooms.', !canPublic)}
+            ${opt('vis', 'private', vis0, 'lock', 'Private', 'Hidden. Only people with your invite link.', false)}
+          </div>
+          <label class="fld"><span>Room password <em class="opt-l">optional${ex ? ' · cannot change after creation' : ''}</em></span><input name="pw" type="text" maxlength="64" value="${esc(ex ? ex.password || '' : '')}" placeholder="Leave empty for no password" autocomplete="off" ${ex ? 'disabled' : ''}></label>
+          ${sw('inviteOnly', st.inviteOnly, 'Waiting room', 'You admit each person. People you invite skip it.')}
+        </section>
+
+        <section class="card cr-sec"><header class="cr-h"><span class="cr-num">4</span><div><h2>Room rules</h2><p>Defaults work for most study groups.</p></div></header>
+          ${sw('chatEnabled', st.chatEnabled !== false, 'Chat', 'Students can send messages in the room.')}
+          <div class="rule"><span class="swt"><b>Slow mode</b><small>Limit how often each student can post.</small></span>${segc('slowMode', st.slowMode || 0, [[0, 'Off'], [5, '5s'], [10, '10s'], [30, '30s'], [60, '60s']])}</div>
+          <div class="rule"><span class="swt"><b>Screen sharing</b><small>Who can present their screen.</small></span>${segc('screenShare', st.screenShare || (isLarge ? 'hosts' : 'all'), [['all', 'Everyone'], ['hosts', 'Hosts']])}</div>
+          <div class="rule"><span class="swt"><b>Whiteboard</b><small>Who can draw on the board.</small></span>${segc('whiteboard', st.whiteboard || 'all', [['all', 'Everyone'], ['hosts', 'Hosts']])}</div>
+          <div class="rule"><span class="swt"><b>Polls</b><small>Who can create polls and quizzes.</small></span>${segc('polls', st.polls || 'all', [['all', 'Everyone'], ['hosts', 'Hosts']])}</div>
+        </section>
+      </div>
+
+      <aside class="cr-side">
+        <div class="cr-sticky">
+          <p class="cr-pl">Preview</p>
+          <div id="cr-prev"></div>
+          <ul class="cr-sum" id="cr-sum"></ul>
+          <p class="err" id="cr-err" role="alert"></p>
+          <div class="cr-act">
+            <button class="btn primary big block" type="submit">${ic(ex ? 'check' : 'videocall')} ${ex ? 'Save changes' : 'Create and open'}</button>
+            <a class="btn block" href="${ex ? '#/host' : '#/'}">Cancel</a>
+            ${ex ? `<button type="button" class="btn ghost danger block" id="del">${ic('trash')} Delete room</button>` : ''}
+          </div>
+        </div>
+      </aside>
     </form></div>`;
-  v.querySelectorAll('input[name=size]').forEach((r) => r.addEventListener('change', () => {
-    const large = v.querySelector('input[name=size]:checked').value === 'large';
-    const cap = v.querySelector('input[name=cap]'), lim = large ? maxLarge : maxSmall;
-    cap.max = lim; cap.value = large ? Math.min(100, lim) : Math.min(6, lim);
-    v.querySelector('#cap-l').textContent = 'Max participants (limit ' + lim + ')';
-    if (large) { const ss = v.querySelector('select[name=screenShare]'); if (ss) ss.value = 'hosts'; }
-  }));
-  $('#cf', v).onsubmit = (e) => {
+  const form = $('#cf', v);
+  const val = (n) => { const el = form.querySelector(`[name="${n}"]:checked`) || form.querySelector(`[name="${n}"]`); return el ? (el.type === 'checkbox' ? el.checked : el.value) : ''; };
+  const capN = form.querySelector('input[name=cap]'), capR = $('#cap-r', v);
+  const preview = () => {
+    const large = val('size') === 'large', vis = val('vis');
+    const l = { id: ex ? ex.id : 'NEWROOM1', name: val('name').trim() || 'Your room name', subject: val('subject').trim(), desc: val('desc').trim(),
+      hostName: app.profile.name, count: 0, cap: +capN.value || 2, large, inviteOnly: val('inviteOnly'), pw: !!val('pw') };
+    $('#cr-prev', v).innerHTML = roomCard(l, { priv: vis !== 'public', mine: `<span class="btn primary sm" aria-hidden="true">${vis === 'public' ? 'Join Room' : 'Start Call'}</span>` });
+    const rules = [];
+    if (!val('chatEnabled')) rules.push('chat off'); else if (+val('slowMode')) rules.push('slow mode ' + val('slowMode') + ' s');
+    if (val('screenShare') === 'hosts') rules.push('hosts share screen');
+    if (val('whiteboard') === 'hosts') rules.push('hosts draw');
+    if (val('polls') === 'hosts') rules.push('hosts run polls');
+    $('#cr-sum', v).innerHTML = [
+      [large ? 'groups' : 'people', (large ? 'Large meeting' : 'Small group') + ' · up to ' + capN.value],
+      [vis === 'public' ? 'globe' : 'lock', vis === 'public' ? 'Listed in Explore' : 'Invite link only'],
+      ['lock', val('pw') ? 'Password protected' : 'No password'],
+      ['shield', val('inviteOnly') ? 'Waiting room on' : 'People join directly'],
+      ['gear', rules.length ? rules.join(', ') : 'Default rules'],
+    ].map(([i, t]) => `<li>${ic(i)}<span>${esc(t)}</span></li>`).join('');
+  };
+  const setLimit = (large) => {
+    const lim = large ? maxLarge : maxSmall;
+    capN.max = capR.max = lim;
+    const cur = +capN.value;
+    capN.value = capR.value = large ? (cur > maxSmall ? Math.min(cur, lim) : Math.min(100, lim)) : Math.min(cur, lim, 6) || Math.min(6, lim);
+    $('#cap-l', v).textContent = 'of ' + lim;
+    if (large) { const h = form.querySelector('input[name=screenShare][value=hosts]'); if (h) h.checked = true; }
+  };
+  form.querySelectorAll('input[name=size]').forEach((x) => x.addEventListener('change', () => { setLimit(x.value === 'large'); preview(); }));
+  capR.addEventListener('input', () => { capN.value = capR.value; preview(); });
+  capN.addEventListener('input', () => { capR.value = capN.value; preview(); });
+  form.querySelector('textarea[name=desc]').addEventListener('input', (e) => { $('#desc-n', v).textContent = e.target.value.length; });
+  $('#subj-chips', v).addEventListener('click', (e) => {
+    const b = e.target.closest('[data-subj]'); if (!b) return;
+    const inp = form.querySelector('input[name=subject]');
+    const on = !b.classList.contains('on');
+    $$('#subj-chips .chip', v).forEach((c) => c.classList.toggle('on', on && c === b));
+    inp.value = on ? b.dataset.subj : '';
+    preview();
+  });
+  form.querySelector('input[name=subject]').addEventListener('input', (e) => { $$('#subj-chips .chip', v).forEach((c) => c.classList.toggle('on', c.dataset.subj === e.target.value)); });
+  form.addEventListener('input', preview); form.addEventListener('change', preview);
+  preview();
+  form.onsubmit = (e) => {
     e.preventDefault();
-    const f = new FormData(e.target);
-    const large = liveNow ? isLarge : f.get('size') === 'large';
+    const name = val('name').trim();
+    if (!name) { $('#cr-err', v).textContent = 'Give the room a name.'; form.querySelector('input[name=name]').focus(); return; }
+    const large = liveNow ? isLarge : val('size') === 'large';
     const lim = large ? maxLarge : maxSmall;
     const id = ex ? ex.id : C.randId(10);
     const state = {
       ...(ex ? ex.state : {}),
-      name: String(f.get('name')).trim(), subject: String(f.get('subject') || '').trim(), desc: String(f.get('desc') || '').trim(),
-      visibility: f.get('vis') || 'private', cap: Math.max(2, Math.min(lim, +f.get('cap') || 6)), large,
-      inviteOnly: !!f.get('inviteOnly'), chatEnabled: !!f.get('chatEnabled'), slowMode: +f.get('slowMode') || 0,
-      screenShare: f.get('screenShare'), whiteboard: f.get('whiteboard'), polls: f.get('polls'), hostUid: app.id.uid,
+      name, subject: val('subject').trim(), desc: val('desc').trim(),
+      visibility: val('vis') || 'private', cap: Math.max(2, Math.min(lim, +capN.value || 6)), large,
+      inviteOnly: !!val('inviteOnly'), chatEnabled: !!val('chatEnabled'), slowMode: +val('slowMode') || 0,
+      screenShare: val('screenShare'), whiteboard: val('whiteboard'), polls: val('polls'), hostUid: app.id.uid,
     };
-    const password = ex ? ex.password || '' : String(f.get('pw') || '');
+    const password = ex ? ex.password || '' : String(val('pw') || '');
     store.u.set('room:' + id, { ...(ex || {}), id, state, password, t: Date.now(), created: ex ? ex.created : Date.now() });
     if (app.room && app.room.id === id) { app.room.patch(state); toast('Room updated.', 'ok'); location.hash = '#/room/' + id; return; }
     location.hash = joinLink({ roomId: id, name: state.name, pw: password, large: state.large });

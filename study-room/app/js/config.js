@@ -1,6 +1,6 @@
 // VIN Study Room — static configuration. No server: everything below is either a public
 // rendezvous broker (used only to exchange encrypted, signed connection messages) or a STUN server.
-export const APP_VERSION = '1.2.1';
+export const APP_VERSION = '1.2.2';
 
 // Topic namespace. Change it to fork a completely separate network.
 const testNs = typeof location !== 'undefined' && /^[\w-]{1,24}$/.test(new URLSearchParams(location.search).get('ns') || '') ? new URLSearchParams(location.search).get('ns') : '';

@@ -1,5 +1,5 @@
 {
-  "version": "1.2.1",
-  "url": "https://github.com/sedhupathivishnu321/vin-technologies/releases/download/study-room-v1.2.1/VIN-Study-Room-Setup-1.2.1.exe",
-  "notes": "Dark mode fix: readable white text and icons on buttons, tabs and badges."
+  "version": "1.2.2",
+  "url": "https://github.com/sedhupathivishnu321/vin-technologies/releases/download/study-room-v1.2.2/VIN-Study-Room-Setup-1.2.2.exe",
+  "notes": "Double-tap (or double-click) a video to pin it as your main video; phone-friendly call screen."
 }

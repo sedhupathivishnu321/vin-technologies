@@ -167,7 +167,9 @@ function shell() {
     <div id="callbar"></div>
     <main id="view" tabindex="-1"></main>
   </div>`;
-  $('#menu-btn').onclick = () => $('#side').classList.toggle('open');
+  $('#menu-btn').onclick = (e) => { e.stopPropagation(); $('#side').classList.toggle('open'); };
+  // phones: tapping outside the open menu closes it
+  el.querySelector('.main').addEventListener('click', () => $('#side').classList.remove('open'));
   $('#theme-btn').onclick = () => {
     const s = store.settings();
     s.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';

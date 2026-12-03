@@ -24,6 +24,8 @@ export async function prejoin(v, r) {
   const auto = q.get('auto') === '1';
   const s = store.settings();
   let micOn = !s.joinMuted, camOn = !s.joinCamOff && !s.audioOnly && q.get('audio') !== '1';
+  let pjFacing = 'user';
+  const mobileCam = /Android|iPhone|iPad|Mobi/i.test(navigator.userAgent || '') || (app.media && app.media.camCount > 1);
 
   if (app.room && app.room.phase !== 'left') {
     if (!(await confirmBox('Switch rooms?', 'You will leave “' + app.room.state.name + '”.', 'Leave and switch'))) { history.back(); return; }
@@ -33,6 +35,7 @@ export async function prejoin(v, r) {
     v.innerHTML = `<div class="page narrow"><div class="card connecting"><div class="spinner"></div><h2 id="cj-t">Connecting to “${esc(name)}”…</h2><p class="muted" id="cj-s">Finding the people in this room</p><button class="btn" id="cj-x">Cancel</button></div></div>`;
     if (!app.media) app.media = new Media(store.settings());
     app.media.s = store.settings();
+    if (!app.media.cam) app.media.facing = pjFacing;
     if (!app.media.audio && !app.media.cam) await app.media.init({ mic: micOn, cam: camOn });
     else { await app.media.setMic(micOn); await app.media.setCam(camOn); }
     const info = {
@@ -65,8 +68,8 @@ export async function prejoin(v, r) {
   };
   const prejoinForm = (askPw) => {
     v.innerHTML = `<div class="page prejoin">
-      <div class="pj-media card"><div class="pj-video">${avatar({ uid: app.id.uid, ...app.profile }, 96)}<video id="pjv" autoplay muted playsinline class="${s.mirror ? 'mirror' : ''}"></video></div>
-        <div class="row center"><button class="ctl ${micOn ? '' : 'off'}" id="pj-mic" aria-pressed="${micOn}">${ic(micOn ? 'mic' : 'micoff')}</button><button class="ctl ${camOn ? '' : 'off'}" id="pj-cam" aria-pressed="${camOn}">${ic(camOn ? 'cam' : 'camoff')}</button></div>
+      <div class="pj-media card"><div class="pj-video">${avatar({ uid: app.id.uid, ...app.profile }, 96)}<video id="pjv" autoplay muted playsinline class="${s.mirror && pjFacing !== 'environment' ? 'mirror' : ''}"></video></div>
+        <div class="row center"><button class="ctl ${micOn ? '' : 'off'}" id="pj-mic" aria-pressed="${micOn}">${ic(micOn ? 'mic' : 'micoff')}</button><button class="ctl ${camOn ? '' : 'off'}" id="pj-cam" aria-pressed="${camOn}" aria-label="Camera">${ic(camOn ? 'cam' : 'camoff')}</button>${camOn && mobileCam ? `<button class="ctl" id="pj-flip" aria-label="Switch front or back camera">${ic('flip')}</button>` : ''}</div>
         <div class="meter"><i id="pjl"></i></div><p class="fine center" id="pj-err"></p></div>
       <div class="pj-info"><span class="subj">${esc((listing && listing.subject) || (official && official.subject) || (saved && saved.state.subject) || 'Study room')}</span><h1>${esc(name)}</h1>
         <p class="muted">${listing ? `${listing.count}/${listing.cap} inside${listing.people && listing.people.length ? ': ' + esc(listing.people.join(', ')) : ''}` : saved ? 'Your room. It opens when you join.' : 'Private room'}</p>
@@ -78,7 +81,8 @@ export async function prejoin(v, r) {
       st && st.getTracks().forEach((t) => t.stop()); st = null;
       const pv = $('#pjv', v); if (!pv) return;
       try {
-        if (camOn || micOn) st = await navigator.mediaDevices.getUserMedia({ video: camOn ? { deviceId: s.cam || undefined } : false, audio: micOn ? { deviceId: s.mic || undefined } : false });
+        const vid = !camOn ? false : pjFacing === 'environment' ? { facingMode: { exact: 'environment' } } : { deviceId: s.cam || undefined };
+        if (camOn || micOn) st = await navigator.mediaDevices.getUserMedia({ video: vid, audio: micOn ? { deviceId: s.mic || undefined } : false });
         pv.srcObject = st && camOn ? st : null; pv.style.opacity = camOn ? 1 : 0;
         if (st && micOn) meter(st);
       } catch (e) { $('#pj-err', v).textContent = 'Camera/mic not available (' + (e.name || e) + '). You can still join and chat.'; }
@@ -94,6 +98,7 @@ export async function prejoin(v, r) {
     };
     $('#pj-mic', v).onclick = () => { micOn = !micOn; prejoinForm(askPw); };
     $('#pj-cam', v).onclick = () => { camOn = !camOn; prejoinForm(askPw); };
+    const fl = $('#pj-flip', v); if (fl) fl.onclick = () => { pjFacing = pjFacing === 'environment' ? 'user' : 'environment'; prejoinForm(askPw); };
     preview();
     $('#pj-go', v).onclick = () => {
       cancelAnimationFrame(raf); st && st.getTracks().forEach((t) => t.stop()); ac && ac.close();
@@ -227,7 +232,7 @@ export function roomPage(v, r) {
   v.innerHTML = `<div class="room" id="room">
     <header class="rm-top" id="rm-top"></header>
     <div class="rm-body">
-      <section class="stage" id="stage"><div class="grid" id="grid"></div><div class="wb-wrap" id="wbw" hidden></div><div class="react-layer" id="rl" aria-hidden="true"></div></section>
+      <section class="stage" id="stage"><div class="gmain" id="gmain" hidden></div><div class="grid" id="grid"></div><div class="wb-wrap" id="wbw" hidden></div><div class="react-layer" id="rl" aria-hidden="true"></div></section>
       <aside class="panel" id="panel">
         <div class="ptabs" role="tablist">
           ${[['chat', 'chat', 'Chat'], ['people', 'people', 'People'], ['files', 'file', 'Files'], ['polls', 'poll', 'Polls'], ['host', 'crown', 'Host']].map(([k, i, l]) => `<button role="tab" data-panel="${k}" class="${k === 'host' ? 'mod-only' : ''}" aria-label="${l}">${ic(i)}<span>${l}</span><em class="badge" hidden></em></button>`).join('')}
@@ -245,7 +250,7 @@ export function roomPage(v, r) {
   const drawTop = () => {
     const st = room.state;
     const live = st.session === 'live' || st.session === 'paused';
-    $('#rm-top', v).innerHTML = `<div class="rt-l"><h1>${esc(st.name)}</h1><span class="muted">${esc(st.subject || '')}</span></div>
+    $('#rm-top', v).innerHTML = `<a class="icon-btn only-m" href="#/" aria-label="Back to dashboard (call keeps running)">${ic('back')}</a><div class="rt-l"><h1>${esc(st.name)}</h1><span class="muted">${esc(st.subject || '')}</span></div>
       <div class="rt-badges">
         ${st.visibility === 'public' ? `<span class="tag">${ic('globe')} Public</span>` : `<span class="tag">${ic('lock')} Private</span>`}
         ${st.large ? '<span class="tag">Large meeting</span>' : ''}${st.locked ? '<span class="tag bad">Locked</span>' : ''}${st.inviteOnly ? '<span class="tag">Waiting room</span>' : ''}
@@ -254,7 +259,7 @@ export function roomPage(v, r) {
         <span class="tag">${ic('people')} ${room.members.size}/${st.cap}</span>
         <span class="q q-${room.quality || 'good'}" title="Connection quality">${ic('wifi')} ${esc(room.quality && room.quality !== 'good' ? room.quality : '')}</span>
       </div>
-      <div class="rt-r"><button class="btn sm" id="inv">${ic('plus')} Invite</button><span class="role-chip">${esc({ host: 'Host', mod: 'Moderator', student: room.canModerate() ? 'Acting host' : 'Student' }[room.role(room.me)])}</span></div>`;
+      <div class="rt-r"><button class="btn sm" id="inv" aria-label="Invite">${ic('invite')}<span class="lbl">Invite</span></button><span class="role-chip">${esc({ host: 'Host', mod: 'Moderator', student: room.canModerate() ? 'Acting host' : 'Student' }[room.role(room.me)])}</span></div>`;
     $('#inv', v).onclick = () => inviteDialog(room);
   };
   const timerIv = setInterval(() => { const t = $('#timer', v); if (t) t.textContent = (room.state.session === 'paused' ? 'Paused ' : 'Live ') + dur(Date.now() - room.state.sessionStart); }, 1000);
@@ -265,9 +270,18 @@ export function roomPage(v, r) {
     if (t) return t;
     const el = document.createElement('div');
     el.className = 'tile'; el.dataset.uid = uid; el.tabIndex = 0;
-    el.innerHTML = `<div class="tile-av"></div><video autoplay playsinline muted></video><div class="tile-bar"><span class="tn"></span><span class="ti"></span></div><span class="tq"></span><span class="thand" hidden>✋</span>`;
-    el.addEventListener('dblclick', () => { ui.pin = ui.pin === uid ? null : uid; syncTiles(); });
-    el.addEventListener('click', (e) => { if (e.detail === 1 && room.canModerate() && uid !== room.me) {} });
+    el.innerHTML = `<div class="tile-av"></div><video autoplay playsinline muted disablepictureinpicture></video><div class="tile-bar"><span class="tn"></span><span class="ti"></span></div><span class="tq"></span><span class="thand" hidden>✋</span><button class="tpin" aria-label="Pin as main video">${ic('pin')}</button>`;
+    // Double-tap (touch) or double-click (mouse) pins this video as the main one; works on phones,
+    // where browsers would otherwise zoom, because tiles use touch-action: manipulation.
+    let lastTap = 0, lastX = 0, lastY = 0;
+    el.addEventListener('pointerup', (e) => {
+      if (e.target.closest('.tpin')) return;
+      const now = Date.now();
+      if (now - lastTap < 350 && Math.abs(e.clientX - lastX) < 40 && Math.abs(e.clientY - lastY) < 40) { lastTap = 0; togglePin(room, uid); }
+      else { lastTap = now; lastX = e.clientX; lastY = e.clientY; }
+    });
+    el.querySelector('.tpin').addEventListener('click', (e) => { e.stopPropagation(); togglePin(room, uid); });
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter') togglePin(room, uid); });
     t = { el, video: el.querySelector('video'), av: el.querySelector('.tile-av'), name: el.querySelector('.tn'), icons: el.querySelector('.ti'), q: el.querySelector('.tq'), hand: el.querySelector('.thand') };
     tiles.set(uid, t);
     return t;
@@ -290,21 +304,30 @@ export function roomPage(v, r) {
       // large meeting: spotlight, then the cameras this viewer picked (auto-filled), then me
       const spot = room.state.spotlight;
       if (spot && room.members.has(spot) && spot !== room.me) items.push({ key: spot, m: room.members.get(spot), spot: true });
+      const pin = ui.pin && !ui.pin.startsWith('scr:') && ui.pin !== spot && ui.pin !== room.me && room.members.get(ui.pin);
+      if (pin) items.push({ key: pin.uid, m: pin, pinned: true });
       for (const u of room.tileUids()) items.push({ key: u, m: room.members.get(u) });
       items.push({ key: room.me, m: room.members.get(room.me) });
     } else for (const m of order) items.push({ key: m.uid, m });
     const keys = new Set(items.map((i) => i.key));
     for (const [k, t] of tiles) if (!keys.has(k)) { setVideo(t.video, null); t.el.remove(); tiles.delete(k); }
+    if (ui.pin && !keys.has(ui.pin)) ui.pin = null; // pinned person left
     const focus = ui.pin && keys.has(ui.pin) ? ui.pin : (items.find((i) => i.screen) || items.find((i) => i.spot))?.key;
-    grid.className = 'grid' + (focus ? ' focus' : '') + (ui.stage === 'wb' ? ' strip' : '');
-    const n = focus || ui.stage === 'wb' ? 1 : items.length;
-    const cols = n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4;
+    const gmain = $('#gmain', v);
+    const useMain = !!focus && ui.stage !== 'wb' && items.length > 1;
+    gmain.hidden = !useMain;
+    grid.className = 'grid' + (useMain || ui.stage === 'wb' ? ' strip' : '');
+    const n = useMain || ui.stage === 'wb' ? 1 : items.length;
+    let cols = n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4;
+    if (matchMedia('(max-width: 640px)').matches) cols = Math.min(cols, n === 2 ? 1 : 2);
     grid.style.setProperty('--cols', cols);
     for (const it of items) {
       const t = tileFor(it.key);
       const m = it.m, me = m.uid === room.me, p = room.peers.get(m.uid);
       const camS = me ? null : room.streamOf(m.uid, 'cam');
-      t.el.classList.toggle('big', it.key === focus);
+      t.el.classList.toggle('big', useMain && it.key === focus);
+      t.el.classList.toggle('pinned', it.key === ui.pin);
+      t.el.querySelector('.tpin').setAttribute('aria-label', it.key === ui.pin ? 'Unpin' : 'Pin as main video');
       t.el.classList.toggle('screen', !!it.screen);
       t.el.classList.toggle('me', me);
       let stream = null;
@@ -316,7 +339,7 @@ export function roomPage(v, r) {
       } else if (m.cam && !room.state.videoOff[m.uid] && camS && !s.audioOnly && !store.u.get('blocked', []).includes(m.uid)) stream = camS;
       t.el.classList.toggle('pending', room.large && !me && !stream && (it.screen || m.cam));
       setVideo(t.video, stream);
-      t.video.classList.toggle('mirror', me && !it.screen && s.mirror);
+      t.video.classList.toggle('mirror', me && !it.screen && s.mirror && app.media.mirrored);
       t.video.hidden = !stream;
       const photo = m.prof.photo || (app.net.users.get(m.uid) || {}).photo || '';
       if (t.avKey !== photo + m.prof.name) { t.av.innerHTML = avatar({ uid: m.uid, ...m.prof, photo }, 72); t.avKey = photo + m.prof.name; }
@@ -328,17 +351,21 @@ export function roomPage(v, r) {
       t.hand.hidden = !m.hand || it.screen;
       let pq = p && p.net ? p.net.q : '', title = p && p.net && p.net.rtt != null ? `RTT ${p.net.rtt} ms · loss ${p.net.loss}%${p.net.relay ? ' · via relay' : ''}` : pq;
       if (room.large && !me) {
-        const inc = room.incoming.get(m.uid + (it.screen ? ':s' : it.spot ? ':h' : ':v'));
+        const inc = room.incoming.get(m.uid + (it.screen ? ':s' : ':h')) || room.incoming.get(m.uid + (it.screen ? ':s' : ':v'));
         pq = inc ? inc.edge.q || 'connecting' : (it.screen || m.cam ? 'connecting' : '');
         title = inc ? `Relayed via ${room.members.get(inc.edge.peer)?.prof.name || 'peer'}${inc.edge.rtt != null ? ' · RTT ' + inc.edge.rtt + ' ms' : ''}` : 'Connecting through the relay tree…';
       }
       t.q.className = 'tq ' + (me ? '' : 'q-' + pq);
       t.q.title = title;
-      if (t.el.parentNode !== grid) grid.appendChild(t.el);
+      const box = useMain && it.key === focus ? gmain : grid;
+      if (t.el.parentNode !== box) box.appendChild(t.el);
     }
-    // keep DOM order
-    items.forEach((it, i) => { const el = tiles.get(it.key).el; if (grid.children[i] !== el) grid.insertBefore(el, grid.children[i] || null); });
+    // keep DOM order in the strip / grid
+    const rest = items.filter((it) => !(useMain && it.key === focus));
+    rest.forEach((it, i) => { const el = tiles.get(it.key).el; if (grid.children[i] !== el) grid.insertBefore(el, grid.children[i] || null); });
   };
+  const onResize = () => syncTiles();
+  window.addEventListener('resize', onResize);
   const onSpeaking = (e) => { for (const [k, t] of tiles) t.el.classList.toggle('speaking', e.detail.has(k)); };
 
   // ---------------------------------------------------------- controls
@@ -352,6 +379,7 @@ export function roomPage(v, r) {
       <div class="c-m">
         ${room.large && !room.isSpeaker(room.me) ? `<button class="ctl off" data-c="ask" title="Only speakers can talk in a large meeting">${ic('micoff')}<span>Ask to speak</span></button>` : `<button class="ctl ${app.media.micOn ? '' : 'off'}" data-c="mic" title="Microphone (M)" aria-pressed="${app.media.micOn}">${ic(app.media.micOn ? 'mic' : 'micoff')}<span>${app.media.micOn ? 'Mute' : 'Unmute'}</span></button>`}
         <button class="ctl ${app.media.camOn ? '' : 'off'}" data-c="cam" title="Camera (V)" aria-pressed="${app.media.camOn}">${ic(app.media.camOn ? 'cam' : 'camoff')}<span>Camera</span></button>
+        ${app.media.camOn && app.media.canFlip() ? `<button class="ctl" data-c="flip" title="Switch front / back camera" aria-label="Switch front or back camera">${ic('flip')}<span>Flip</span></button>` : ''}
         <button class="ctl ${app.media.screen ? 'act' : ''}" data-c="screen" title="${canShare ? 'Share screen (S)' : 'The host has limited screen sharing'}" ${canShare ? '' : 'disabled'}>${ic('screen')}<span>${app.media.screen ? 'Stop share' : 'Share'}</span></button>
         <button class="ctl ${m.hand ? 'act' : ''}" data-c="hand" title="Raise hand (H)">${ic('hand')}<span>${m.hand ? 'Lower' : 'Hand'}</span></button>
         <div class="pop-wrap"><button class="ctl" data-c="react" title="Reactions">${ic('smile')}<span>React</span></button><div class="pop" id="emo" hidden>${EMOJI.map((e) => `<button data-emoji="${e}">${e}</button>`).join('')}<button data-emoji="👏" class="wide">Applause 👏👏</button></div></div>
@@ -364,6 +392,8 @@ export function roomPage(v, r) {
   };
   const clkIv = setInterval(() => { const c = $('#clk', v); if (c) c.textContent = clock(Date.now()); }, 10000);
   $('#controls', v).addEventListener('click', async (e) => {
+    const pb = e.target.closest('[data-panel]');
+    if (pb) { setPanel(pb.dataset.panel); return; }
     const b = e.target.closest('[data-c]');
     const em = e.target.closest('[data-emoji]');
     if (em) { if (em.classList.contains('wide')) { room.react('👏'); setTimeout(() => room.react('👏'), 250); setTimeout(() => room.react('👏'), 500); } else room.react(em.dataset.emoji); $('#emo', v).hidden = true; return; }
@@ -381,6 +411,11 @@ export function roomPage(v, r) {
       if (!app.media.camOn && room.s.audioOnly) { toast('Audio-only mode is on (Settings).', 'warn'); return; }
       const ok = await app.media.setCam(!app.media.camOn);
       if (!ok) toast(app.media.error, 'bad');
+    }
+    if (c === 'flip') {
+      b.disabled = true;
+      const ok = await app.media.flipCamera();
+      toast(ok ? (app.media.facing === 'environment' ? 'Back camera on.' : 'Front camera on.') : 'Could not switch camera on this device.', ok ? '' : 'warn', 2000);
     }
     if (c === 'screen') {
       if (app.media.screen) app.media.stopScreen();
@@ -660,14 +695,26 @@ export function roomPage(v, r) {
   L('joined', refresh); L('left', refresh);
   ML(() => { syncTiles(); drawControls(); });
   drawTop(); syncTiles(); drawControls(); setPanel(ui.panel);
+  // phones: start with the videos visible (panel closed) and teach double-tap once
+  if (matchMedia('(max-width: 900px)').matches) { $('#panel', v).classList.add('hide'); drawControls(); }
+  if (matchMedia('(hover: none)').matches && !store.get('tipPin')) { store.set('tipPin', 1); setTimeout(() => toast('Tip: double-tap any video to pin it as your main video.', '', 5000), 1500); }
   if (ui.stage === 'wb') setStage('wb');
   return () => {
-    offs.forEach((f) => f()); clearInterval(timerIv); clearInterval(clkIv);
+    offs.forEach((f) => f()); clearInterval(timerIv); clearInterval(clkIv); window.removeEventListener('resize', onResize);
     if (wb) wb.destroy();
     for (const t of tiles.values()) t.video.srcObject = null;
     roomPage.setPanel = null;
     callbar();
   };
+}
+// Pin a video (camera uid or 'scr:uid') as my main video; only affects my own screen.
+function togglePin(room, key) {
+  ui.pin = ui.pin === key ? null : key;
+  if (room.setLocalPin) room.setLocalPin(ui.pin && !ui.pin.startsWith('scr:') && ui.pin !== room.me ? ui.pin : null);
+  const uid = String(key).replace(/^scr:/, ''), m = room.members.get(uid);
+  const who = uid === room.me ? 'your video' : (m ? m.prof.name : 'this video') + (String(key).startsWith('scr:') ? "'s screen" : '');
+  toast(ui.pin ? 'Pinned ' + who + ' as your main video. Double-tap again to unpin.' : 'Unpinned.', '', 2500);
+  room.emit('media', uid);
 }
 function setPanel(k) { if (roomPage.setPanel) roomPage.setPanel(k); else ui.panel = k; }
 
@@ -772,6 +819,7 @@ function memberMenu(room, uid, anchor) {
     <div class="menu-list">
       <button data-a="pm">${ic('chat')} Private message in room</button>
       <a href="#/user/${esc(uid)}" data-close>${ic('user')} View profile</a>
+      <button data-a="pin">${ic('pin')} ${ui.pin === uid ? 'Unpin main video' : 'Pin as my main video'}</button>
       <button data-a="lmute">${ic(lmuted ? 'mic' : 'micoff')} ${lmuted ? 'Unmute for me' : 'Mute for me only'}</button>
       ${room.large && m.cam ? `<button data-a="watch">${ic('cam')} ${room.watch.has(uid) ? 'Stop watching' : 'Watch camera'}</button>` : ''}
       ${room.large && priv ? `<button data-a="speak">${ic('mic')} ${room.isSpeaker(uid) ? (room.state.speakers.includes(uid) ? 'Stop as speaker' : 'Is a speaker (host/mod)') : 'Allow to speak'}</button>
@@ -792,6 +840,7 @@ function memberMenu(room, uid, anchor) {
       el.addEventListener('click', async (e) => {
         const b = e.target.closest('[data-a]'); if (!b) return;
         const a = b.dataset.a; close();
+        if (a === 'pin') togglePin(room, uid);
         if (a === 'pm') { ui.to = uid; setPanel('chat'); setTimeout(() => { const s = $('#cto'); if (s) { s.value = uid; s.dispatchEvent(new Event('change')); $('#cin').focus(); } }, 50); }
         if (a === 'lmute') { if (room.large) { if (room.localMuted.has(uid)) room.localMuted.delete(uid); else room.localMuted.add(uid); } else if (p) p.localMute = !p.localMute; room.applyAudioRules(); }
         if (a === 'watch') { const err = room.setWatch(uid, !room.watch.has(uid)); if (err) toast(err, 'warn'); }

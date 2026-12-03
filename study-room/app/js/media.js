@@ -9,8 +9,18 @@ export class Media extends EventTarget {
     this.mic = null; this.cam = null; this.screen = null; this.screenAudio = null;
     this.mix = null; // { ac, dest, track, micNode, scrNode, scrGain }
     this.micOn = false; this.camOn = false;
+    this.facing = 'user'; // 'user' = front camera, 'environment' = back camera
+    this.camCount = 0;
     this.error = '';
+    this.countCams();
   }
+  async countCams() {
+    try { this.camCount = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput').length; } catch (e) {}
+    return this.camCount;
+  }
+  // Phones/tablets (or any device with 2+ cameras) can swap between front and back camera.
+  canFlip() { return this.camCount > 1 || /Android|iPhone|iPad|Mobi/i.test(navigator.userAgent || ''); }
+  get mirrored() { return this.facing !== 'environment'; }
   // The audio track that is sent to others: the mix while sharing sound, otherwise the mic.
   get audio() { return this.mix ? this.mix.track : this.mic; }
   emit() { this.dispatchEvent(new Event('change')); }
@@ -20,10 +30,11 @@ export class Media extends EventTarget {
       echoCancellation: true, noiseSuppression: this.s.noiseSuppression !== false, autoGainControl: true,
     };
   }
-  videoConstraints() {
+  videoConstraints(facing) {
     const low = this.s.lowBandwidth;
     return {
-      deviceId: this.s.cam ? { ideal: this.s.cam } : undefined,
+      // back camera must be exact (otherwise the front one comes back); front camera is a preference
+      ...(facing === 'environment' ? { facingMode: { exact: 'environment' } } : facing === 'user' ? { facingMode: { ideal: 'user' } } : { deviceId: this.s.cam ? { ideal: this.s.cam } : undefined }),
       width: { ideal: low ? 320 : 960 }, height: { ideal: low ? 180 : 540 }, frameRate: { ideal: low ? 12 : 24, max: 30 },
     };
   }
@@ -53,9 +64,12 @@ export class Media extends EventTarget {
     if (on) {
       if (!this.cam) {
         try {
-          const st = await navigator.mediaDevices.getUserMedia({ video: this.videoConstraints() });
+          let st;
+          try { st = await navigator.mediaDevices.getUserMedia({ video: this.videoConstraints(this.facing === 'environment' ? 'environment' : undefined) }); }
+          catch (e) { if (this.facing !== 'environment') throw e; this.facing = 'user'; st = await navigator.mediaDevices.getUserMedia({ video: this.videoConstraints() }); }
           this.cam = st.getVideoTracks()[0];
           this.cam.onended = () => { this.cam = null; this.camOn = false; this.emit(); };
+          this.countCams();
         } catch (e) {
           this.error = 'Camera unavailable (' + (e.name || e) + ')';
           this.camOn = false; if (!quiet) this.emit(); return false;
@@ -68,6 +82,41 @@ export class Media extends EventTarget {
     }
     if (!quiet) this.emit();
     return true;
+  }
+  // Swap front <-> back camera. The old camera is stopped first because many phones
+  // cannot open two cameras at once. Falls back to cycling through camera devices.
+  async flipCamera() {
+    const next = this.facing === 'user' ? 'environment' : 'user';
+    const old = this.cam;
+    if (old) old.stop();
+    let track = null;
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({ video: this.videoConstraints(next) });
+      track = st.getVideoTracks()[0];
+    } catch (e) {
+      try { // no facingMode support (e.g. desktop with 2 webcams): pick the next device
+        const cams = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
+        if (cams.length > 1) {
+          const curId = old && old.getSettings ? old.getSettings().deviceId : '';
+          const i = cams.findIndex((d) => d.deviceId === curId);
+          const pick = cams[(i + 1) % cams.length];
+          const st = await navigator.mediaDevices.getUserMedia({ video: { ...this.videoConstraints(), deviceId: { exact: pick.deviceId } } });
+          track = st.getVideoTracks()[0];
+          this.s.cam = pick.deviceId;
+        }
+      } catch (e2) {}
+    }
+    if (!track) { // put the previous camera back
+      try { const st = await navigator.mediaDevices.getUserMedia({ video: this.videoConstraints(this.facing === 'user' ? undefined : this.facing) }); track = st.getVideoTracks()[0]; } catch (e3) {}
+      this.cam = track; this.camOn = !!track;
+      if (track) track.onended = () => { this.cam = null; this.camOn = false; this.emit(); };
+      this.emit(); return false;
+    }
+    const fm = track.getSettings ? track.getSettings().facingMode : '';
+    this.facing = fm === 'environment' || fm === 'user' ? fm : next;
+    this.cam = track; this.camOn = true;
+    track.onended = () => { this.cam = null; this.camOn = false; this.emit(); };
+    this.emit(); return true;
   }
   // Returns { ok, audio } — audio tells whether sound is being shared too.
   async startScreen() {

@@ -152,19 +152,24 @@ export class HybridRoom extends Room {
     }
     const spot = this.state.spotlight;
     const spotM = spot && spot !== this.me && this.members.get(spot);
-    if (spotM && spotM.cam) {
-      const hs = this.subs.get(spot + ':h');
-      if (hs && hs.full && !this.incoming.has(spot + ':h')) { this.hFull = { uid: spot, until: Date.now() + 60000 }; }
-      if (this.hFull && this.hFull.uid === spot && this.hFull.until > Date.now()) want.add(spot + ':v');
-      else want.add(spot + ':h');
-    }
+    if (spotM && spotM.cam) this.wantHQ(spot, want);
+    // my own pinned person (double-tap): full quality too, thumbnail if relays are full
+    const pin = this.localPin, pinM = pin && pin !== this.me && pin !== spot && this.members.get(pin);
+    if (pinM && pinM.cam && !this.s.audioOnly) this.wantHQ(pin, want);
     if (!this.s.audioOnly) for (const u of this.tileUids()) want.add(u + ':v');
     return want;
   }
+  wantHQ(uid, want) {
+    this.hFull = this.hFull || {};
+    const hs = this.subs.get(uid + ':h');
+    if (hs && hs.full && !this.incoming.has(uid + ':h')) this.hFull[uid] = Date.now() + 60000;
+    if ((this.hFull[uid] || 0) > Date.now()) want.add(uid + ':v'); else want.add(uid + ':h');
+  }
+  setLocalPin(uid) { this.localPin = uid || null; this.reconcile(); }
   // Cameras shown as tiles: the viewer's own picks first, then speakers/hosts with cameras on.
   tileUids() {
     const n = this.maxTiles();
-    const has = (u) => { const m = this.members.get(u); return m && m.cam && u !== this.me && u !== this.state.spotlight && !this.state.videoOff[u] && !store.u.get('blocked', []).includes(u); };
+    const has = (u) => { const m = this.members.get(u); return m && m.cam && u !== this.me && u !== this.state.spotlight && u !== this.localPin && !this.state.videoOff[u] && !store.u.get('blocked', []).includes(u); };
     const out = [...this.watch].filter(has).slice(0, n);
     if (out.length < n) {
       const rank = (u) => (this.role(u) === 'host' ? 0 : this.role(u) === 'mod' ? 1 : this.isSpeaker(u) ? 2 : 3);

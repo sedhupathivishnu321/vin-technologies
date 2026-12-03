@@ -54,7 +54,7 @@ const IC = {
   link: 'link', chart: 'analytics', flag: 'flag', download: 'download', pause: 'pause', play: 'play_arrow', stop: 'stop',
   sun: 'light_mode', moon: 'dark_mode', wifi: 'wifi', menu: 'menu', back: 'arrow_back', logout: 'logout',
   copy: 'content_copy', trash: 'delete', star: 'star', image: 'image', pdf: 'picture_as_pdf', folder: 'folder_open',
-  videocall: 'video_call', sound: 'volume_up', upload: 'upload', invite: 'person_add', groups: 'groups', school: 'school',
+  videocall: 'video_call', pin: 'push_pin', flip: 'cameraswitch', sound: 'volume_up', upload: 'upload', invite: 'person_add', groups: 'groups', school: 'school',
 };
 export function ic(name, cls = '') { return `<span class="ic material-symbols-outlined ${cls}" aria-hidden="true">${IC[name] || name}</span>`; }
 

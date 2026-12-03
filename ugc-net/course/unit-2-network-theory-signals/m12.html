@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Circuit Analysis Using the Laplace Transform · UGC NET Electronic Science Course, Unit 2 Module 12 | VIN Technologies</title>
+<meta name="description" content="UGC NET Electronic Science, Unit 2: Circuit Analysis Using the Laplace Transform. Step-by-step module with theory, interactive visualization, worked examples, practice with instant feedback and a graded test.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/course/unit-2-network-theory-signals/m12.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Circuit Analysis Using the Laplace Transform · UGC NET Electronic Science Course, Unit 2 Module 12 | VIN Technologies"><meta property="og:description" content="UGC NET Electronic Science, Unit 2: Circuit Analysis Using the Laplace Transform. Step-by-step module with theory, interactive visualization, worked examples, practice with instant feedback and a graded test."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/course/unit-2-network-theory-signals/m12.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<link rel="stylesheet" href="/ugc-net/course/course.css?v=1">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+<script>window.CM={"s": "u2", "n": 12, "title": "Circuit Analysis Using the Laplace Transform", "notes": "/gate/networks-signals-systems/ch12.html", "bank": "/gate/mock-tests/data/nss/ch12.js", "viz": ["polezero", "rlc2"], "next": "m13.html", "nextTitle": "Two-Port Networks"};</script>
+</head>
+<body class="notes-page course-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="./">Unit 2</a> &rsaquo; Module 12</div>
+<div class="chlabel">Unit 2 · Module 12 of 21 · Network Theory, Signals and Systems</div>
+<h1>Circuit Analysis Using the Laplace Transform</h1>
+<p class="lead">Module 12 of 21 in Unit 2. It covers the \(s\)-domain representation, impedance in the \(s\)-domain, initial conditions, zero-state, zero-input and complete response and transfer function.</p>
+<nav class="steps" id="steps" aria-label="Module steps"></nav>
+<section id="stage">
+<div class="goal-grid">
+<div class="gcard"><h2>After this module you will be able to solve</h2><ul><li>Step response by Laplace transform <small class="muted">(15 practice questions)</small></li><li>Transfer function of first-order circuits <small class="muted">(15 practice questions)</small></li><li>Gain at the corner frequency <small class="muted">(15 practice questions)</small></li><li>RL circuit with initial current <small class="muted">(15 practice questions)</small></li><li>Stability from poles <small class="muted">(14 practice questions)</small></li><li>Order of a circuit <small class="muted">(14 practice questions)</small></li><li>Impulse and step response of H(s) <small class="muted">(14 practice questions)</small></li><li>Dominant time constant from poles <small class="muted">(14 practice questions)</small></li><li>Series RLC: voltage transfer at resonance <small class="muted">(14 practice questions)</small></li><li>Poles of an RLC network <small class="muted">(14 practice questions)</small></li><li>Zero-state / zero-input response <small class="muted">(6 practice questions)</small></li></ul></div>
+<div class="gcard"><h2>Lessons in this module</h2><ol><li>12.1 The \(s\)-domain representation</li><li>12.2 Impedance in the \(s\)-domain</li><li>12.3 Initial conditions</li><li>12.4 Zero-state, zero-input and complete response</li><li>12.5 Transfer function</li><li>12.6 Network functions</li><li>12.7 Poles and zeros</li><li>12.8 Step response and impulse response</li><li>12.9 Stability from poles</li></ol></div>
+</div>
+<div class="gcard" style="margin-top:16px"><h2>How to work through it (about 4 h 15 min)</h2>
+<ol class="flow"><li><b>Goals</b>: read this page and note the concepts above.</li><li><b>Theory</b>: 9 lessons; mark each one understood. Answers to solved examples stay hidden until you try.</li><li><b>Visualize</b>: 2 interactive models with guided “try this” tasks.</li><li><b>Worked examples</b>: 4 exam-style problems with solutions revealed one step at a time.</li><li><b>Practice</b>: concept-wise questions from a bank of 150, with instant feedback and mastery tracking.</li><li><b>Module test</b>: 15 timed questions, UGC NET marking (2 marks each, no negative marking), grade and full solutions. 60% completes the module.</li></ol></div>
+<div class="goal-grid" style="margin-top:16px">
+<div class="gcard"><h3>Interactive models in this module</h3><ul><li>Pole locations → impulse response (s-plane)</li><li>Second-order step response: ζ and ωₙ decide everything</li></ul></div>
+<div class="gcard"><h3>Before you start</h3><p>Finish <a href="m11.html">Module 11: Laplace Transform</a> first; this module builds on it.</p><p class="small">Content source: shared with the VIN GATE ECE course (Networks Signals Systems, chapter 12). Your progress is saved in this browser.</p><p class="small"><b>Level note:</b> this module shares its theory and question bank with the VIN GATE course, so many numericals are a little harder than typical UGC NET questions. That is deliberate: if you can solve these, NET questions on the topic will feel easy.</p></div>
+</div>
+</section>
+<div class="pager bottom"><a class="pn" href="m11.html">← Module 11</a><a class="pn mid" href="./">All Unit 2 modules</a><a class="pn" href="m13.html">Module 13 →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script src="/ugc-net/course/viz/core.js?v=1"></script><script src="/ugc-net/course/viz/nss.js?v=1"></script>
+<script src="/ugc-net/course/course.js?v=1"></script>
+</body></html>

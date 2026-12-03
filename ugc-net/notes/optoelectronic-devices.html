@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optoelectronic Devices and Displays · UGC NET Electronic Science Notes | VIN Technologies</title>
+<meta name="description" content="Optoelectronics for UGC NET: photon energy and band gap, direct and indirect semiconductors, LEDs, laser diodes and population inversion, photodiodes, PIN, APD, phototransistors, solar cells, optocouplers, seven-segment and LCD displays.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/notes/optoelectronic-devices.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Optoelectronic Devices and Displays · UGC NET Electronic Science Notes | VIN Technologies"><meta property="og:description" content="Optoelectronics for UGC NET: photon energy and band gap, direct and indirect semiconductors, LEDs, laser diodes and population inversion, photodiodes, PIN, APD, phototransistors, solar cells, optocouplers, seven-segment and LCD displays."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/notes/optoelectronic-devices.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+</head>
+<body class="notes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="/ugc-net/course/unit-8-power-electronics-optoelectronics/">Unit 8</a></div><div class="chlabel">UGC NET Electronic Science · Unit 8 notes</div><h1>Optoelectronic Devices and Displays</h1><details class="ctoc"><summary>In this chapter</summary><ol><li><a href="#s-1">1. Light and semiconductors</a></li><li><a href="#s-2">2. Light-emitting diodes</a></li><li><a href="#s-3">3. Laser diodes</a></li><li><a href="#s-4">4. Photodetectors</a></li><li><a href="#s-5">5. Optocouplers and displays</a></li><li><a href="#s-6">6. UGC NET exam focus</a></li></ol></details>
+<h2 id="s-1"><span class="n">1.</span> Light and semiconductors</h2>
+
+<p>A photon of wavelength λ carries energy \(E=h\nu=hc/\lambda\); in convenient units \(E(\text{eV})=\dfrac{1.24}{\lambda(\mu\text{m})}\). A semiconductor absorbs photons with \(E\ge E_g\) and, in reverse, emits light of \(\lambda\approx1.24/E_g\) when electrons and holes recombine radiatively.</p>
+<p><b>Direct band-gap</b> materials (GaAs, InP, GaN, InGaAsP) recombine efficiently with photon emission, so they make LEDs and lasers. <b>Indirect</b> materials (Si, Ge) need a phonon for momentum conservation; they recombine mostly non-radiatively (heat), so they make good detectors but poor emitters.</p>
+<div class="center"><div class="tw"><table><thead><tr><th>Material</th><th>E_g (eV)</th><th>λ (nm)</th><th>Colour / use</th></tr></thead><tbody><tr><td>GaAs</td><td>1.42</td><td>873</td><td>IR LED, lasers</td></tr><tr><td>GaAsP</td><td>1.9–2.0</td><td>620–650</td><td>red LED</td></tr><tr><td>GaP</td><td>2.26</td><td>550</td><td>green</td></tr><tr><td>InGaN / GaN</td><td>2.7–3.4</td><td>365–460</td><td>blue, white (with phosphor)</td></tr><tr><td>InGaAsP</td><td>0.75–1.35</td><td>920–1650</td><td>fibre-optic sources</td></tr><tr><td>Si</td><td>1.12</td><td>1100 (absorption edge)</td><td>detectors, solar cells</td></tr></tbody></table></div></div>
+<h2 id="s-2"><span class="n">2.</span> Light-emitting diodes</h2>
+
+<p>An LED is a forward-biased p-n junction in a direct-gap material: injected minority carriers recombine and emit photons (<b>electroluminescence</b>, spontaneous emission). Properties: incoherent, spectral width 20–60 nm, forward voltage roughly \(E_g/q\) (1.8 V red to 3.2 V blue), long life, fast (ns) switching.</p>
+<ul><li>Internal quantum efficiency \(\eta_{int}\) = photons generated per injected electron; external efficiency is much lower because of total internal reflection at the semiconductor-air surface.</li>
+<li>Optical power \(P=\eta\dfrac{hc}{\lambda}\dfrac{I}{q}\).</li>
+<li>Series resistor: \(R=(V_s-V_F)/I_F\).</li>
+<li>Uses: indicators, displays (seven-segment, dot matrix), lighting, optocouplers, short fibre links, IR remotes. OLEDs use organic layers.</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A red LED (\(V_F=2\) V) is to run at 15 mA from 5 V. Find R.</p><div class="ans"><p>\(R=(5-2)/0.015=200\ \Omega\).</p></div></div></div>
+<h2 id="s-3"><span class="n">3.</span> Laser diodes</h2>
+
+<p>LASER = light amplification by stimulated emission of radiation. Requirements: <b>population inversion</b> (more electrons in the upper state, achieved by heavy forward injection in a degenerate junction), <b>stimulated emission</b> (an incoming photon triggers emission of an identical photon: same frequency, phase, direction, polarisation), and an <b>optical cavity</b> (cleaved facets act as mirrors, Fabry–Perot) for feedback.</p>
+<ul><li>Below the <b>threshold current</b> the device behaves like an LED; above it, output rises steeply and the spectrum narrows.</li>
+<li>Coherent, monochromatic (linewidth &lt; 1 nm for DFB), highly directional, high power density.</li>
+<li>Double heterostructure lasers confine both carriers and light, giving low threshold and room-temperature operation. Variants: DFB, DBR, VCSEL, quantum-well lasers.</li>
+<li>Longitudinal mode spacing \(\Delta\lambda=\dfrac{\lambda^2}{2nL}\) for cavity length L.</li></ul>
+<p>Other lasers: He-Ne (632.8 nm, gas), Nd:YAG (1064 nm, solid state), CO₂ (10.6 µm), ruby (694 nm, first laser, three-level).</p>
+
+<h2 id="s-4"><span class="n">4.</span> Photodetectors</h2>
+
+<ul><li><b>Photoconductive cell (LDR)</b>: CdS/CdSe whose resistance falls from MΩ (dark) to hundreds of Ω (light); slow (ms); light meters, street-light switches.</li>
+<li><b>Photodiode</b>: reverse-biased junction; photocurrent proportional to light intensity. Responsivity \(R=\dfrac{\eta q\lambda}{hc}=\dfrac{\eta\lambda(\mu m)}{1.24}\) A/W. Dark current is the reverse leakage without light. <b>PIN</b>: wide intrinsic region gives large absorption volume and low capacitance, so fast.</li>
+<li><b>Avalanche photodiode</b>: high reverse bias produces internal gain M; very sensitive, noisier.</li>
+<li><b>Phototransistor</b>: light acts as base current, giving gain β; more sensitive than a photodiode but slower.</li>
+<li><b>Solar cell</b>: unbiased junction operating in the fourth quadrant. Short-circuit current \(I_{sc}\), open-circuit voltage \(V_{oc}=\dfrac{kT}{q}\ln\left(1+\dfrac{I_{sc}}{I_0}\right)\), fill factor \(FF=\dfrac{V_mI_m}{V_{oc}I_{sc}}\), efficiency \(\eta=\dfrac{FF\,V_{oc}I_{sc}}{P_{in}}\). Silicon cells reach about 20–26%.</li>
+<li><b>Photomultiplier tube</b>: photocathode plus dynodes for very large gain (10⁶); single-photon detection.</li>
+<li><b>CCD and CMOS image sensors</b>.</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A solar cell has \(V_{oc}=0.6\) V, \(I_{sc}=3\) A and FF = 0.75 under 1000 W/m² over 100 cm². Find the efficiency.</p><div class="ans"><p>\(P_{max}=0.75\times0.6\times3=1.35\) W. \(P_{in}=1000\times0.01=10\) W. η = 13.5%.</p></div></div></div>
+<h2 id="s-5"><span class="n">5.</span> Optocouplers and displays</h2>
+
+<p>An <b>optocoupler (opto-isolator)</b> pairs an LED with a photodetector (phototransistor, photo-Darlington, photo-SCR or photo-TRIAC) in one package. It transfers a signal across an insulation barrier of several kV, breaking ground loops and protecting low-voltage logic from high-voltage power circuits (SCR gate drives, SMPS feedback, PLC inputs). The <b>current transfer ratio</b> CTR \(=I_C/I_F\) (10–50% for phototransistors, much higher for Darlingtons).</p>
+<p><b>Displays</b>:</p>
+<ul><li><b>Seven-segment LED</b>: common anode (segments driven LOW) or common cathode (HIGH); decoder IC 7447 (CA) / 7448 (CC). Multiplexing reduces pin count.</li>
+<li><b>LCD</b>: liquid crystal between polarisers; the electric field twists or untwists the molecules (twisted nematic) to block or pass light. Very low power (µW) because it modulates light rather than producing it; needs AC drive (DC causes electrolysis); slow and temperature sensitive; needs a backlight in the dark.</li>
+<li>OLED, plasma, e-paper, and VFD displays.</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>An optocoupler has CTR = 20%. What collector current flows for an LED current of 10 mA?</p><div class="ans"><p>\(I_C=0.2\times10=2\) mA.</p></div></div></div>
+<h2 id="s-6"><span class="n">6.</span> UGC NET exam focus</h2>
+<div class="box formula"><div class="bt">Formula sheet</div><div class="bb"><ul>
+<li>\(E(\text{eV})=1.24/\lambda(\mu m)\); emitters need direct band gap.</li>
+<li>LED: spontaneous, incoherent; laser: stimulated, coherent, threshold, population inversion, cavity.</li>
+<li>Responsivity \(\eta\lambda/1.24\) A/W; APD internal gain; PIN fast.</li>
+<li>Solar cell: \(V_{oc}\), \(I_{sc}\), FF \(=V_mI_m/V_{oc}I_{sc}\), η.</li>
+<li>Optocoupler CTR \(=I_C/I_F\); LCD lowest power, needs AC drive.</li></ul></div></div>
+<div class="pager"><a class="pn mid" href="/ugc-net/course/unit-8-power-electronics-optoelectronics/m04.html">Take this topic as a guided module (visualization, practice and graded test) →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}</script>
+</body></html>

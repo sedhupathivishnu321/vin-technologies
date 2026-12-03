@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bridges, Oscilloscopes and Digital Instruments · UGC NET Electronic Science Notes | VIN Technologies</title>
+<meta name="description" content="Bridges and electronic instruments for UGC NET: Wheatstone and Kelvin bridges, Maxwell, Hay, Schering, Wien, Anderson and De Sauty AC bridges, CRO and DSO, Lissajous figures, rise time, DVMs, frequency counters, Q-meter and spectrum analysers.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/notes/bridges-oscilloscopes-digital-instruments.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Bridges, Oscilloscopes and Digital Instruments · UGC NET Electronic Science Notes | VIN Technologies"><meta property="og:description" content="Bridges and electronic instruments for UGC NET: Wheatstone and Kelvin bridges, Maxwell, Hay, Schering, Wien, Anderson and De Sauty AC bridges, CRO and DSO, Lissajous figures, rise time, DVMs, frequency counters, Q-meter and spectrum analysers."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/notes/bridges-oscilloscopes-digital-instruments.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+</head>
+<body class="notes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="/ugc-net/course/unit-9-measurements-instrumentation/">Unit 9</a></div><div class="chlabel">UGC NET Electronic Science · Unit 9 notes</div><h1>Bridges, Oscilloscopes and Digital Instruments</h1><details class="ctoc"><summary>In this chapter</summary><ol><li><a href="#s-1">1. DC bridges</a></li><li><a href="#s-2">2. AC bridges</a></li><li><a href="#s-3">3. Cathode-ray and digital storage oscilloscopes</a></li><li><a href="#s-4">4. Digital instruments</a></li><li><a href="#s-5">5. UGC NET exam focus</a></li></ol></details>
+<h2 id="s-1"><span class="n">1.</span> DC bridges</h2>
+
+<p><b>Wheatstone bridge</b>: four arms P, Q, R, S with a galvanometer across the middle. At balance no current flows in the detector:</p>
+\[\frac{P}{Q}=\frac{R}{S}\quad\Rightarrow\quad R_x=\frac{Q}{P}R\ \text{(or } R_x=R_2R_3/R_1).\]
+<p>Suited to medium resistances (1 Ω – 100 kΩ). The Thevenin resistance seen by the galvanometer and its sensitivity decide how precisely balance can be found. Slight unbalance gives an output proportional to the resistance change, which is how strain-gauge bridges work: for a quarter bridge \(V_o\approx\dfrac{V_s}{4}\dfrac{\Delta R}{R}\).</p>
+<p><b>Kelvin double bridge</b>: for low resistances (below 1 Ω), it eliminates lead and contact resistance using a second set of ratio arms. <b>Megger</b> and the loss-of-charge method measure very high (insulation) resistances.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A Wheatstone bridge balances with \(R_1=1\) kΩ, \(R_2=2.5\) kΩ and \(R_3=400\ \Omega\) (\(R_x=R_2R_3/R_1\)). Find \(R_x\).</p><div class="ans"><p>\(R_x=2500\times400/1000=1000\ \Omega\).</p></div></div></div>
+<h2 id="s-2"><span class="n">2.</span> AC bridges</h2>
+
+<p>General AC balance: \(Z_1Z_4=Z_2Z_3\), which gives <b>two conditions</b> (magnitude and phase, or real and imaginary parts). A bridge whose balance does not depend on frequency is preferred.</p>
+<div class="center"><div class="tw"><table><thead><tr><th>Bridge</th><th>Measures</th><th>Balance result</th><th>Notes</th></tr></thead><tbody><tr><td>Maxwell inductance-capacitance</td><td>medium-Q inductance (1 &lt; Q &lt; 10)</td><td>\(L_x=R_2R_3C_1,\ R_x=R_2R_3/R_1\)</td><td>Q \(=\omega C_1R_1\); frequency independent</td></tr><tr><td>Hay</td><td>high-Q inductance (Q &gt; 10)</td><td>\(L_x\approx R_2R_3C_1\) for high Q</td><td>series R-C arm; balance depends on ω</td></tr><tr><td>Anderson</td><td>inductance (accurate, low Q too)</td><td>modified Maxwell</td><td>5-node bridge</td></tr><tr><td>Owen</td><td>inductance over wide range</td><td>\(L_x=R_2R_3C_4\)</td><td></td></tr><tr><td>Schering</td><td>capacitance and dissipation factor</td><td>\(C_x=C_2R_4/R_3,\ D=\omega C_4R_4\)</td><td>high voltage, insulation testing</td></tr><tr><td>De Sauty</td><td>capacitance (lossless)</td><td>\(C_x=C_2R_4/R_3\)</td><td>simplest</td></tr><tr><td>Wien</td><td>frequency (or capacitance)</td><td>\(f=\dfrac{1}{2\pi\sqrt{R_1R_2C_1C_2}}\)</td><td>used in Wien-bridge oscillators and harmonic analysers</td></tr></tbody></table></div></div>
+<p>Detectors for AC bridges: headphones (audio range), vibration galvanometers (power frequency), tuned amplifiers.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A Wien bridge has \(R_1=R_2=10\) kΩ and \(C_1=C_2=0.01\ \mu\)F. Find the balance frequency.</p><div class="ans"><p>\(f=1/(2\pi\times10^4\times10^{-8})=1.59\) kHz.</p></div></div></div>
+<h2 id="s-3"><span class="n">3.</span> Cathode-ray and digital storage oscilloscopes</h2>
+
+<p>A <b>CRO</b> displays voltage against time. The CRT contains an electron gun (cathode, control grid for intensity, focusing and accelerating anodes), vertical and horizontal deflection plates, and a phosphor screen. Electrostatic deflection sensitivity:</p>
+\[D=\frac{lL}{2dV_a}\ \text{m/V},\]
+<p>with plate length l, distance to screen L, plate spacing d and accelerating voltage \(V_a\). Blocks: vertical amplifier with attenuator and delay line, time-base (sawtooth sweep) generator, trigger circuit, horizontal amplifier, power supplies.</p>
+<ul><li><b>Lissajous figures</b> (X-Y mode): frequency ratio \(\dfrac{f_y}{f_x}=\dfrac{\text{horizontal tangencies}}{\text{vertical tangencies}}\); phase from an ellipse: \(\sin\phi=Y_0/Y_{max}\) (intercept over maximum).</li>
+<li>Bandwidth and rise time: \(t_r=0.35/BW\). The measured rise time \(t_{meas}=\sqrt{t_{sig}^2+t_{scope}^2}\).</li>
+<li>Probes: 10:1 compensated probes increase input impedance (10 MΩ ∥ ~10 pF) and must be adjusted with the calibrator square wave.</li>
+<li><b>Dual-trace</b> (one beam, chop or alternate modes) versus <b>dual-beam</b> (two guns).</li>
+<li><b>DSO</b>: samples with a fast ADC, stores in memory, displays on LCD; captures single-shot events, pre-trigger, FFT, automatic measurements. Aliasing if the sample rate is too low.</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A Lissajous figure has 3 horizontal tangencies and 2 vertical tangencies with \(f_x=1\) kHz. Find \(f_y\).</p><div class="ans"><p>\(f_y=1000\times3/2=1.5\) kHz.</p></div></div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A scope has 100 MHz bandwidth. What is its rise time?</p><div class="ans"><p>\(0.35/10^8=3.5\) ns.</p></div></div></div>
+<h2 id="s-4"><span class="n">4.</span> Digital instruments</h2>
+
+<ul><li><b>Digital voltmeters (DVM)</b>: ramp, dual-slope integrating (high noise rejection, used in DMMs), successive approximation (fast), and flash types. A \(3\tfrac12\)-digit display shows up to 1999; its resolution is 1 part in 2000 (0.05%), and on a 2 V range it resolves 1 mV.</li>
+<li><b>Digital multimeter</b>: V, I, R, continuity, diode, capacitance, frequency; true-rms models measure non-sinusoidal waveforms correctly.</li>
+<li><b>Frequency counter</b>: counts input cycles during a precise gate time from a crystal time-base; ±1 count error. For low frequencies, <b>period measurement</b> mode is more accurate.</li>
+<li><b>Q-meter</b>: measures Q of coils using series resonance, \(Q=V_C/V_{in}\); also self-capacitance of coils.</li>
+<li><b>Spectrum analyser</b>: displays amplitude versus frequency (swept superheterodyne or FFT); <b>wave analyser</b> and <b>distortion analyser</b> (notch filter measures THD); <b>logic analyser</b> for many digital channels.</li>
+<li><b>Signal generators</b>: function generators (sine, square, triangle), RF signal generators, pulse generators.</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A \(4\tfrac12\)-digit DVM on its 20 V range. What is its resolution?</p><div class="ans"><p>Count 19 999, so the resolution is 1 mV.</p></div></div></div>
+<h2 id="s-5"><span class="n">5.</span> UGC NET exam focus</h2>
+<div class="box formula"><div class="bt">Formula sheet</div><div class="bb"><ul>
+<li>Wheatstone: \(R_x=R_2R_3/R_1\); Kelvin for low R; quarter bridge \(V_o\approx V_s\Delta R/4R\).</li>
+<li>Maxwell (medium-Q L), Hay (high-Q L), Schering (C and loss, HV), Wien (frequency), Anderson, Owen, De Sauty.</li>
+<li>CRO deflection sensitivity \(lL/(2dV_a)\); Lissajous \(f_y/f_x=n_h/n_v\); \(t_r=0.35/BW\).</li>
+<li>N½-digit DVM resolution \(1/10^N\) of range; dual-slope rejects noise.</li>
+<li>Q-meter: series resonance; spectrum analyser: frequency domain.</li></ul></div></div>
+<div class="pager"><a class="pn mid" href="/ugc-net/course/unit-9-measurements-instrumentation/m02.html">Take this topic as a guided module (visualization, practice and graded test) →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}</script>
+</body></html>

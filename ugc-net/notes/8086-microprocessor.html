@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8086 Microprocessor: Architecture, Segmentation and Instructions · UGC NET Electronic Science Notes | VIN Technologies</title>
+<meta name="description" content="8086 microprocessor for UGC NET: BIU and EU, instruction queue, registers, segmentation and physical address calculation, flags, addressing modes, instruction set, interrupt vector table and minimum/maximum mode.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/notes/8086-microprocessor.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="8086 Microprocessor: Architecture, Segmentation and Instructions · UGC NET Electronic Science Notes | VIN Technologies"><meta property="og:description" content="8086 microprocessor for UGC NET: BIU and EU, instruction queue, registers, segmentation and physical address calculation, flags, addressing modes, instruction set, interrupt vector table and minimum/maximum mode."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/notes/8086-microprocessor.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+</head>
+<body class="notes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="/ugc-net/course/unit-5-microprocessors-c/">Unit 5</a></div><div class="chlabel">UGC NET Electronic Science · Unit 5 notes</div><h1>8086 Microprocessor: Architecture, Segmentation and Instructions</h1><details class="ctoc"><summary>In this chapter</summary><ol><li><a href="#s-1">1. 8086 overview: BIU and EU</a></li><li><a href="#s-2">2. Segmentation and physical address</a></li><li><a href="#s-3">3. Flags of the 8086</a></li><li><a href="#s-4">4. Addressing modes</a></li><li><a href="#s-5">5. Instruction set highlights</a></li><li><a href="#s-6">6. Interrupts and minimum/maximum mode</a></li><li><a href="#s-7">7. UGC NET exam focus</a></li></ol></details>
+<h2 id="s-1"><span class="n">1.</span> 8086 overview: BIU and EU</h2>
+
+<p>The Intel 8086 (1978) is a 16-bit processor with a <b>16-bit data bus</b> and a <b>20-bit address bus</b>, so it addresses \(2^{20}=1\) MB. It is internally split into two units that work in parallel (a simple form of pipelining):</p>
+<ul><li><b>Bus Interface Unit (BIU)</b>: segment registers (CS, DS, SS, ES), instruction pointer IP, the address adder that forms 20-bit physical addresses, and a <b>6-byte instruction queue</b> that prefetches code while the EU executes.</li>
+<li><b>Execution Unit (EU)</b>: ALU, general registers AX, BX, CX, DX (each splits into 8-bit halves AH/AL etc.), pointer and index registers SP, BP, SI, DI, and the flag register.</li></ul>
+<p>The 8088 is identical inside but has an 8-bit external data bus and a 4-byte queue.</p>
+<div class="center"><div class="tw"><table><thead><tr><th>Register</th><th>Special use</th></tr></thead><tbody><tr><td>AX</td><td>accumulator; MUL/DIV, I/O</td></tr><tr><td>BX</td><td>base register for memory addressing</td></tr><tr><td>CX</td><td>count for LOOP, REP and shifts (CL)</td></tr><tr><td>DX</td><td>I/O port address, high word of MUL/DIV</td></tr><tr><td>SP, BP</td><td>stack pointer, base pointer (default segment SS)</td></tr><tr><td>SI, DI</td><td>source and destination index for string instructions (DS:SI → ES:DI)</td></tr></tbody></table></div></div>
+<h2 id="s-2"><span class="n">2.</span> Segmentation and physical address</h2>
+
+<p>Memory is divided into segments of up to 64 KB. A logical address is written <b>segment:offset</b>; the BIU shifts the 16-bit segment left by 4 bits (multiplies by 10H) and adds the 16-bit offset:</p>
+\[\text{Physical address}=\text{Segment}\times10\text{H}+\text{Offset}.\]
+<div class="center"><div class="tw"><table><thead><tr><th>Segment</th><th>Default offset register</th></tr></thead><tbody><tr><td>CS (code)</td><td>IP</td></tr><tr><td>SS (stack)</td><td>SP, BP</td></tr><tr><td>DS (data)</td><td>BX, SI, DI, direct address</td></tr><tr><td>ES (extra)</td><td>DI in string instructions</td></tr></tbody></table></div></div>
+<p>Advantages: relocatable code (only segment registers change), separate code/data/stack areas, 16-bit registers can reach 1 MB. Segments may overlap; a segment always begins on a 16-byte boundary (paragraph).</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>CS = 3000H and IP = 1234H. Find the physical address of the next instruction.</p><div class="ans"><p>30000H + 1234H = 31234H.</p></div></div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>DS = 2000H, BX = 0500H, SI = 0030H. Find the address accessed by MOV AL, [BX+SI+10H].</p><div class="ans"><p>EA = 0500 + 0030 + 0010 = 0540H; physical = 20000H + 0540H = 20540H.</p></div></div></div>
+<h2 id="s-3"><span class="n">3.</span> Flags of the 8086</h2>
+
+<p>Nine flags in a 16-bit register. <b>Status (6)</b>: CF carry, PF parity, AF auxiliary carry, ZF zero, SF sign, OF overflow. <b>Control (3)</b>: TF trap (single-step), IF interrupt enable, DF direction (string auto-decrement when 1).</p>
+<p><b>Overflow</b> means the signed result does not fit: adding two positives gives a negative or two negatives give a positive. OF = carry into MSB XOR carry out of MSB.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>Add 7FH and 01H as 8-bit signed numbers. Which flags are set?</p><div class="ans"><p>Result 80H: SF = 1, OF = 1 (positive + positive gave negative), CF = 0, AF = 1, ZF = 0, PF = 0 (one 1-bit).</p></div></div></div>
+<h2 id="s-4"><span class="n">4.</span> Addressing modes</h2>
+
+<div class="center"><div class="tw"><table><thead><tr><th>Mode</th><th>Example</th><th>Effective address</th></tr></thead><tbody><tr><td>Immediate</td><td>MOV AX, 1234H</td><td>data in instruction</td></tr><tr><td>Register</td><td>MOV AX, BX</td><td>—</td></tr><tr><td>Direct</td><td>MOV AX, [5000H]</td><td>5000H</td></tr><tr><td>Register indirect</td><td>MOV AX, [BX]</td><td>BX (or SI, DI)</td></tr><tr><td>Based</td><td>MOV AX, [BX+08H]</td><td>BX + disp (BP+disp uses SS)</td></tr><tr><td>Indexed</td><td>MOV AX, [SI+20H]</td><td>SI + disp</td></tr><tr><td>Based indexed</td><td>MOV AX, [BX+SI]</td><td>BX + SI</td></tr><tr><td>Based indexed with displacement</td><td>MOV AX, [BX+DI+05H]</td><td>BX + DI + disp</td></tr><tr><td>String</td><td>MOVSB</td><td>DS:SI → ES:DI</td></tr><tr><td>I/O direct / indirect</td><td>IN AL, 80H / IN AL, DX</td><td>8-bit port / DX</td></tr></tbody></table></div></div>
+<p>Memory-to-memory moves are not allowed except with string instructions; immediate data cannot be moved directly into a segment register.</p>
+
+<h2 id="s-5"><span class="n">5.</span> Instruction set highlights</h2>
+
+<ul><li><b>Data transfer</b>: MOV, PUSH/POP (16-bit only), XCHG, XLAT (AL ← [BX+AL]), LEA, LDS, LES, IN/OUT, LAHF/SAHF, PUSHF/POPF.</li>
+<li><b>Arithmetic</b>: ADD, ADC, SUB, SBB, INC, DEC, NEG, CMP, MUL/IMUL (AX ← AL × src for bytes; DX:AX ← AX × src for words), DIV/IDIV (AL = quotient, AH = remainder for bytes), DAA, DAS, AAA, AAS, AAM, AAD, CBW, CWD.</li>
+<li><b>Logical / shift</b>: AND, OR, XOR, NOT, TEST; SHL/SAL, SHR, SAR (keeps sign), ROL, ROR, RCL, RCR (count 1 or CL).</li>
+<li><b>String</b>: MOVS, CMPS, SCAS, LODS, STOS with REP, REPE/REPZ, REPNE/REPNZ prefixes (CX as counter, DF sets direction).</li>
+<li><b>Control transfer</b>: JMP (short, near, far), Jcc, LOOP (CX ← CX − 1, jump if CX ≠ 0), LOOPE, LOOPNE, JCXZ, CALL/RET (near/far), INT n, INTO, IRET.</li>
+<li><b>Processor control</b>: CLC, STC, CMC, CLD, STD, CLI, STI, HLT, WAIT, LOCK, ESC, NOP.</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>AL = 0FH, BL = 10H. After MUL BL, what is in AX?</p><div class="ans"><p>0FH × 10H = 0F0H, so AX = 00F0H.</p></div></div></div>
+<h2 id="s-6"><span class="n">6.</span> Interrupts and minimum/maximum mode</h2>
+
+<p>The 8086 supports 256 interrupt types. The <b>interrupt vector table</b> occupies the first 1 KB (00000H–003FFH): 4 bytes per type (IP then CS). Type n's vector is at address \(4n\).</p>
+<ul><li>Type 0: divide error; 1: single step (TF); 2: NMI; 3: breakpoint (1-byte INT 3); 4: overflow (INTO).</li>
+<li>NMI is non-maskable, edge-triggered; INTR is maskable by IF and acknowledged by \(\overline{INTA}\) (two pulses; the device supplies the type number).</li>
+<li>On an interrupt the 8086 pushes FLAGS, CS and IP, clears IF and TF, and loads the new CS:IP from the table. IRET restores them.</li></ul>
+<p><b>MN/\(\overline{MX}\)</b> pin: minimum mode (single processor, the 8086 generates control signals itself) or maximum mode (multiprocessor with the 8087 coprocessor; the 8288 bus controller decodes status \(\overline{S_0}\)–\(\overline{S_2}\)). \(\overline{BHE}\) (bus high enable) with \(A_0\) selects the odd/even memory bank: memory is organised as two 512 KB banks. A word at an odd address needs two bus cycles.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>Where is the vector of INT 21H stored?</p><div class="ans"><p>\(4\times21\text{H}=84\text{H}\): IP at 00084H–00085H and CS at 00086H–00087H.</p></div></div></div>
+<h2 id="s-7"><span class="n">7.</span> UGC NET exam focus</h2>
+<div class="box formula"><div class="bt">Quick facts</div><div class="bb"><ul>
+<li>16-bit data, 20-bit address, 1 MB; 40 pins; 6-byte queue (8088: 4).</li>
+<li>Physical = segment × 10H + offset; segments 64 KB.</li>
+<li>9 flags: 6 status (CF PF AF ZF SF OF) + 3 control (TF IF DF).</li>
+<li>Vector table 00000H–003FFH, type n at 4n; 256 types.</li>
+<li>BHE and A0 select banks; MN/MX selects minimum or maximum mode.</li>
+<li>Successors: 80286 (protected mode, 16 MB), 80386 (32-bit, 4 GB, paging), 80486 (on-chip FPU and cache), Pentium (superscalar).</li></ul></div></div>
+<div class="pager"><a class="pn mid" href="/ugc-net/course/unit-5-microprocessors-c/m03.html">Take this topic as a guided module (visualization, practice and graded test) →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}</script>
+</body></html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>555 Timer, VCO and Phase-Locked Loop · UGC NET Electronic Science Notes | VIN Technologies</title>
+<meta name="description" content="555 timer internal structure, monostable and astable design equations, duty cycle, Schmitt trigger, 566 VCO and 565 PLL lock range, capture range and applications for UGC NET.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/notes/555-timer-vco-pll.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="555 Timer, VCO and Phase-Locked Loop · UGC NET Electronic Science Notes | VIN Technologies"><meta property="og:description" content="555 timer internal structure, monostable and astable design equations, duty cycle, Schmitt trigger, 566 VCO and 565 PLL lock range, capture range and applications for UGC NET."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/notes/555-timer-vco-pll.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+</head>
+<body class="notes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="/ugc-net/course/unit-3-analog-circuits/">Unit 3</a></div><div class="chlabel">UGC NET Electronic Science · Unit 3 notes</div><h1>555 Timer, VCO and Phase-Locked Loop</h1><details class="ctoc"><summary>In this chapter</summary><ol><li><a href="#s-1">1. Inside the 555 timer</a></li><li><a href="#s-2">2. Monostable (one-shot) mode</a></li><li><a href="#s-3">3. Astable (free-running) mode</a></li><li><a href="#s-4">4. Other 555 and timer applications</a></li><li><a href="#s-5">5. Phase-locked loop</a></li><li><a href="#s-6">6. UGC NET exam focus</a></li></ol></details>
+<h2 id="s-1"><span class="n">1.</span> Inside the 555 timer</h2>
+
+<p>The 555 contains a resistive divider of three equal 5 kΩ resistors (hence the name), two comparators, an SR flip-flop, a discharge transistor and an output driver. The divider sets two thresholds: \(\tfrac{2}{3}V_{CC}\) for the upper (threshold) comparator and \(\tfrac{1}{3}V_{CC}\) for the lower (trigger) comparator.</p>
+<ul><li>When the <b>trigger</b> (pin 2) falls below \(V_{CC}/3\), the flip-flop is set: output HIGH, discharge transistor OFF.</li>
+<li>When the <b>threshold</b> (pin 6) rises above \(2V_{CC}/3\), the flip-flop is reset: output LOW, discharge (pin 7) shorts the timing capacitor.</li>
+<li><b>Control voltage</b> (pin 5) gives access to the \(2V_{CC}/3\) node; driving it changes both thresholds (used for PWM and VCO). Normally bypassed with 0.01 µF.</li>
+<li><b>Reset</b> (pin 4), active low, overrides everything.</li></ul>
+<p>Pin-out: 1 GND, 2 trigger, 3 output, 4 reset, 5 control, 6 threshold, 7 discharge, 8 \(V_{CC}\) (4.5–16 V; output can source or sink about 200 mA).</p>
+
+<h2 id="s-2"><span class="n">2.</span> Monostable (one-shot) mode</h2>
+
+<p>R from \(V_{CC}\) to pins 6/7, C from pins 6/7 to ground, trigger on pin 2. In the stable state the capacitor is held discharged and the output is LOW. A negative trigger pulse sets the flip-flop; the capacitor charges toward \(V_{CC}\) through R until it reaches \(2V_{CC}/3\):</p>
+\[V_{CC}\left(1-e^{-T/RC}\right)=\tfrac{2}{3}V_{CC}\ \Rightarrow\ T=RC\ln3\approx1.1RC.\]
+<p>The pulse width is independent of \(V_{CC}\) because both the charging target and the threshold scale with it. The trigger pulse must be shorter than \(T\). Uses: pulse stretching, debouncing, missing-pulse detection, frequency divider, timers.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>Find the output pulse width of a 555 monostable with \(R=10\) kΩ and \(C=10\ \mu\)F.</p><div class="ans"><p>\(T=1.1\times10^4\times10^{-5}=0.11\) s = 110 ms.</p></div></div></div>
+<h2 id="s-3"><span class="n">3.</span> Astable (free-running) mode</h2>
+
+<p>Two resistors: \(R_A\) from \(V_{CC}\) to pin 7, \(R_B\) from pin 7 to pins 6/2, C to ground. The capacitor swings between \(V_{CC}/3\) and \(2V_{CC}/3\). It charges through \(R_A+R_B\) and discharges through \(R_B\) only:</p>
+\[t_H=0.693(R_A+R_B)C,\qquad t_L=0.693R_BC,\qquad f=\frac{1.44}{(R_A+2R_B)C},\]
+\[D=\frac{t_H}{T}=\frac{R_A+R_B}{R_A+2R_B}\ (>50\%).\]
+<p>A duty cycle at or below 50% needs a diode across \(R_B\) (so charging bypasses \(R_B\)): then \(t_H=0.693R_AC\), \(t_L=0.693R_BC\), and \(R_A=R_B\) gives a square wave.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A 555 astable has \(R_A=4.7\) kΩ, \(R_B=10\) kΩ, \(C=0.1\ \mu\)F. Find \(f\) and the duty cycle.</p><div class="ans"><p>\(f=1.44/((4.7+20)\times10^3\times10^{-7})=583\) Hz. \(D=14.7/24.7=59.5\%\).</p></div></div></div>
+<h2 id="s-4"><span class="n">4.</span> Other 555 and timer applications</h2>
+
+<ul><li><b>Schmitt trigger</b>: tie pins 2 and 6 together and drive them; the thresholds \(V_{CC}/3\) and \(2V_{CC}/3\) give hysteresis of \(V_{CC}/3\).</li>
+<li><b>PWM</b>: monostable triggered by a clock, with a modulating signal on pin 5; the pulse width follows the control voltage.</li>
+<li><b>PPM</b>: astable with a modulating signal on pin 5 shifts the position of pulses.</li>
+<li><b>Voltage-controlled oscillator</b>: varying pin 5 changes the swing and hence the frequency.</li>
+<li>556 = dual 555; CMOS versions (7555) draw microamps.</li></ul>
+<p><b>566</b> is a dedicated VCO IC producing square and triangular outputs with \(f_o=\dfrac{2(V_{CC}-V_C)}{R_1C_1V_{CC}}\), valid for \(0.75V_{CC}\le V_C\le V_{CC}\).</p>
+
+<h2 id="s-5"><span class="n">5.</span> Phase-locked loop</h2>
+
+<p>A PLL is a feedback system that makes the phase (and therefore frequency) of a local oscillator follow an input signal. It has three blocks:</p>
+<ol><li><b>Phase detector</b> (multiplier or XOR): output proportional to the phase error, \(v_e=K_d(\phi_i-\phi_o)\).</li>
+<li><b>Loop low-pass filter</b>: removes the double-frequency component and sets the loop dynamics.</li>
+<li><b>VCO</b>: frequency \(f_o=f_{free}+K_ov_c\).</li></ol>
+<p>When locked, \(f_o=f_i\) exactly and a steady phase error supplies the control voltage. Three key specs:</p>
+<ul><li><b>Free-running frequency</b> \(f_{o}\): VCO frequency with no input. For the 565: \(f_o\approx\dfrac{0.25}{R_TC_T}\) (some books use 0.3 or 1.2/4RC).</li>
+<li><b>Lock range</b> (hold-in range): the band over which a locked loop stays locked. For the 565, \(f_L=\pm\dfrac{8f_o}{V}\) where \(V=+V_{CC}-(-V_{EE})\).</li>
+<li><b>Capture range</b> (pull-in): the band over which an unlocked loop can acquire lock; always smaller than the lock range, \(f_C\approx\pm\dfrac{1}{2\pi}\sqrt{\dfrac{2\pi f_L}{3.6\times10^3C}}\) for the 565.</li></ul>
+<p>Applications: FM demodulation (the VCO control voltage is the demodulated signal), frequency synthesis (divide-by-N in the feedback gives \(f_o=Nf_{ref}\)), FSK demodulation, carrier recovery, clock recovery and motor-speed control.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A 565 PLL has \(R_T=10\) kΩ, \(C_T=0.01\ \mu\)F and \(\pm6\) V supplies. Find \(f_o\) and the lock range.</p><div class="ans"><p>\(f_o=0.25/(10^4\times10^{-8})=2.5\) kHz. \(f_L=\pm8\times2500/12=\pm1.67\) kHz.</p></div></div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A frequency synthesiser uses a 100 kHz reference and a programmable divider N in the PLL feedback. What N gives 91.5 MHz?</p><div class="ans"><p>\(N=91.5\times10^6/10^5=915\).</p></div></div></div>
+<h2 id="s-6"><span class="n">6.</span> UGC NET exam focus</h2>
+<div class="box formula"><div class="bt">Formula sheet</div><div class="bb"><ul>
+<li>555 thresholds \(V_{CC}/3\), \(2V_{CC}/3\); monostable \(T=1.1RC\).</li>
+<li>Astable \(t_H=0.693(R_A+R_B)C\), \(t_L=0.693R_BC\), \(f=1.44/((R_A+2R_B)C)\), \(D=(R_A+R_B)/(R_A+2R_B)\).</li>
+<li>565 PLL: \(f_o=0.25/(R_TC_T)\), lock range \(\pm8f_o/V\); capture range &lt; lock range.</li>
+<li>PLL + divide-by-N = synthesiser \(f_o=Nf_{ref}\); PLL as FM demodulator uses the VCO control voltage.</li></ul></div></div>
+<div class="pager"><a class="pn mid" href="/ugc-net/course/unit-3-analog-circuits/m15.html">Take this topic as a guided module (visualization, practice and graded test) →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}</script>
+</body></html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Microwave Tubes and Solid-State Microwave Devices · UGC NET Electronic Science Notes | VIN Technologies</title>
+<meta name="description" content="Microwave devices for UGC NET: frequency bands, limits of conventional tubes, two-cavity and reflex klystrons, magnetron, travelling-wave tube, Gunn, IMPATT, TRAPATT, PIN and varactor diodes, HEMT and MESFET.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/notes/microwave-devices.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Microwave Tubes and Solid-State Microwave Devices · UGC NET Electronic Science Notes | VIN Technologies"><meta property="og:description" content="Microwave devices for UGC NET: frequency bands, limits of conventional tubes, two-cavity and reflex klystrons, magnetron, travelling-wave tube, Gunn, IMPATT, TRAPATT, PIN and varactor diodes, HEMT and MESFET."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/notes/microwave-devices.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+</head>
+<body class="notes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="/ugc-net/course/unit-6-electromagnetics-microwaves/">Unit 6</a></div><div class="chlabel">UGC NET Electronic Science · Unit 6 notes</div><h1>Microwave Tubes and Solid-State Microwave Devices</h1><details class="ctoc"><summary>In this chapter</summary><ol><li><a href="#s-1">1. Microwaves and why ordinary tubes fail</a></li><li><a href="#s-2">2. Two-cavity klystron amplifier</a></li><li><a href="#s-3">3. Reflex klystron oscillator</a></li><li><a href="#s-4">4. Magnetron</a></li><li><a href="#s-5">5. Travelling-wave tube (TWT)</a></li><li><a href="#s-6">6. Solid-state microwave devices</a></li><li><a href="#s-7">7. UGC NET exam focus</a></li></ol></details>
+<h2 id="s-1"><span class="n">1.</span> Microwaves and why ordinary tubes fail</h2>
+
+<p>Microwaves span roughly 300 MHz to 300 GHz (wavelength 1 m to 1 mm). Standard bands: L (1–2 GHz), S (2–4), C (4–8), X (8–12), Ku (12–18), K (18–27), Ka (27–40 GHz).</p>
+<p>Conventional grid tubes and low-frequency transistors stop working at microwave frequencies because of <b>inter-electrode capacitance</b> and <b>lead inductance</b> (they short or resonate the signal), <b>transit-time effects</b> (electrons take a significant fraction of a cycle to cross the gap) and the <b>gain-bandwidth limitation</b>. Microwave tubes instead <em>use</em> transit time: they modulate the velocity of an electron beam and let the electrons bunch.</p>
+
+<h2 id="s-2"><span class="n">2.</span> Two-cavity klystron amplifier</h2>
+
+<p>An electron beam passes through a <b>buncher cavity</b> where the RF gap voltage speeds up some electrons and slows others (<b>velocity modulation</b>). In the field-free <b>drift space</b> the fast electrons catch up with the slow ones, forming bunches (<b>current modulation</b>). The bunched beam induces a strong RF current in the <b>catcher cavity</b>, delivering amplified power. The spent beam is collected by the collector.</p>
+<ul><li>Electron velocity after accelerating voltage \(V_0\): \(v_0=\sqrt{2eV_0/m}=0.593\times10^6\sqrt{V_0}\) m/s.</li>
+<li>Bunching parameter \(X=\dfrac{\beta_iV_1}{2V_0}\theta_0\); maximum output when \(X=1.841\), where \(J_1(X)\) peaks at 0.582.</li>
+<li>Maximum theoretical efficiency of a two-cavity klystron ≈ <b>58%</b>; practical 15–30%. Multi-cavity klystrons give gains of 30–60 dB and are used in UHF TV transmitters, radar and particle accelerators.</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>Find the electron velocity for a beam voltage of 900 V.</p><div class="ans"><p>\(v_0=0.593\times10^6\times30=1.78\times10^7\) m/s.</p></div></div></div>
+<h2 id="s-3"><span class="n">3.</span> Reflex klystron oscillator</h2>
+
+<p>A single cavity serves as both buncher and catcher. After passing the cavity, the beam meets a <b>repeller</b> at a negative voltage \(V_R\), which turns the electrons back through the same cavity. Bunching occurs in the repeller region. Oscillation needs the round-trip transit time to be</p>
+\[T=\left(n+\tfrac{3}{4}\right)\frac{1}{f},\qquad n=0,1,2,\dots\ (\text{mode }n+\tfrac34).\]
+<p>Changing \(V_R\) changes the transit time, giving <b>electronic tuning</b> over a small range around the cavity resonance (mechanical tuning changes the cavity). Power is low (10–500 mW), efficiency 20–30% in theory (practically under 10%). Used as local oscillators and laboratory signal sources (the classic microwave bench).</p>
+
+<h2 id="s-4"><span class="n">4.</span> Magnetron</h2>
+
+<p>The <b>cavity magnetron</b> is a <b>crossed-field</b> device: a radial DC electric field between a cylindrical cathode and an anode block with resonant cavities, and an axial magnetic field. Electrons spiral in cycloidal paths and interact with the RF fields of the cavities, forming rotating spokes of charge. It operates in the <b>π-mode</b> (adjacent cavities 180° out of phase), stabilised by <b>strapping</b>.</p>
+<ul><li><b>Hull cut-off magnetic field</b>: for a given anode voltage \(V_0\), electrons just graze the anode when \(B_c=\dfrac{\sqrt{8V_0m/e}}{b(1-a^2/b^2)}\) (cathode radius a, anode radius b). For \(B&gt;B_c\) no anode current flows unless RF interaction occurs.</li>
+<li>Very high efficiency (40–70%) and high peak power (MW pulses).</li>
+<li>Uses: pulsed radar transmitters, microwave ovens (2.45 GHz).</li></ul>
+
+<h2 id="s-5"><span class="n">5.</span> Travelling-wave tube (TWT)</h2>
+
+<p>A TWT is a <b>broadband</b> linear-beam amplifier. The RF wave travels along a <b>helix</b> slow-wave structure, which reduces its axial phase velocity to roughly the beam velocity (about c/10). Electrons and wave interact continuously along the length, so the beam gives energy to the wave over the whole tube, not just at cavities.</p>
+<ul><li>No resonant cavities, hence very wide bandwidth (octave or more) and gain of 30–60 dB.</li>
+<li>An <b>attenuator</b> in the middle prevents oscillation from reflections.</li>
+<li>Uses: satellite transponders, broadband radar, EW systems.</li>
+<li><b>Backward-wave oscillator (BWO)</b>: interaction with a backward space harmonic; voltage-tunable over a wide range.</li></ul>
+<div class="center"><div class="tw"><table><thead><tr><th>Feature</th><th>Klystron</th><th>TWT</th><th>Magnetron</th></tr></thead><tbody><tr><td>Type</td><td>linear beam, resonant cavities</td><td>linear beam, non-resonant helix</td><td>crossed field, resonant cavities</td></tr><tr><td>Bandwidth</td><td>narrow</td><td>very wide</td><td>narrow</td></tr><tr><td>Function</td><td>amplifier (reflex: oscillator)</td><td>amplifier</td><td>oscillator</td></tr><tr><td>Interaction</td><td>at gaps</td><td>continuous along helix</td><td>continuous around anode</td></tr></tbody></table></div></div>
+<h2 id="s-6"><span class="n">6.</span> Solid-state microwave devices</h2>
+
+<ul><li><b>Gunn diode</b> (transferred-electron device, n-type GaAs or InP): electrons transfer from the high-mobility lower valley to a low-mobility upper valley when the field exceeds about 3.2 kV/cm, giving <b>negative differential resistance</b>. Domains form and travel; oscillation frequency \(f=v_d/L\) (\(v_d\approx10^5\) m/s). It has no junction. Low-noise oscillators 1–100 GHz.</li>
+<li><b>IMPATT</b> (impact ionisation avalanche transit time): avalanche multiplication plus transit-time delay gives a 180° phase shift between voltage and current. Highest power of solid-state sources but noisy. Read diode: n⁺pip⁺.</li>
+<li><b>TRAPATT</b>: trapped plasma, high efficiency, pulsed. <b>BARITT</b>: barrier injection, low noise, low power.</li>
+<li><b>Tunnel diode</b>: negative resistance from tunnelling in heavily doped junctions; fast, low power.</li>
+<li><b>PIN diode</b>: intrinsic layer; behaves as a current-controlled RF resistor; used as switches, attenuators, phase shifters and limiters.</li>
+<li><b>Varactor</b>: voltage-variable capacitance; parametric amplifiers and frequency multipliers. <b>Schottky diode</b>: mixers and detectors.</li>
+<li>Transistors: GaAs MESFET, HEMT (high electron mobility, very low noise), HBT.</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A Gunn diode has an active length of 10 µm and drift velocity \(10^7\) cm/s. Find its natural frequency.</p><div class="ans"><p>\(f=v/L=10^5/(10\times10^{-6})=10\) GHz.</p></div></div></div>
+<h2 id="s-7"><span class="n">7.</span> UGC NET exam focus</h2>
+<div class="box formula"><div class="bt">Quick facts</div><div class="bb"><ul>
+<li>Klystron: velocity modulation → bunching; 2-cavity max efficiency 58%; \(X=1.841\).</li>
+<li>Reflex klystron: repeller, transit time \((n+3/4)T\), electronic tuning, low-power oscillator.</li>
+<li>Magnetron: crossed field, π-mode, strapping, Hull cut-off, radar and ovens.</li>
+<li>TWT: helix slow-wave, broadband amplifier, attenuator; BWO tunable oscillator.</li>
+<li>Gunn: transferred electron, GaAs, NDR, \(f=v_d/L\); IMPATT: avalanche + transit, high power, noisy; PIN: switch/attenuator.</li></ul></div></div>
+<div class="pager"><a class="pn mid" href="/ugc-net/course/unit-6-electromagnetics-microwaves/m09.html">Take this topic as a guided module (visualization, practice and graded test) →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}</script>
+</body></html>

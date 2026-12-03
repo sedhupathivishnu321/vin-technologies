@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Satellite Communication · UGC NET Electronic Science Notes | VIN Technologies</title>
+<meta name="description" content="Satellite communication for UGC NET: Kepler&#x27;s laws, LEO, MEO and GEO orbits, geostationary orbit calculation, delay, look angles, transponders, frequency bands, link budget with free-space loss and G/T, and FDMA/TDMA/CDMA access.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/notes/satellite-communication.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Satellite Communication · UGC NET Electronic Science Notes | VIN Technologies"><meta property="og:description" content="Satellite communication for UGC NET: Kepler&#x27;s laws, LEO, MEO and GEO orbits, geostationary orbit calculation, delay, look angles, transponders, frequency bands, link budget with free-space loss and G/T, and FDMA/TDMA/CDMA access."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/notes/satellite-communication.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+</head>
+<body class="notes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="/ugc-net/course/unit-7-communication-systems/">Unit 7</a></div><div class="chlabel">UGC NET Electronic Science · Unit 7 notes</div><h1>Satellite Communication</h1><details class="ctoc"><summary>In this chapter</summary><ol><li><a href="#s-1">1. Orbits and Kepler&#x27;s laws</a></li><li><a href="#s-2">2. Geostationary satellites and look angles</a></li><li><a href="#s-3">3. Satellite subsystems and frequency bands</a></li><li><a href="#s-4">4. Link budget</a></li><li><a href="#s-5">5. Multiple access and applications</a></li><li><a href="#s-6">6. UGC NET exam focus</a></li></ol></details>
+<h2 id="s-1"><span class="n">1.</span> Orbits and Kepler&#x27;s laws</h2>
+
+<p>A satellite stays in orbit because gravity supplies the centripetal force. <b>Kepler's laws</b>: (1) orbits are ellipses with the Earth at one focus; (2) the radius vector sweeps equal areas in equal times (faster at perigee); (3) \(T^2\propto a^3\):</p>
+\[T=2\pi\sqrt{\frac{a^3}{\mu}},\qquad \mu=GM_E=3.986\times10^{14}\ \text{m}^3/\text{s}^2,\qquad v=\sqrt{\mu/r}\ (\text{circular}).\]
+<p>Orbit types: <b>LEO</b> (200–2000 km, period ~90–120 min, Starlink, imaging), <b>MEO</b> (~20 000 km, GPS/NavIC-like navigation, 12 h), <b>GEO</b> (35 786 km above the equator, period one sidereal day 23 h 56 min 4 s; appears fixed), <b>HEO/Molniya</b> (highly elliptical, high-latitude coverage). Perigee and apogee are the nearest and farthest points; inclination is the angle between the orbital and equatorial planes.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>Find the radius of the geostationary orbit given \(T=86164\) s.</p><div class="ans"><p>\(a=(\mu T^2/4\pi^2)^{1/3}=(3.986\times10^{14}\times86164^2/39.48)^{1/3}=42164\) km, i.e. 35 786 km above the 6378 km Earth radius. Velocity \(=\sqrt{\mu/a}=3.07\) km/s.</p></div></div></div>
+<h2 id="s-2"><span class="n">2.</span> Geostationary satellites and look angles</h2>
+
+<p>A GEO satellite covers about 42% of the Earth's surface; three satellites 120° apart cover the globe except the poles (Arthur C. Clarke, 1945). One-way propagation delay ≈ 120–135 ms; a round trip through the satellite (up + down) ≈ 240–270 ms, and a voice conversation's echo delay ≈ 0.5 s, which needs echo cancellers.</p>
+<p>The earth-station antenna is pointed with the <b>azimuth</b> and <b>elevation</b> angles (look angles). Effects: <b>eclipses</b> around the equinoxes (up to 72 min a day, batteries needed), <b>sun outages</b> (sun behind the satellite), station keeping (east-west and north-south drift corrections using thrusters; N-S needs most fuel and limits lifetime).</p>
+
+<h2 id="s-3"><span class="n">3.</span> Satellite subsystems and frequency bands</h2>
+
+<ul><li><b>Transponder</b>: receives the uplink, amplifies (LNA), translates the frequency down, and retransmits through a high-power amplifier (TWTA or SSPA). A typical C-band transponder has 36 MHz bandwidth.</li>
+<li><b>TT&amp;C</b> (telemetry, tracking and command), attitude and orbit control (AOCS: spin or 3-axis stabilisation), power (solar panels + batteries), thermal control, antenna subsystem.</li>
+<li>Uplink frequency is higher than downlink because higher frequencies suffer more attenuation, and it is easier to generate high power on the ground.</li></ul>
+<div class="center"><div class="tw"><table><thead><tr><th>Band</th><th>Uplink / downlink (GHz)</th><th>Use</th></tr></thead><tbody><tr><td>C</td><td>6 / 4</td><td>TV distribution, robust to rain</td></tr><tr><td>Ku</td><td>14 / 11–12</td><td>DTH TV, VSAT</td></tr><tr><td>Ka</td><td>30 / 20</td><td>broadband, HTS; heavy rain fade</td></tr><tr><td>L, S</td><td>1.6 / 1.5, 2.5</td><td>mobile satellite, navigation</td></tr></tbody></table></div></div>
+<h2 id="s-4"><span class="n">4.</span> Link budget</h2>
+
+<p>Free-space path loss over distance d at wavelength λ:</p>
+\[L_{fs}=\left(\frac{4\pi d}{\lambda}\right)^2,\qquad L_{fs}(\text{dB})=92.45+20\log d_{km}+20\log f_{GHz}.\]
+<p>Received power \(P_r=\text{EIRP}+G_r-L_{fs}-L_{other}\) (dB), with EIRP \(=P_t+G_t\). Antenna gain of a dish \(G=\eta\left(\dfrac{\pi D}{\lambda}\right)^2\). The figure of merit of the receiving station is \(G/T\) (dB/K). Carrier-to-noise density:</p>
+\[\frac{C}{N_0}=\text{EIRP}-L+\frac{G}{T}-k,\qquad k=-228.6\ \text{dBW/K/Hz}.\]
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>Find the free-space loss for a 36 000 km path at 4 GHz.</p><div class="ans"><p>\(92.45+20\log36000+20\log4=92.45+91.13+12.04=195.6\) dB.</p></div></div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A 3 m dish with 55% efficiency at 12 GHz. Find its gain.</p><div class="ans"><p>\(\lambda=2.5\) cm; \(G=0.55(\pi\times3/0.025)^2=0.55\times142122=78167\), i.e. 48.9 dBi.</p></div></div></div>
+<h2 id="s-5"><span class="n">5.</span> Multiple access and applications</h2>
+
+<ul><li><b>FDMA</b>: each earth station gets its own frequency slot in the transponder; suffers intermodulation in the non-linear TWTA (needs back-off). SCPC = single channel per carrier.</li>
+<li><b>TDMA</b>: stations transmit bursts in assigned time slots with the full transponder bandwidth; needs precise synchronisation; efficient.</li>
+<li><b>CDMA</b>: spread spectrum, all stations share frequency and time with distinct codes; resists interference.</li>
+<li><b>DAMA</b>: demand-assigned channels.</li></ul>
+<p>Applications: DTH television, VSAT networks, navigation (GPS, GLONASS, Galileo, NavIC/IRNSS of India with 7 satellites), remote sensing, weather (INSAT/Kalpana), search and rescue, satellite phones (Iridium LEO constellation). Indian launchers: PSLV (polar/LEO), GSLV (GTO).</p>
+
+<h2 id="s-6"><span class="n">6.</span> UGC NET exam focus</h2>
+<div class="box formula"><div class="bt">Quick facts</div><div class="bb"><ul>
+<li>\(T=2\pi\sqrt{a^3/\mu}\); GEO altitude 35 786 km, radius 42 164 km, period 23 h 56 min.</li>
+<li>Three GEO satellites cover the Earth (except poles); round-trip delay ≈ 0.25 s.</li>
+<li>C 6/4, Ku 14/12, Ka 30/20 GHz; uplink higher.</li>
+<li>\(L_{fs}=92.45+20\log d_{km}+20\log f_{GHz}\); EIRP = \(P_t+G_t\); G/T figure of merit.</li>
+<li>FDMA intermodulation, TDMA synchronisation, CDMA codes.</li></ul></div></div>
+<div class="pager"><a class="pn mid" href="/ugc-net/course/unit-7-communication-systems/m12.html">Take this topic as a guided module (visualization, practice and graded test) →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}</script>
+</body></html>

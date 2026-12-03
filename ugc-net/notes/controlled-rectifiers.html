@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase-Controlled Rectifiers and AC Voltage Controllers · UGC NET Electronic Science Notes | VIN Technologies</title>
+<meta name="description" content="Controlled rectifiers for UGC NET: firing angle, single-phase half-wave, full and semi-converters, free-wheeling diode, inversion, three-phase converters, power factor, overlap, AC voltage controllers, integral-cycle control and cycloconverters.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/notes/controlled-rectifiers.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Phase-Controlled Rectifiers and AC Voltage Controllers · UGC NET Electronic Science Notes | VIN Technologies"><meta property="og:description" content="Controlled rectifiers for UGC NET: firing angle, single-phase half-wave, full and semi-converters, free-wheeling diode, inversion, three-phase converters, power factor, overlap, AC voltage controllers, integral-cycle control and cycloconverters."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/notes/controlled-rectifiers.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+</head>
+<body class="notes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="/ugc-net/course/unit-8-power-electronics-optoelectronics/">Unit 8</a></div><div class="chlabel">UGC NET Electronic Science · Unit 8 notes</div><h1>Phase-Controlled Rectifiers and AC Voltage Controllers</h1><details class="ctoc"><summary>In this chapter</summary><ol><li><a href="#s-1">1. Phase control</a></li><li><a href="#s-2">2. Single-phase half-wave controlled rectifier</a></li><li><a href="#s-3">3. Single-phase full-wave converters</a></li><li><a href="#s-4">4. Three-phase converters</a></li><li><a href="#s-5">5. Performance parameters</a></li><li><a href="#s-6">6. AC voltage controllers and cycloconverters</a></li><li><a href="#s-7">7. UGC NET exam focus</a></li></ol></details>
+<h2 id="s-1"><span class="n">1.</span> Phase control</h2>
+
+<p>A controlled rectifier replaces diodes with SCRs. Each SCR is fired at a delay angle α (the <b>firing angle</b>) measured from the instant it would have started conducting as a diode. Increasing α reduces the average DC output. These converters are <b>line-commutated</b>: the AC supply turns the SCRs off.</p>
+<p>Applications: DC motor speed control, battery chargers, electroplating, HVDC transmission, excitation systems.</p>
+
+<h2 id="s-2"><span class="n">2.</span> Single-phase half-wave controlled rectifier</h2>
+
+<p>With a resistive load and supply \(v_s=V_m\sin\omega t\), the SCR conducts from α to π:</p>
+\[V_{dc}=\frac{V_m}{2\pi}(1+\cos\alpha),\qquad V_{rms}=\frac{V_m}{2}\sqrt{\frac{1}{\pi}\left(\pi-\alpha+\frac{\sin2\alpha}{2}\right)}.\]
+<p>With an <b>RL load</b> the current continues beyond π (until the extinction angle β) because the inductor keeps it flowing, making part of the output negative and lowering \(V_{dc}\). A <b>free-wheeling diode</b> across the load clamps the output to zero during that interval, improves \(V_{dc}\), power factor and current continuity.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A half-wave controlled rectifier is fed from 230 V rms with α = 60° and a 10 Ω resistive load. Find \(V_{dc}\) and \(I_{dc}\).</p><div class="ans"><p>\(V_m=325.3\) V; \(V_{dc}=\frac{325.3}{2\pi}(1+0.5)=77.7\) V; \(I_{dc}=7.77\) A.</p></div></div></div>
+<h2 id="s-3"><span class="n">3.</span> Single-phase full-wave converters</h2>
+
+<p><b>Fully controlled bridge</b> (four SCRs) or centre-tapped (two SCRs):</p>
+<ul><li>Resistive load: \(V_{dc}=\dfrac{V_m}{\pi}(1+\cos\alpha)\).</li>
+<li>Highly inductive load (continuous current): \(V_{dc}=\dfrac{2V_m}{\pi}\cos\alpha\). For α &gt; 90° the average output is negative: the converter <b>inverts</b>, returning power from a DC source (e.g. a regenerating motor) to the AC mains. Two-quadrant operation.</li></ul>
+<p><b>Semi-converter</b> (half-controlled bridge: two SCRs + two diodes): \(V_{dc}=\dfrac{V_m}{\pi}(1+\cos\alpha)\) even with inductive load; built-in free-wheeling, better power factor, one-quadrant only (no inversion).</p>
+<p><b>Dual converter</b>: two full converters in anti-parallel give four-quadrant DC drives, with \(\alpha_1+\alpha_2=180°\).</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A single-phase full converter with continuous load current is fed from 230 V. Find \(V_{dc}\) at α = 30° and α = 120°.</p><div class="ans"><p>\(2V_m/\pi=207.1\) V. α = 30°: 179.4 V. α = 120°: −103.5 V (inversion).</p></div></div></div>
+<h2 id="s-4"><span class="n">4.</span> Three-phase converters</h2>
+
+<p>With line voltage \(V_L\) (rms) and \(V_{ml}=\sqrt2V_L\):</p>
+<div class="center"><div class="tw"><table><thead><tr><th>Converter</th><th>Average output (continuous current)</th><th>Ripple frequency</th><th>Notes</th></tr></thead><tbody><tr><td>3-phase half-wave (3 SCRs)</td><td>\(\dfrac{3\sqrt3V_{mp}}{2\pi}\cos\alpha=1.17V_{ph}\cos\alpha\)</td><td>3f</td><td>neutral needed, DC in transformer</td></tr><tr><td>3-phase full converter (6 SCRs)</td><td>\(\dfrac{3V_{ml}}{\pi}\cos\alpha=1.35V_L\cos\alpha\)</td><td>6f</td><td>SCRs fired every 60°; two-quadrant</td></tr><tr><td>3-phase semi-converter</td><td>\(\dfrac{3V_{ml}}{2\pi}(1+\cos\alpha)\)</td><td>3f (for α &gt; 60°)</td><td>one-quadrant</td></tr></tbody></table></div></div>
+<p>More pulses per cycle mean smaller ripple and smoother current: six-pulse and twelve-pulse (two bridges with Y-Δ transformers) converters are used in HVDC.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A three-phase full converter is fed from 415 V (line) with α = 45°. Find the average output.</p><div class="ans"><p>\(1.35\times415\times0.707=396\) V.</p></div></div></div>
+<h2 id="s-5"><span class="n">5.</span> Performance parameters</h2>
+
+<ul><li><b>Input power factor</b> \(=\dfrac{\text{real power}}{V_sI_s}=\) (displacement factor \(\cos\phi_1\)) × (distortion factor \(I_{s1}/I_s\)). For a full converter with continuous current, displacement factor = cos α and \(PF=0.9\cos\alpha\) (single phase), \(0.955\cos\alpha\) (three phase).</li>
+<li><b>Form factor</b> \(=V_{rms}/V_{dc}\); <b>ripple factor</b> \(=\sqrt{FF^2-1}\).</li>
+<li><b>Rectification efficiency</b> \(=P_{dc}/P_{ac}\); <b>TUF</b> \(=P_{dc}/(V_sI_s)\) of the transformer secondary.</li>
+<li><b>Overlap (commutation) angle</b> μ: source inductance prevents instantaneous transfer of current between SCRs, reducing the output by \(\Delta V=\dfrac{\omega L_sI_d}{\pi}\) (single-phase full converter: \(2\omega L_sI_d/\pi\); three-phase: \(3\omega L_sI_d/\pi\)).</li></ul>
+<p>Phase-controlled converters draw lagging, harmonic-rich currents; this poor power factor at large α is a major drawback.</p>
+
+<h2 id="s-6"><span class="n">6.</span> AC voltage controllers and cycloconverters</h2>
+
+<p><b>AC voltage controllers</b> (two anti-parallel SCRs or a TRIAC) vary the rms AC output at the same frequency. <b>Phase control</b>: for a resistive load the output rms is</p>
+\[V_o=V_s\sqrt{\frac{1}{\pi}\left(\pi-\alpha+\frac{\sin2\alpha}{2}\right)}.\]
+<p><b>Integral-cycle (on-off) control</b>: the switch conducts for n cycles out of m; \(V_o=V_s\sqrt{n/m}\). Used for heaters (slow thermal loads), with less EMI because switching happens at zero crossings. Uses: light dimmers, fan regulators, soft starters, heating.</p>
+<p><b>Cycloconverters</b> convert AC at one frequency directly to AC at a lower (step-down) frequency without a DC link, using dual converters. Used for large, slow motors (cement mills, ship propulsion).</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A heater uses integral-cycle control with 3 cycles ON out of 5 from 230 V. Find the output rms and the power ratio.</p><div class="ans"><p>\(V_o=230\sqrt{0.6}=178\) V; power is 60% of full power.</p></div></div></div>
+<h2 id="s-7"><span class="n">7.</span> UGC NET exam focus</h2>
+<div class="box formula"><div class="bt">Formula sheet</div><div class="bb"><ul>
+<li>1φ half-wave (R): \(\frac{V_m}{2\pi}(1+\cos\alpha)\).</li>
+<li>1φ full (R) or semi-converter: \(\frac{V_m}{\pi}(1+\cos\alpha)\); 1φ full (continuous): \(\frac{2V_m}{\pi}\cos\alpha\), inversion for α &gt; 90°.</li>
+<li>3φ full: \(\frac{3V_{ml}}{\pi}\cos\alpha=1.35V_L\cos\alpha\); 3φ half: \(1.17V_{ph}\cos\alpha\).</li>
+<li>Free-wheeling diode improves PF; dual converter \(\alpha_1+\alpha_2=180°\).</li>
+<li>Integral-cycle \(V_o=V_s\sqrt{n/m}\); cycloconverter: frequency step-down, no DC link.</li></ul></div></div>
+<div class="pager"><a class="pn mid" href="/ugc-net/course/unit-8-power-electronics-optoelectronics/m02.html">Take this topic as a guided module (visualization, practice and graded test) →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}</script>
+</body></html>

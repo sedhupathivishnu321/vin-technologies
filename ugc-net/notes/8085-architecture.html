@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8085 Microprocessor: Architecture, Timing and Interrupts · UGC NET Electronic Science Notes | VIN Technologies</title>
+<meta name="description" content="8085 microprocessor architecture for UGC NET Electronic Science: registers, flags, pin functions, multiplexed bus and ALE, machine cycles and T-states, interrupts with vector addresses, SIM/RIM and memory interfacing.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/notes/8085-architecture.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="8085 Microprocessor: Architecture, Timing and Interrupts · UGC NET Electronic Science Notes | VIN Technologies"><meta property="og:description" content="8085 microprocessor architecture for UGC NET Electronic Science: registers, flags, pin functions, multiplexed bus and ALE, machine cycles and T-states, interrupts with vector addresses, SIM/RIM and memory interfacing."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/notes/8085-architecture.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+</head>
+<body class="notes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="/ugc-net/course/unit-5-microprocessors-c/">Unit 5</a></div><div class="chlabel">UGC NET Electronic Science · Unit 5 notes</div><h1>8085 Microprocessor: Architecture, Timing and Interrupts</h1><details class="ctoc"><summary>In this chapter</summary><ol><li><a href="#s-1">1. 8085 at a glance</a></li><li><a href="#s-2">2. Registers and the flag register</a></li><li><a href="#s-3">3. Pin groups and control signals</a></li><li><a href="#s-4">4. Machine cycles and timing</a></li><li><a href="#s-5">5. Interrupts of the 8085</a></li><li><a href="#s-6">6. Memory interfacing and address decoding</a></li><li><a href="#s-7">7. UGC NET exam focus</a></li></ol></details>
+<h2 id="s-1"><span class="n">1.</span> 8085 at a glance</h2>
+
+<p>The Intel 8085 is an 8-bit microprocessor (1976) in a 40-pin DIP, running from a single +5 V supply. It has an <b>8-bit data bus</b>, a <b>16-bit address bus</b> (so it addresses \(2^{16}=64\) KB of memory) and 256 I/O ports (8-bit port addresses). A crystal of frequency \(f\) on X1/X2 is divided by 2 internally, so a 6 MHz crystal gives a 3 MHz clock (CLK OUT).</p>
+<p>The low-order address \(A_0\)–\(A_7\) is <b>time-multiplexed</b> with the data bus on pins \(AD_0\)–\(AD_7\). During the first clock state (T1) of every machine cycle the processor puts the low address there and pulses <b>ALE</b> (address latch enable) HIGH; an external latch (74LS373) captures it. In later states the same pins carry data. \(A_8\)–\(A_{15}\) are on separate pins.</p>
+
+<h2 id="s-2"><span class="n">2.</span> Registers and the flag register</h2>
+
+<div class="center"><div class="tw"><table><thead><tr><th>Register</th><th>Size</th><th>Role</th></tr></thead><tbody><tr><td>A (accumulator)</td><td>8-bit</td><td>one operand and the result of every arithmetic/logic operation</td></tr><tr><td>B, C, D, E, H, L</td><td>8-bit each</td><td>general purpose; pairs BC, DE, HL hold 16-bit data/addresses; HL is the memory pointer M</td></tr><tr><td>PC (program counter)</td><td>16-bit</td><td>address of the next instruction byte</td></tr><tr><td>SP (stack pointer)</td><td>16-bit</td><td>top of the stack in RAM; stack grows downward</td></tr><tr><td>Flags</td><td>8-bit (5 used)</td><td>S, Z, AC, P, CY</td></tr><tr><td>Instruction register / decoder</td><td>8-bit</td><td>not accessible to the programmer</td></tr></tbody></table></div></div>
+<p>Flag register bit layout: <b>D7 S · D6 Z · D5 × · D4 AC · D3 × · D2 P · D1 × · D0 CY</b>. A and the flags together form the <b>PSW</b> (program status word) used by PUSH PSW / POP PSW.</p>
+<ul><li><b>S</b> (sign) = D7 of the result. <b>Z</b> = 1 if the result is zero.</li>
+<li><b>AC</b> (auxiliary carry) = carry from bit 3 to bit 4, used only by DAA for BCD.</li>
+<li><b>P</b> (parity) = 1 if the result has an <em>even</em> number of 1s.</li>
+<li><b>CY</b> = carry out of D7 (or borrow on subtraction).</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>After adding 9AH and 87H in the accumulator, give the result and the flags.</p><div class="ans"><p>9AH + 87H = 121H, so A = 21H and CY = 1. 21H = 0010 0001: S = 0, Z = 0, two 1s so P = 1. Low nibbles A + 7 = 17 > F, so AC = 1.</p></div></div></div>
+<h2 id="s-3"><span class="n">3.</span> Pin groups and control signals</h2>
+
+<ul><li><b>Address/data</b>: \(AD_0\)–\(AD_7\), \(A_8\)–\(A_{15}\), ALE.</li>
+<li><b>Control and status</b>: \(\overline{RD}\), \(\overline{WR}\), \(IO/\overline{M}\), \(S_1\), \(S_0\). Together they encode the machine cycle: \(IO/\overline{M}=0,\ S_1S_0=11\) opcode fetch; 10 memory read; 01 memory write; \(IO/\overline{M}=1\) with 10/01 I/O read/write; 11 with IO/M = 1 interrupt acknowledge.</li>
+<li><b>Interrupts</b>: TRAP, RST 7.5, RST 6.5, RST 5.5, INTR (input) and \(\overline{INTA}\) (output).</li>
+<li><b>DMA</b>: HOLD (request) and HLDA (acknowledge); the 8085 tri-states its buses.</li>
+<li><b>Serial I/O</b>: SID and SOD, read/written by RIM and SIM.</li>
+<li><b>Others</b>: READY (inserts wait states for slow memory), \(\overline{RESET\ IN}\), RESET OUT, CLK OUT, X1, X2, \(V_{CC}\), \(V_{SS}\).</li></ul>
+
+<h2 id="s-4"><span class="n">4.</span> Machine cycles and timing</h2>
+
+<p>An <b>instruction cycle</b> consists of one or more <b>machine cycles</b>, each made of <b>T-states</b> (clock periods). The first machine cycle of every instruction is the <b>opcode fetch</b>, which takes 4 T-states (6 for some instructions such as INX, DCX, PCHL, SPHL, conditional CALL). Memory read, memory write, I/O read and I/O write each take 3 T-states.</p>
+<div class="center"><div class="tw"><table><thead><tr><th>Instruction</th><th>Bytes</th><th>Machine cycles</th><th>T-states</th></tr></thead><tbody><tr><td>MOV r1, r2</td><td>1</td><td>1 (OF)</td><td>4</td></tr><tr><td>MVI r, data</td><td>2</td><td>2 (OF, MR)</td><td>7</td></tr><tr><td>MOV M, r</td><td>1</td><td>2 (OF, MW)</td><td>7</td></tr><tr><td>LDA addr</td><td>3</td><td>4 (OF, MR, MR, MR)</td><td>13</td></tr><tr><td>STA addr</td><td>3</td><td>4 (OF, MR, MR, MW)</td><td>13</td></tr><tr><td>LXI rp, data16</td><td>3</td><td>3</td><td>10</td></tr><tr><td>IN port / OUT port</td><td>2</td><td>3 (OF, MR, IO)</td><td>10</td></tr><tr><td>CALL addr</td><td>3</td><td>5 (OF6, MR, MR, MW, MW)</td><td>18</td></tr><tr><td>RET</td><td>1</td><td>3</td><td>10</td></tr><tr><td>PUSH rp</td><td>1</td><td>3 (OF6, MW, MW)</td><td>12</td></tr><tr><td>JMP addr</td><td>3</td><td>3</td><td>10</td></tr><tr><td>DCR r</td><td>1</td><td>1</td><td>4</td></tr><tr><td>JNZ addr</td><td>3</td><td>2 or 3</td><td>7 / 10</td></tr></tbody></table></div></div>
+<p>Execution time = T-states × clock period. At 3 MHz, \(T=333\) ns, so LDA takes \(13\times333=4.33\ \mu\)s.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A delay loop: MVI C, FFH (7T) ; LOOP: DCR C (4T) ; JNZ LOOP (10T taken / 7T not taken). Find the T-states and the delay at 3 MHz.</p><div class="ans"><p>Loop body runs 255 times: \(254\times14+1\times11=3567\), plus 7 for MVI = 3574 T. Delay \(=3574\times0.333\ \mu\text{s}=1.19\) ms.</p></div></div></div>
+<h2 id="s-5"><span class="n">5.</span> Interrupts of the 8085</h2>
+
+<div class="center"><div class="tw"><table><thead><tr><th>Interrupt</th><th>Type</th><th>Trigger</th><th>Vector address</th><th>Priority</th></tr></thead><tbody><tr><td>TRAP</td><td>non-maskable, vectored</td><td>edge and level</td><td>0024H</td><td>1 (highest)</td></tr><tr><td>RST 7.5</td><td>maskable, vectored</td><td>rising edge (latched)</td><td>003CH</td><td>2</td></tr><tr><td>RST 6.5</td><td>maskable, vectored</td><td>level</td><td>0034H</td><td>3</td></tr><tr><td>RST 5.5</td><td>maskable, vectored</td><td>level</td><td>002CH</td><td>4</td></tr><tr><td>INTR</td><td>maskable, non-vectored</td><td>level</td><td>supplied by device (RST n → 8n)</td><td>5 (lowest)</td></tr></tbody></table></div></div>
+<p>Vector rule: RST n jumps to \(8\times n\) (in hex). RST 5.5 → \(5.5\times8=44=2\)CH. The software RST 0–7 instructions go to 0000H, 0008H … 0038H.</p>
+<p><b>EI / DI</b> enable or disable all maskable interrupts. <b>SIM</b> (set interrupt mask) uses A: bits D0–D2 mask RST 5.5/6.5/7.5, D3 (MSE) enables the mask setting, D4 resets the RST 7.5 latch, D6 SOE and D7 SOD for serial output. <b>RIM</b> reads the masks, pending interrupts, IE flag and SID into A.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>What value must be loaded into A before SIM to unmask RST 7.5 and RST 5.5 but mask RST 6.5?</p><div class="ans"><p>Mask bits: M7.5 = 0, M6.5 = 1, M5.5 = 0; MSE (D3) = 1: 0000 1010 = 0AH.</p></div></div></div>
+<h2 id="s-6"><span class="n">6.</span> Memory interfacing and address decoding</h2>
+
+<p>To connect a memory chip, decode the high address lines into a chip-select so that the chip responds only in its own address block. A chip of \(2^n\) locations uses \(A_0\)–\(A_{n-1}\) directly; the remaining lines (\(A_n\)–\(A_{15}\)) go to the decoder (74LS138, 3-to-8).</p>
+<ul><li>2 KB = \(2^{11}\) → 11 address lines (\(A_0\)–\(A_{10}\)); 8 KB → 13 lines; 64 KB → 16 lines.</li>
+<li>Range of a 4 KB chip starting at 8000H: 8000H–8FFFH.</li>
+<li><b>Absolute (full) decoding</b> uses all remaining lines, so each location has a unique address. <b>Partial decoding</b> ignores some lines: cheaper, but the chip appears at several mirror (fold-back) addresses.</li>
+<li><b>Memory-mapped I/O</b> treats ports as memory locations (16-bit address, all memory instructions usable); <b>I/O-mapped</b> (peripheral-mapped) I/O uses IN/OUT with an 8-bit port address and \(IO/\overline{M}=1\).</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>How many 1K × 8 chips are needed for 8 KB, and how many address lines go to each chip?</p><div class="ans"><p>8 chips; each uses 10 address lines (\(A_0\)–\(A_9\)), and \(A_{10}\)–\(A_{12}\) drive a 3:8 decoder.</p></div></div></div>
+<h2 id="s-7"><span class="n">7.</span> UGC NET exam focus</h2>
+<div class="box formula"><div class="bt">Quick facts</div><div class="bb"><ul>
+<li>8-bit data, 16-bit address, 64 KB, 40 pins, +5 V, clock = crystal / 2.</li>
+<li>Multiplexed \(AD_0\)–\(AD_7\) demultiplexed using ALE + latch.</li>
+<li>Flags S Z AC P CY at bits 7 6 4 2 0; P = 1 for even parity.</li>
+<li>Opcode fetch 4 (or 6) T; MR/MW/IOR/IOW 3 T each.</li>
+<li>TRAP 24H, 7.5 3CH, 6.5 34H, 5.5 2CH; TRAP highest priority, non-maskable; RST 7.5 edge-triggered.</li>
+<li>HOLD/HLDA for DMA; SID/SOD serial via RIM/SIM.</li></ul></div></div>
+<div class="pager"><a class="pn mid" href="/ugc-net/course/unit-5-microprocessors-c/m01.html">Take this topic as a guided module (visualization, practice and graded test) →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}</script>
+</body></html>

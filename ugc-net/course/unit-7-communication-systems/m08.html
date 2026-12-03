@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digital Modulation, Signal Space and Detection in AWGN · UGC NET Electronic Science Course, Unit 7 Module 8 | VIN Technologies</title>
+<meta name="description" content="UGC NET Electronic Science, Unit 7: Digital Modulation, Signal Space and Detection in AWGN. Step-by-step module with theory, interactive visualization, worked examples, practice with instant feedback and a graded test.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/course/unit-7-communication-systems/m08.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Digital Modulation, Signal Space and Detection in AWGN · UGC NET Electronic Science Course, Unit 7 Module 8 | VIN Technologies"><meta property="og:description" content="UGC NET Electronic Science, Unit 7: Digital Modulation, Signal Space and Detection in AWGN. Step-by-step module with theory, interactive visualization, worked examples, practice with instant feedback and a graded test."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/course/unit-7-communication-systems/m08.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<link rel="stylesheet" href="/ugc-net/course/course.css?v=1">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+<script>window.CM={"s": "u7", "n": 8, "title": "Digital Modulation, Signal Space and Detection in AWGN", "notes": "/gate/communications/ch08.html", "bank": "/gate/mock-tests/data/comm/ch08.js", "viz": ["constellation"], "next": "m09.html", "nextTitle": "Information Theory: Entropy, Capacity and Source Coding"};</script>
+</head>
+<body class="notes-page course-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="./">Unit 7</a> &rsaquo; Module 8</div>
+<div class="chlabel">Unit 7 · Module 8 of 13 · Communication Systems</div>
+<h1>Digital Modulation, Signal Space and Detection in AWGN</h1>
+<p class="lead">Module 8 of 13 in Unit 7. It covers binary modulation formats, signal space and optimum detection, error probabilities (coherent detection), bandwidth and spectral efficiency and gATE problems.</p>
+<nav class="steps" id="steps" aria-label="Module steps"></nav>
+<section id="stage">
+<div class="goal-grid">
+<div class="gcard"><h2>After this module you will be able to solve</h2><ul><li>Symbol rate, bit rate and bandwidth <small class="muted">(40 practice questions)</small></li><li>BER of BPSK / QPSK / OOK / FSK <small class="muted">(39 practice questions)</small></li><li>Error probability of M-PSK / M-ary approximations <small class="muted">(23 practice questions)</small></li><li>Signal-space geometry <small class="muted">(14 practice questions)</small></li><li>Required Eb/N0 for a target BER <small class="muted">(10 practice questions)</small></li><li>Constellation and decision regions <small class="muted">(7 practice questions)</small></li><li>MSK, GMSK and OFDM <small class="muted">(6 practice questions)</small></li><li>Optimum receiver and matched filter detection <small class="muted">(6 practice questions)</small></li><li>Digital modulation concepts <small class="muted">(5 practice questions)</small></li></ul></div>
+<div class="gcard"><h2>Lessons in this module</h2><ol><li>8.1 Binary modulation formats</li><li>8.2 Signal space and optimum detection</li><li>8.3 Error probabilities (coherent detection)</li><li>8.4 Bandwidth and spectral efficiency</li><li>8.5 GATE problems</li></ol></div>
+</div>
+<div class="gcard" style="margin-top:16px"><h2>How to work through it (about 2 h 55 min)</h2>
+<ol class="flow"><li><b>Goals</b>: read this page and note the concepts above.</li><li><b>Theory</b>: 5 lessons; mark each one understood. Answers to solved examples stay hidden until you try.</li><li><b>Visualize</b>: 1 interactive model with guided “try this” tasks.</li><li><b>Worked examples</b>: 4 exam-style problems with solutions revealed one step at a time.</li><li><b>Practice</b>: concept-wise questions from a bank of 150, with instant feedback and mastery tracking.</li><li><b>Module test</b>: 15 timed questions, UGC NET marking (2 marks each, no negative marking), grade and full solutions. 60% completes the module.</li></ol></div>
+<div class="goal-grid" style="margin-top:16px">
+<div class="gcard"><h3>Interactive models in this module</h3><ul><li>Digital modulation in AWGN: constellation scatter and BER</li></ul></div>
+<div class="gcard"><h3>Before you start</h3><p>Finish <a href="m07.html">Module 7: Baseband Transmission: Line Codes, ISI and the Nyquist Criterion</a> first; this module builds on it.</p><p class="small">Content source: shared with the VIN GATE ECE course (Communications, chapter 8). Your progress is saved in this browser.</p><p class="small"><b>Level note:</b> this module shares its theory and question bank with the VIN GATE course, so many numericals are a little harder than typical UGC NET questions. That is deliberate: if you can solve these, NET questions on the topic will feel easy.</p></div>
+</div>
+</section>
+<div class="pager bottom"><a class="pn" href="m07.html">← Module 7</a><a class="pn mid" href="./">All Unit 7 modules</a><a class="pn" href="m09.html">Module 9 →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script src="/ugc-net/course/viz/core.js?v=1"></script><script src="/ugc-net/course/viz/comm.js?v=1"></script>
+<script src="/ugc-net/course/course.js?v=1"></script>
+</body></html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peripheral Interfacing: 8255, 8253, 8259, 8251 and DMA · UGC NET Electronic Science Notes | VIN Technologies</title>
+<meta name="description" content="Microprocessor peripheral interfacing for UGC NET: programmed, interrupt and DMA I/O, 8255 PPI control words and modes, 8253/8254 timer modes, 8259 PIC, 8251 USART serial framing, 8257 DMA and 8279 controllers.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/notes/peripheral-interfacing.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Peripheral Interfacing: 8255, 8253, 8259, 8251 and DMA · UGC NET Electronic Science Notes | VIN Technologies"><meta property="og:description" content="Microprocessor peripheral interfacing for UGC NET: programmed, interrupt and DMA I/O, 8255 PPI control words and modes, 8253/8254 timer modes, 8259 PIC, 8251 USART serial framing, 8257 DMA and 8279 controllers."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/notes/peripheral-interfacing.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+</head>
+<body class="notes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="/ugc-net/course/unit-5-microprocessors-c/">Unit 5</a></div><div class="chlabel">UGC NET Electronic Science · Unit 5 notes</div><h1>Peripheral Interfacing: 8255, 8253, 8259, 8251 and DMA</h1><details class="ctoc"><summary>In this chapter</summary><ol><li><a href="#s-1">1. Data transfer schemes</a></li><li><a href="#s-2">2. 8255 Programmable Peripheral Interface</a></li><li><a href="#s-3">3. 8253/8254 Programmable Interval Timer</a></li><li><a href="#s-4">4. 8259 Programmable Interrupt Controller</a></li><li><a href="#s-5">5. 8251 USART and 8257/8237 DMA controller</a></li><li><a href="#s-6">6. UGC NET exam focus</a></li></ol></details>
+<h2 id="s-1"><span class="n">1.</span> Data transfer schemes</h2>
+
+<p>A processor exchanges data with peripherals in three ways:</p>
+<ul><li><b>Programmed I/O</b>: the CPU polls a status bit in a loop (simple, wastes CPU time). Synchronous I/O assumes the device is always ready; handshake I/O uses strobe/acknowledge lines.</li>
+<li><b>Interrupt-driven I/O</b>: the device interrupts the CPU when ready; the CPU runs an interrupt service routine (ISR). Efficient for slow, irregular devices.</li>
+<li><b>Direct memory access (DMA)</b>: a DMA controller takes the bus (HOLD/HLDA) and moves blocks between memory and device without the CPU, for fast devices such as disks. Modes: burst (block), cycle stealing, transparent.</li></ul>
+
+<h2 id="s-2"><span class="n">2.</span> 8255 Programmable Peripheral Interface</h2>
+
+<p>The 8255 provides 24 I/O lines in three 8-bit ports A, B and C; port C splits into upper (PC7–PC4) and lower (PC3–PC0) halves. Address lines A1, A0 select port A (00), port B (01), port C (10) or the <b>control register</b> (11). \(\overline{CS}\), \(\overline{RD}\), \(\overline{WR}\), RESET complete the interface.</p>
+<div class="center"><div class="tw"><table><thead><tr><th>Mode</th><th>Description</th></tr></thead><tbody><tr><td>Mode 0</td><td>simple input/output, no handshake (all ports)</td></tr><tr><td>Mode 1</td><td>strobed I/O with handshake; ports A and B, using port C lines for STB, IBF, INTR / OBF, ACK</td></tr><tr><td>Mode 2</td><td>bidirectional bus on port A only, with five port C handshake lines</td></tr><tr><td>BSR mode</td><td>set or reset individual port C bits (control word D7 = 0)</td></tr></tbody></table></div></div>
+<p><b>I/O mode control word</b> (D7 = 1): D6 D5 = mode of group A; D4 port A (1 = input); D3 port C upper (1 = input); D2 mode of group B; D1 port B; D0 port C lower.</p>
+<p><b>BSR control word</b> (D7 = 0): D3 D2 D1 select the bit of port C, D0 = 1 sets it, 0 resets it.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>Write the control word for: all ports in mode 0, port A input, port B output, port C upper output, port C lower input.</p><div class="ans"><p>1 00 1 0 0 0 1 = 1001 0001 = 91H.</p></div></div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>BSR word to set PC5.</p><div class="ans"><p>0 000 101 1 = 0000 1011 = 0BH.</p></div></div></div>
+<h2 id="s-3"><span class="n">3.</span> 8253/8254 Programmable Interval Timer</h2>
+
+<p>Three independent 16-bit <b>down counters</b>, each with CLK, GATE and OUT pins, counting up to 2.6 MHz (8253) or 10 MHz (8254; also adds a read-back command). A1 A0 select counter 0, 1, 2 or the control word register.</p>
+<div class="center"><div class="tw"><table><thead><tr><th>Mode</th><th>Name</th><th>Output</th></tr></thead><tbody><tr><td>0</td><td>interrupt on terminal count</td><td>goes high at the end of the count</td></tr><tr><td>1</td><td>hardware-retriggerable one-shot</td><td>low pulse of N clocks after a GATE trigger</td></tr><tr><td>2</td><td>rate generator</td><td>one-clock low pulse every N clocks (divide by N)</td></tr><tr><td>3</td><td>square-wave generator</td><td>square wave of period N clocks</td></tr><tr><td>4</td><td>software-triggered strobe</td><td>one low pulse after N clocks</td></tr><tr><td>5</td><td>hardware-triggered strobe</td><td>one low pulse N clocks after GATE</td></tr></tbody></table></div></div>
+<p>Control word: SC1 SC0 (counter select), RW1 RW0 (01 LSB only, 10 MSB only, 11 LSB then MSB, 00 counter latch), M2 M1 M0 (mode), BCD (0 = binary).</p>
+<p>Output frequency in modes 2 and 3: \(f_{out}=f_{clk}/N\). Maximum count 65536 (load 0000H).</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A 2 MHz clock drives counter 1 in mode 3. What count gives a 1 kHz square wave, and what is the control word for binary LSB-then-MSB?</p><div class="ans"><p>N = 2 MHz / 1 kHz = 2000 = 07D0H. Control word: 01 11 011 0 = 0111 0110 = 76H.</p></div></div></div>
+<h2 id="s-4"><span class="n">4.</span> 8259 Programmable Interrupt Controller</h2>
+
+<p>The 8259A manages 8 vectored, prioritised interrupt requests IR0–IR7; up to 8 slaves cascaded to one master give <b>64</b> interrupt levels. Internal blocks: interrupt request register (IRR), in-service register (ISR), interrupt mask register (IMR), priority resolver and cascade buffer (CAS0–CAS2, \(\overline{SP}/\overline{EN}\)).</p>
+<ul><li>Programmed with initialisation command words <b>ICW1–ICW4</b> (edge/level triggering, vector base, single/cascade, 8085/8086 mode) and operation command words <b>OCW1–OCW3</b> (OCW1 = mask, OCW2 = EOI and rotation, OCW3 = read IRR/ISR, special mask).</li>
+<li>Priority modes: fully nested (IR0 highest, default), automatic rotation (equal priority), specific rotation, special mask.</li>
+<li>End of interrupt: normal EOI command, specific EOI, or automatic EOI.</li></ul>
+
+<h2 id="s-5"><span class="n">5.</span> 8251 USART and 8257/8237 DMA controller</h2>
+
+<p><b>Serial communication.</b> Synchronous transmission sends blocks with sync characters and a shared clock; asynchronous sends each character framed by a <b>start bit</b> (0), 5–8 data bits (LSB first), optional parity and 1, 1.5 or 2 <b>stop bits</b> (1). Baud rate = signalling rate in symbols/s. RS-232 uses −3 to −15 V for logic 1 (mark) and +3 to +15 V for 0 (space); the MAX232 converts levels.</p>
+<p>The <b>8251A USART</b> does parallel-to-serial and serial-to-parallel conversion for both modes, with a mode word (baud factor ×1/×16/×64, character length, parity, stop bits) and a command word (TxEN, RxEN, DTR, RTS, error reset). Modern equivalent: the 16550 UART.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>Asynchronous data: 8 data bits, 1 start, 1 stop, no parity at 9600 baud. How many characters per second?</p><div class="ans"><p>10 bits per character: 960 characters/s.</p></div></div></div>
+<p><b>8257 DMA controller</b>: 4 channels, each with a 16-bit address register and a 14-bit terminal count register (max 16 K bytes per transfer); the upper two bits of the count register select DMA read / write / verify. It asks the CPU for the bus with HRQ → HOLD and gets HLDA. The <b>8237</b> is its 16-bit-count successor used in PCs.</p>
+<p><b>8279</b> keyboard/display controller: scans a 64-key matrix with debounce and refreshes a 16-digit 7-segment display, freeing the CPU from scanning.</p>
+
+<h2 id="s-6"><span class="n">6.</span> UGC NET exam focus</h2>
+<div class="box formula"><div class="bt">Quick facts</div><div class="bb"><ul>
+<li>8255: 3 ports, 24 lines; modes 0, 1, 2 + BSR; control word D7 = 1 (I/O) or 0 (BSR); mode 2 only on port A.</li>
+<li>8253/8254: 3 × 16-bit down counters, 6 modes; mode 3 square wave, \(f_{out}=f_{clk}/N\).</li>
+<li>8259: 8 IRQs, cascade to 64; ICW1–4, OCW1–3.</li>
+<li>8251: USART; async frame start + data + parity + stop.</li>
+<li>8257: 4-channel DMA; 8279: keyboard/display.</li></ul></div></div>
+<div class="pager"><a class="pn mid" href="/ugc-net/course/unit-5-microprocessors-c/m04.html">Take this topic as a guided module (visualization, practice and graded test) →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}</script>
+</body></html>

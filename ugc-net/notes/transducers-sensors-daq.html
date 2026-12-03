@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transducers, Sensors and Data Acquisition · UGC NET Electronic Science Notes | VIN Technologies</title>
+<meta name="description" content="Transducers for UGC NET: active and passive classification, strain gauge and gauge factor, RTD, thermistor, thermocouple, LVDT, capacitive, piezoelectric and Hall sensors, instrumentation amplifier, 4–20 mA loops, data acquisition and telemetry.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/notes/transducers-sensors-daq.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Transducers, Sensors and Data Acquisition · UGC NET Electronic Science Notes | VIN Technologies"><meta property="og:description" content="Transducers for UGC NET: active and passive classification, strain gauge and gauge factor, RTD, thermistor, thermocouple, LVDT, capacitive, piezoelectric and Hall sensors, instrumentation amplifier, 4–20 mA loops, data acquisition and telemetry."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/notes/transducers-sensors-daq.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+</head>
+<body class="notes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="/ugc-net/course/unit-9-measurements-instrumentation/">Unit 9</a></div><div class="chlabel">UGC NET Electronic Science · Unit 9 notes</div><h1>Transducers, Sensors and Data Acquisition</h1><details class="ctoc"><summary>In this chapter</summary><ol><li><a href="#s-1">1. Transducers: classification</a></li><li><a href="#s-2">2. Strain gauges</a></li><li><a href="#s-3">3. Temperature sensors</a></li><li><a href="#s-4">4. Displacement, pressure and other transducers</a></li><li><a href="#s-5">5. Signal conditioning and data acquisition</a></li><li><a href="#s-6">6. UGC NET exam focus</a></li></ol></details>
+<h2 id="s-1"><span class="n">1.</span> Transducers: classification</h2>
+
+<p>A <b>transducer</b> converts a physical quantity (the measurand) into an electrical signal. A <b>sensor</b> is the sensing element; the transducer may include signal conversion.</p>
+<ul><li><b>Active</b> (self-generating: thermocouple, piezoelectric, photovoltaic cell, tachogenerator) versus <b>passive</b> (need external excitation: strain gauge, RTD, thermistor, LVDT, capacitive).</li>
+<li><b>Primary</b> (e.g. Bourdon tube, diaphragm converts pressure to displacement) and <b>secondary</b> (LVDT converts that displacement to voltage).</li>
+<li><b>Analog</b> versus <b>digital</b> (shaft encoders); <b>transducer</b> versus <b>inverse transducer</b> (piezo actuator, loudspeaker).</li></ul>
+<p>Selection: range, sensitivity, linearity, accuracy, frequency response, loading, environment, cost.</p>
+
+<h2 id="s-2"><span class="n">2.</span> Strain gauges</h2>
+
+<p>Stretching a wire increases its length and reduces its area, raising its resistance. The <b>gauge factor</b></p>
+\[G=\frac{\Delta R/R}{\Delta L/L}=\frac{\Delta R/R}{\varepsilon}=1+2\nu+\frac{\Delta\rho/\rho}{\varepsilon},\]
+<p>where ν is Poisson's ratio. Metal foil gauges have G ≈ 2; semiconductor gauges have G of 100–200 (very sensitive but temperature-dependent and non-linear). Gauges are used in a Wheatstone bridge: quarter, half or full bridge (output \(\approx V_sG\varepsilon/4\) per active arm with appropriate signs). A dummy gauge in an adjacent arm compensates temperature. Uses: load cells, pressure sensors, torque, structural testing.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A 120 Ω gauge with G = 2 experiences a strain of 500 µε. Find ΔR and the quarter-bridge output with 10 V excitation.</p><div class="ans"><p>\(\Delta R=120\times2\times5\times10^{-4}=0.12\ \Omega\). \(V_o\approx10\times2\times5\times10^{-4}/4=2.5\) mV.</p></div></div></div>
+<h2 id="s-3"><span class="n">3.</span> Temperature sensors</h2>
+
+<ul><li><b>RTD</b> (platinum Pt100: 100 Ω at 0 °C): \(R_T=R_0(1+\alpha T)\), α ≈ 0.00385 /°C; accurate, linear, stable, −200 to 850 °C; three-wire connection cancels lead resistance; self-heating error.</li>
+<li><b>Thermistor</b>: semiconductor (metal oxide) with large, usually <b>negative</b> temperature coefficient (NTC): \(R_T=R_0e^{\beta(1/T-1/T_0)}\). Very sensitive, non-linear, limited range (−50 to 300 °C). PTC types for over-current protection.</li>
+<li><b>Thermocouple</b>: two dissimilar metals; the <b>Seebeck effect</b> produces an emf depending on the temperature difference between the hot (measuring) and cold (reference) junctions. Types: J (iron-constantan), K (chromel-alumel, ~41 µV/°C, widest use), T (copper-constantan), R/S (platinum-rhodium, high temperature), E. Requires <b>cold-junction compensation</b>. Laws of intermediate metals and intermediate temperatures. Active, rugged, wide range (up to 1800 °C), small output.</li>
+<li><b>IC sensors</b>: LM35 (10 mV/°C), AD590 (1 µA/K); thermopile and pyrometers (radiation, non-contact).</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A Pt100 RTD (α = 0.00385) reads 138.5 Ω. Find the temperature.</p><div class="ans"><p>\(T=(138.5/100-1)/0.00385=100\) °C.</p></div></div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A K-type thermocouple (41 µV/°C) gives 4.1 mV with the cold junction at 25 °C. Find the hot-junction temperature.</p><div class="ans"><p>ΔT = 4100/41 = 100 °C, so T = 125 °C.</p></div></div></div>
+<h2 id="s-4"><span class="n">4.</span> Displacement, pressure and other transducers</h2>
+
+<ul><li><b>Potentiometer</b>: resistive displacement sensor; loading error when the meter resistance is not much larger than the pot.</li>
+<li><b>LVDT</b> (linear variable differential transformer): one primary and two secondaries connected in series opposition; a movable core changes the coupling. Output is zero at the null (centre) position and its magnitude grows linearly with displacement, with a 180° phase reversal through null showing direction. Frictionless, high resolution, infinite life; needs AC excitation and phase-sensitive demodulation. RVDT for angle.</li>
+<li><b>Capacitive</b>: \(C=\varepsilon A/d\); change d, A or ε. Very sensitive to small displacements (\(C\propto1/d\) is non-linear; differential arrangements linearise). Used in microphones, level and humidity sensors, MEMS accelerometers.</li>
+<li><b>Piezoelectric</b> (quartz, PZT): charge \(Q=dF\) with charge sensitivity d (C/N); dynamic measurements only (charge leaks away), needs a charge amplifier; accelerometers, ultrasonic transducers.</li>
+<li><b>Hall-effect</b>: \(V_H=\dfrac{BI}{nqt}\); magnetic field, current sensing, proximity, brushless motors.</li>
+<li><b>Pressure</b>: Bourdon tube, bellows, diaphragm (primary) with strain gauge, LVDT or capacitive secondary. <b>Flow</b>: orifice/venturi (ΔP ∝ Q²), electromagnetic (Faraday's law, conducting fluids), turbine, ultrasonic, hot-wire anemometer.</li>
+<li><b>Speed</b>: tachogenerator, optical encoder; <b>level</b>: float, capacitive, ultrasonic; <b>humidity</b>: capacitive, resistive.</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A parallel-plate capacitive sensor has C = 10 pF at d = 1 mm. Find C when the gap closes to 0.8 mm.</p><div class="ans"><p>\(C\propto1/d\): \(10\times1/0.8=12.5\) pF.</p></div></div></div>
+<h2 id="s-5"><span class="n">5.</span> Signal conditioning and data acquisition</h2>
+
+<p>Sensor outputs are usually small, noisy and offset; signal conditioning amplifies, filters, isolates, linearises and converts them.</p>
+<ul><li><b>Instrumentation amplifier</b> (three op-amps): very high input impedance, high CMRR, gain set by one resistor: \(A=\left(1+\dfrac{2R}{R_G}\right)\dfrac{R_3}{R_2}\). Ideal for bridge outputs.</li>
+<li>Filters (anti-aliasing low-pass before the ADC), isolation amplifiers, excitation sources, cold-junction compensation, linearisation, V-to-I conversion for <b>4–20 mA current loops</b> (live zero at 4 mA detects broken wires; noise immune over long distances).</li>
+<li><b>Data acquisition system</b>: transducers → signal conditioning → analog multiplexer → sample-and-hold → ADC → processor/storage/display. Sampling rate must exceed twice the highest signal frequency (Nyquist).</li>
+<li><b>Telemetry</b>: transmitting measured data to a distant point (voltage, current, frequency, pulse, radio telemetry); SCADA systems.</li>
+<li><b>Biomedical instruments</b>: ECG (electrodes, Einthoven triangle, 0.05–100 Hz, ~1 mV), EEG (µV, 0.5–100 Hz), EMG, blood pressure, pulse oximeter.</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A 4–20 mA transmitter is ranged 0–200 °C. What current corresponds to 50 °C?</p><div class="ans"><p>\(4+16\times50/200=8\) mA.</p></div></div></div>
+<h2 id="s-6"><span class="n">6.</span> UGC NET exam focus</h2>
+<div class="box formula"><div class="bt">Formula sheet</div><div class="bb"><ul>
+<li>Active: thermocouple, piezo, photovoltaic, tacho. Passive: strain gauge, RTD, thermistor, LVDT, capacitive.</li>
+<li>Gauge factor \(G=(\Delta R/R)/\varepsilon=1+2\nu+\dots\); metal ≈ 2, semiconductor 100+.</li>
+<li>RTD \(R_0(1+\alpha T)\) linear; NTC thermistor exponential; thermocouple Seebeck, needs cold junction.</li>
+<li>LVDT: null at centre, phase reversal, AC excitation; capacitive \(C=\varepsilon A/d\); piezo dynamic only; Hall \(V_H=BI/nqt\).</li>
+<li>Instrumentation amp: high CMRR; 4–20 mA live zero.</li></ul></div></div>
+<div class="pager"><a class="pn mid" href="/ugc-net/course/unit-9-measurements-instrumentation/m03.html">Take this topic as a guided module (visualization, practice and graded test) →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}</script>
+</body></html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C Programming: Functions, Arrays, Pointers and Structures · UGC NET Electronic Science Notes | VIN Technologies</title>
+<meta name="description" content="C programming for UGC NET: functions and call by value, recursion tracing, storage classes, arrays and strings, row-major addressing, pointers and pointer arithmetic, structures, unions, dynamic memory and file handling.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/notes/c-programming-functions-pointers.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="C Programming: Functions, Arrays, Pointers and Structures · UGC NET Electronic Science Notes | VIN Technologies"><meta property="og:description" content="C programming for UGC NET: functions and call by value, recursion tracing, storage classes, arrays and strings, row-major addressing, pointers and pointer arithmetic, structures, unions, dynamic memory and file handling."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/notes/c-programming-functions-pointers.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+</head>
+<body class="notes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="/ugc-net/course/unit-5-microprocessors-c/">Unit 5</a></div><div class="chlabel">UGC NET Electronic Science · Unit 5 notes</div><h1>C Programming: Functions, Arrays, Pointers and Structures</h1><details class="ctoc"><summary>In this chapter</summary><ol><li><a href="#s-1">1. Functions and parameter passing</a></li><li><a href="#s-2">2. Recursion</a></li><li><a href="#s-3">3. Storage classes and scope</a></li><li><a href="#s-4">4. Arrays and strings</a></li><li><a href="#s-5">5. Pointers</a></li><li><a href="#s-6">6. Structures, unions, dynamic memory and files</a></li><li><a href="#s-7">7. UGC NET exam focus</a></li></ol></details>
+<h2 id="s-1"><span class="n">1.</span> Functions and parameter passing</h2>
+
+<p>A function has a <b>prototype</b> (declaration) <code>int max(int, int);</code>, a <b>definition</b> and <b>calls</b>. C passes arguments <b>by value</b>: the function gets copies, so changing a parameter does not change the caller's variable. To let a function modify the caller's data, pass a pointer (call by reference simulated with addresses).</p>
+<pre>void swap(int *a, int *b) { int t = *a; *a = *b; *b = t; }
+/* call: swap(&amp;x, &amp;y); */</pre>
+<p>The order of evaluation of function arguments is unspecified. A function returning nothing is <code>void</code>; a function without a prototype in old C defaults to returning <code>int</code>.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p><code>void f(int x) { x = x * 2; }  int main() { int a = 5; f(a); printf("%d", a); }</code></p><div class="ans"><p>Prints 5: f doubled its own copy.</p></div></div></div>
+<h2 id="s-2"><span class="n">2.</span> Recursion</h2>
+
+<p>A recursive function calls itself and must have a base case. Each call gets a new stack frame. Classic examples:</p>
+<pre>int fact(int n) { return n &lt;= 1 ? 1 : n * fact(n - 1); }
+int fib(int n)  { return n &lt; 2 ? n : fib(n - 1) + fib(n - 2); }</pre>
+<p>Naive <code>fib(n)</code> makes \(O(2^n)\) calls; the number of calls for fib(n) is \(2F_{n+1}-1\). Tracing questions are common: write down each call and its return value.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p><code>int f(int n) { if (n == 0) return 0; return n % 10 + f(n / 10); }</code>. Find f(1234).</p><div class="ans"><p>It sums digits: 4 + 3 + 2 + 1 + 0 = 10.</p></div></div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p><code>void p(int n) { if (n &gt; 0) { p(n - 1); printf("%d", n); } }</code>. Output of p(3)?</p><div class="ans"><p>Printing happens on the way back: <code>123</code>.</p></div></div></div>
+<h2 id="s-3"><span class="n">3.</span> Storage classes and scope</h2>
+
+<div class="center"><div class="tw"><table><thead><tr><th>Class</th><th>Storage</th><th>Default value</th><th>Scope</th><th>Lifetime</th></tr></thead><tbody><tr><td>auto</td><td>stack</td><td>garbage</td><td>block</td><td>block</td></tr><tr><td>register</td><td>CPU register (hint)</td><td>garbage</td><td>block</td><td>block; address cannot be taken</td></tr><tr><td>static (local)</td><td>data segment</td><td>0</td><td>block</td><td>whole program; keeps value between calls</td></tr><tr><td>static (global)</td><td>data segment</td><td>0</td><td>file only (internal linkage)</td><td>whole program</td></tr><tr><td>extern</td><td>data segment</td><td>0</td><td>global, across files</td><td>whole program</td></tr></tbody></table></div></div>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p><code>int f() { static int c = 0; return ++c; }</code>. What do three successive calls return?</p><div class="ans"><p>1, 2, 3; c is initialised once and keeps its value.</p></div></div></div>
+<h2 id="s-4"><span class="n">4.</span> Arrays and strings</h2>
+
+<p><code>int a[5] = {1, 2};</code> sets the rest to 0. Indices run 0 to n−1; C does no bounds checking. A 2-D array <code>int m[3][4]</code> is stored in <b>row-major</b> order: address of <code>m[i][j]</code> = base + \((i\times4+j)\times\)sizeof(int).</p>
+<p>A string is a <code>char</code> array ending in <code>'\0'</code>. <code>strlen</code> excludes the terminator; <code>sizeof</code> of the array includes it. Library: <code>strcpy, strcat, strcmp</code> (returns 0 when equal, negative or positive otherwise), <code>strlen</code>. Arrays cannot be assigned with <code>=</code>; array names passed to functions decay to pointers, so the function cannot know the size.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p><code>char s[] = "GATE";</code> sizeof(s) and strlen(s)?</p><div class="ans"><p>sizeof = 5, strlen = 4.</p></div></div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p><code>int a[3][4]</code> with base address 1000 and 4-byte ints. Address of a[2][1]?</p><div class="ans"><p>\(1000+(2\times4+1)\times4=1036\).</p></div></div></div>
+<h2 id="s-5"><span class="n">5.</span> Pointers</h2>
+
+<p>A pointer stores an address. <code>&amp;x</code> gives the address of x; <code>*p</code> dereferences. Pointer arithmetic scales by the pointed-to size: if <code>int *p</code> holds 1000 (4-byte int), <code>p + 1</code> is 1004. For an array, <code>a[i] ≡ *(a + i) ≡ *(i + a) ≡ i[a]</code>, and <code>a</code> is a constant pointer to the first element.</p>
+<ul><li><code>int *p[10]</code>: array of 10 pointers. <code>int (*p)[10]</code>: pointer to an array of 10 ints. <code>int (*f)(int)</code>: pointer to a function.</li>
+<li><code>const int *p</code>: data is read-only; <code>int *const p</code>: pointer is fixed.</li>
+<li><code>NULL</code> pointer, <code>void *</code> generic pointer (must be cast before dereferencing), dangling pointer (points to freed memory), wild (uninitialised) pointer.</li>
+<li>Pointer to pointer: <code>int **pp = &amp;p;</code> then <code>**pp</code> is the int.</li>
+<li><code>*p++</code> means <code>*(p++)</code> (returns *p, then advances p); <code>(*p)++</code> increments the value.</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p><code>int a[] = {10, 20, 30, 40}; int *p = a + 1; printf("%d %d", *p++, *p);</code> (assume left-to-right)</p><div class="ans"><p>Unspecified order in real C; exam answers assume *p++ gives 20, then p points to 30, printing <code>20 30</code>. Avoid such code.</p></div></div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p><code>int a[] = {2, 4, 6, 8}; int *p = a; p += 2; printf("%d", *p + 1);</code></p><div class="ans"><p>*p = 6, so 7.</p></div></div></div>
+<h2 id="s-6"><span class="n">6.</span> Structures, unions, dynamic memory and files</h2>
+
+<p><code>struct</code> groups members of different types, each with its own storage; size ≥ sum of members (padding for alignment). <code>union</code> members share the same memory; size = largest member. Access with <code>.</code> or, through a pointer, <code>-&gt;</code> (<code>p-&gt;x ≡ (*p).x</code>). <code>typedef</code> creates type aliases; <code>enum</code> names integer constants starting from 0. Bit-fields: <code>unsigned flag : 1;</code>.</p>
+<p>Dynamic memory (<code>stdlib.h</code>): <code>malloc(n)</code> (uninitialised), <code>calloc(k, size)</code> (zeroed), <code>realloc</code>, <code>free</code>. Forgetting free causes memory leaks. Heap memory lives until freed.</p>
+<p>Files: <code>FILE *fp = fopen("data.txt", "r");</code> modes r, w, a, r+, w+, a+, rb, wb; <code>fprintf, fscanf, fgetc, fputc, fgets, fputs, fread, fwrite, fseek, ftell, rewind, fclose</code>; <code>EOF</code> is −1. Command-line arguments: <code>int main(int argc, char *argv[])</code>, <code>argv[0]</code> = program name.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p><code>union u { int i; char c[8]; double d; };</code> Size (int 4, double 8)?</p><div class="ans"><p>Largest member: 8 bytes.</p></div></div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p><code>struct s { char c; int i; };</code> Typical size on a 32-bit compiler?</p><div class="ans"><p>1 + 3 padding + 4 = 8 bytes.</p></div></div></div>
+<h2 id="s-7"><span class="n">7.</span> UGC NET exam focus</h2>
+<div class="box formula"><div class="bt">Checklist</div><div class="bb"><ul>
+<li>Call by value; use pointers to modify the caller's variables.</li>
+<li>Trace recursion carefully; static locals persist.</li>
+<li>a[i] = *(a+i); pointer arithmetic scales by type size; row-major addressing.</li>
+<li>sizeof vs strlen; strcmp returns 0 on equality.</li>
+<li>struct size with padding; union size = largest member.</li>
+<li>malloc vs calloc; fopen modes; argc/argv.</li></ul></div></div>
+<div class="pager"><a class="pn mid" href="/ugc-net/course/unit-5-microprocessors-c/m07.html">Take this topic as a guided module (visualization, practice and graded test) →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}</script>
+</body></html>

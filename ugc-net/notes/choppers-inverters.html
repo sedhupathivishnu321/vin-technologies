@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Choppers, Inverters and PWM · UGC NET Electronic Science Notes | VIN Technologies</title>
+<meta name="description" content="DC choppers and inverters for UGC NET: step-down and step-up choppers, duty ratio, ripple current, chopper classes, half-bridge and full-bridge inverters, harmonics, sinusoidal PWM, three-phase 180° and 120° conduction, UPS and V/f control.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/notes/choppers-inverters.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Choppers, Inverters and PWM · UGC NET Electronic Science Notes | VIN Technologies"><meta property="og:description" content="DC choppers and inverters for UGC NET: step-down and step-up choppers, duty ratio, ripple current, chopper classes, half-bridge and full-bridge inverters, harmonics, sinusoidal PWM, three-phase 180° and 120° conduction, UPS and V/f control."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/notes/choppers-inverters.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+</head>
+<body class="notes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="/ugc-net/course/unit-8-power-electronics-optoelectronics/">Unit 8</a></div><div class="chlabel">UGC NET Electronic Science · Unit 8 notes</div><h1>Choppers, Inverters and PWM</h1><details class="ctoc"><summary>In this chapter</summary><ol><li><a href="#s-1">1. DC choppers</a></li><li><a href="#s-2">2. Chopper ripple and load current</a></li><li><a href="#s-3">3. Inverters: basics</a></li><li><a href="#s-4">4. PWM and three-phase inverters</a></li><li><a href="#s-5">5. UGC NET exam focus</a></li></ol></details>
+<h2 id="s-1"><span class="n">1.</span> DC choppers</h2>
+
+<p>A <b>chopper</b> is a DC-to-DC converter that switches a DC source on and off rapidly. With switch ON for \(T_{on}\) of period T, the duty ratio is \(D=T_{on}/T\) and the chopping frequency \(f=1/T\).</p>
+<ul><li><b>Step-down (buck) chopper</b>: \(V_o=DV_s\).</li>
+<li><b>Step-up (boost) chopper</b>: an inductor stores energy while the switch is ON and adds to the source when OFF: \(V_o=\dfrac{V_s}{1-D}\). Used in regenerative braking of DC motors.</li></ul>
+<p>Control strategies: <b>constant frequency</b> (PWM, vary \(T_{on}\)), <b>variable frequency</b> (frequency modulation, fixed \(T_{on}\) or \(T_{off}\)), and <b>current-limit control</b>. Constant frequency is preferred because filter design is easier.</p>
+<p>Chopper classes by quadrant: <b>A</b> (first quadrant, +V +I, motoring), <b>B</b> (second, +V −I, regeneration), <b>C</b> (two-quadrant current reversal), <b>D</b> (two-quadrant voltage reversal), <b>E</b> (four-quadrant).</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A step-down chopper on 220 V has \(T_{on}=1\) ms and \(T_{off}=3\) ms. Find D, f and \(V_o\).</p><div class="ans"><p>T = 4 ms, D = 0.25, f = 250 Hz, \(V_o=55\) V.</p></div></div></div>
+<h2 id="s-2"><span class="n">2.</span> Chopper ripple and load current</h2>
+
+<p>With an RL (or RLE motor) load and continuous conduction, the load current rises exponentially during \(T_{on}\) and decays during \(T_{off}\). For large L the peak-to-peak ripple current of a buck chopper is</p>
+\[\Delta I=\frac{V_sD(1-D)}{fL},\qquad \Delta I_{max}=\frac{V_s}{4fL}\ \text{at }D=0.5.\]
+<p>Higher chopping frequency or more inductance reduces ripple. The average load current is \(I_o=(DV_s-E)/R\) for a motor with back-emf E.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>Buck chopper: \(V_s=200\) V, f = 1 kHz, L = 20 mH. Find the maximum ripple.</p><div class="ans"><p>\(\Delta I_{max}=200/(4\times1000\times0.02)=2.5\) A.</p></div></div></div>
+<h2 id="s-3"><span class="n">3.</span> Inverters: basics</h2>
+
+<p>An <b>inverter</b> converts DC to AC of controllable frequency and voltage. <b>Voltage source inverters (VSI)</b> are fed from a stiff DC voltage (large capacitor); <b>current source inverters (CSI)</b> from a stiff current (large inductor).</p>
+<ul><li><b>Single-phase half-bridge</b>: two switches and a split DC supply; output square wave of amplitude \(\pm V_s/2\).</li>
+<li><b>Single-phase full bridge</b>: four switches; output \(\pm V_s\). The rms of the square wave is \(V_s\) and its fundamental rms is \(\dfrac{4V_s}{\pi\sqrt2}=0.9V_s\).</li>
+<li>Square-wave output contains odd harmonics with amplitudes \(\dfrac{4V_s}{n\pi}\) (n = 3, 5, 7, …).</li>
+<li>Anti-parallel <b>feedback diodes</b> return reactive energy from inductive loads to the source.</li>
+<li>Switches in the same leg must never be ON together (shoot-through); a <b>dead time</b> is inserted.</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A full-bridge square-wave inverter runs from 48 V. Find the rms output, the fundamental rms and the 3rd harmonic rms.</p><div class="ans"><p>\(V_{rms}=48\) V; \(V_1=0.9\times48=43.2\) V; \(V_3=43.2/3=14.4\) V.</p></div></div></div>
+<h2 id="s-4"><span class="n">4.</span> PWM and three-phase inverters</h2>
+
+<p><b>Pulse-width modulation</b> controls the output voltage and pushes harmonics to high frequencies where they are easily filtered:</p>
+<ul><li><b>Single-pulse</b> and <b>multiple-pulse</b> (uniform) PWM.</li>
+<li><b>Sinusoidal PWM (SPWM)</b>: a sinusoidal reference of amplitude \(A_r\) is compared with a triangular carrier of amplitude \(A_c\). Modulation index \(m_a=A_r/A_c\); for \(m_a\le1\) the fundamental peak is \(m_aV_s/2\) (half-bridge) and grows linearly; frequency modulation ratio \(m_f=f_c/f_r\). Harmonics cluster around \(m_f\) and its multiples.</li>
+<li><b>Space-vector PWM</b>: ≈ 15% better DC-bus utilisation; used in motor drives.</li>
+<li>Single-pulse width \(2d\): \(V_{o,rms}=V_s\sqrt{2d/\pi}\); the n-th harmonic is eliminated when \(nd=\pi\), e.g. 120° pulse width (d = 60°) removes the 3rd harmonic.</li></ul>
+<p><b>Three-phase bridge inverter</b> (six switches): <b>180° conduction</b> (three switches ON at any time; line voltage is a quasi-square 120° wave; phase voltage is a six-step wave with peak \(2V_s/3\)) or <b>120° conduction</b> (two switches ON). In 180° mode the line voltage rms is \(\sqrt{2/3}V_s=0.816V_s\) and the phase voltage rms is \(0.471V_s\).</p>
+<p><b>Series and parallel resonant inverters</b> are used for induction heating; <b>UPS</b> (online/offline) combine a rectifier-charger, battery and inverter. <b>V/f control</b> of induction motors keeps flux constant by varying voltage with frequency.</p>
+
+<h2 id="s-5"><span class="n">5.</span> UGC NET exam focus</h2>
+<div class="box formula"><div class="bt">Formula sheet</div><div class="bb"><ul>
+<li>Buck \(V_o=DV_s\); boost \(V_o=V_s/(1-D)\); \(\Delta I_{max}=V_s/(4fL)\).</li>
+<li>Chopper classes A–E by quadrant; constant-frequency PWM preferred.</li>
+<li>Square-wave full bridge: \(V_{rms}=V_s\), \(V_1=0.9V_s\), \(V_n=V_1/n\) (odd n).</li>
+<li>SPWM: \(m_a=A_r/A_c\), linear for \(m_a\le1\); pulse width 120° removes 3rd harmonic.</li>
+<li>3φ 180° mode: line rms 0.816V_s, phase rms 0.471V_s.</li></ul></div></div>
+<div class="pager"><a class="pn mid" href="/ugc-net/course/unit-8-power-electronics-optoelectronics/m03.html">Take this topic as a guided module (visualization, practice and graded test) →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}</script>
+</body></html>

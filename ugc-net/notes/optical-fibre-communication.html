@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optical Fibre Communication · UGC NET Electronic Science Notes | VIN Technologies</title>
+<meta name="description" content="Optical fibre communication for UGC NET: total internal reflection, numerical aperture, acceptance angle, V-number and modes, step and graded index fibres, attenuation windows, modal and chromatic dispersion, LED, laser, PIN, APD and EDFA.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/notes/optical-fibre-communication.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Optical Fibre Communication · UGC NET Electronic Science Notes | VIN Technologies"><meta property="og:description" content="Optical fibre communication for UGC NET: total internal reflection, numerical aperture, acceptance angle, V-number and modes, step and graded index fibres, attenuation windows, modal and chromatic dispersion, LED, laser, PIN, APD and EDFA."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/notes/optical-fibre-communication.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+</head>
+<body class="notes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="/ugc-net/course/unit-7-communication-systems/">Unit 7</a></div><div class="chlabel">UGC NET Electronic Science · Unit 7 notes</div><h1>Optical Fibre Communication</h1><details class="ctoc"><summary>In this chapter</summary><ol><li><a href="#s-1">1. Why optical fibre</a></li><li><a href="#s-2">2. Numerical aperture and acceptance angle</a></li><li><a href="#s-3">3. Modes and V-number</a></li><li><a href="#s-4">4. Attenuation</a></li><li><a href="#s-5">5. Dispersion</a></li><li><a href="#s-6">6. Sources, detectors and amplifiers</a></li><li><a href="#s-7">7. UGC NET exam focus</a></li></ol></details>
+<h2 id="s-1"><span class="n">1.</span> Why optical fibre</h2>
+
+<p>An optical fibre guides light in a glass core (refractive index \(n_1\)) surrounded by cladding (\(n_2&lt;n_1\)) by <b>total internal reflection</b>. Advantages: enormous bandwidth (THz), very low loss (0.2 dB/km at 1550 nm), immunity to EMI and crosstalk, electrical isolation, small size and weight, security, and cheap raw material (silica). Drawbacks: careful splicing and connectors, fragility, need for optoelectronic conversion.</p>
+<p>A link consists of an electrical-to-optical transmitter (LED or laser diode), the fibre with connectors, splices and possibly optical amplifiers (EDFA) or repeaters, and an optical receiver (PIN or APD photodiode followed by an amplifier and decision circuit).</p>
+
+<h2 id="s-2"><span class="n">2.</span> Numerical aperture and acceptance angle</h2>
+
+<p>Light entering the fibre end within the <b>acceptance cone</b> is guided. Snell's law at the core-cladding boundary gives the critical angle \(\sin\phi_c=n_2/n_1\), and at the input face</p>
+\[\text{NA}=n_0\sin\theta_a=\sqrt{n_1^2-n_2^2}\approx n_1\sqrt{2\Delta},\qquad \Delta=\frac{n_1-n_2}{n_1}\ (\text{relative index difference}).\]
+<p>The acceptance angle (half-angle) is \(\theta_a=\sin^{-1}\text{NA}\) in air. A larger NA accepts more light (good for LEDs) but causes more modal dispersion.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>\(n_1=1.48\), \(n_2=1.46\). Find NA, the acceptance angle and Δ.</p><div class="ans"><p>\(\text{NA}=\sqrt{2.1904-2.1316}=\sqrt{0.0588}=0.2425\); \(\theta_a=14.0°\); \(\Delta=0.02/1.48=1.35\%\).</p></div></div></div>
+<h2 id="s-3"><span class="n">3.</span> Modes and V-number</h2>
+
+<p>The <b>normalised frequency</b> (V-number) decides how many modes propagate:</p>
+\[V=\frac{2\pi a}{\lambda}\,\text{NA},\]
+<p>with core radius a. If \(V&lt;2.405\) only the fundamental mode (LP01/HE11) propagates: a <b>single-mode fibre</b> (core 8–10 µm). For large V the number of modes is approximately \(M\approx V^2/2\) for <b>step-index</b> and \(V^2/4\) for <b>graded-index</b> fibre. The cut-off wavelength for single-mode operation is \(\lambda_c=2\pi a\,\text{NA}/2.405\).</p>
+<div class="center"><div class="tw"><table><thead><tr><th>Type</th><th>Core / cladding (µm)</th><th>Bandwidth</th><th>Source / use</th></tr></thead><tbody><tr><td>Step-index multimode</td><td>50–200 / 125–400</td><td>lowest (~20 MHz·km)</td><td>LED, short links</td></tr><tr><td>Graded-index multimode</td><td>50 or 62.5 / 125</td><td>~1 GHz·km (parabolic profile equalises path delays)</td><td>LANs</td></tr><tr><td>Single-mode step-index</td><td>8–10 / 125</td><td>highest (tens of GHz·km and beyond)</td><td>laser, long haul</td></tr></tbody></table></div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A fibre has a = 4 µm and NA = 0.1 at 1.3 µm. Is it single-mode?</p><div class="ans"><p>\(V=2\pi\times4\times0.1/1.3=1.93&lt;2.405\): yes, single-mode.</p></div></div></div>
+<h2 id="s-4"><span class="n">4.</span> Attenuation</h2>
+
+<p>Loss in dB: \(\alpha L=10\log(P_{in}/P_{out})\), with α in dB/km. Mechanisms:</p>
+<ul><li><b>Absorption</b>: intrinsic (UV and IR tails of silica) and extrinsic impurities, especially the OH⁻ (water) peak near 1.38 µm.</li>
+<li><b>Rayleigh scattering</b> from microscopic density fluctuations, \(\propto1/\lambda^4\); dominant at short wavelengths.</li>
+<li><b>Bending losses</b>: macrobending (tight curves) and microbending (small kinks).</li></ul>
+<p>Low-loss windows: <b>850 nm</b> (first, ~2.5 dB/km), <b>1310 nm</b> (second, ~0.35 dB/km, zero dispersion in standard fibre), <b>1550 nm</b> (third, ~0.2 dB/km, minimum loss; EDFA band).</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A 40 km link of 0.25 dB/km fibre has 8 splices of 0.1 dB and two 0.5 dB connectors. Find the total loss and the output for 1 mW input.</p><div class="ans"><p>\(10+0.8+1=11.8\) dB; \(P_{out}=0\ \text{dBm}-11.8=-11.8\) dBm ≈ 66 µW.</p></div></div></div>
+<h2 id="s-5"><span class="n">5.</span> Dispersion</h2>
+
+<p>Dispersion spreads pulses in time and limits the bit rate (roughly \(B&lt;1/(2\Delta\tau)\)).</p>
+<ul><li><b>Intermodal (modal) dispersion</b> (multimode only): rays travel different path lengths. Step-index: \(\Delta\tau=\dfrac{Ln_1\Delta}{c}\); graded-index (optimum profile): \(\dfrac{Ln_1\Delta^2}{8c}\).</li>
+<li><b>Chromatic (intramodal) dispersion</b>: material dispersion (refractive index varies with λ) plus waveguide dispersion; \(\Delta\tau=D\,L\,\Delta\lambda\) with D in ps/(nm·km). Zero near 1310 nm in standard fibre; dispersion-shifted fibre moves the zero to 1550 nm.</li>
+<li><b>Polarisation-mode dispersion</b> at very high bit rates.</li></ul>
+<p>Lasers (narrow linewidth, ~0.1–2 nm) suffer much less chromatic dispersion than LEDs (~30–60 nm).</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A 1 km step-index fibre has \(n_1=1.5\), Δ = 1%. Find the modal pulse spread.</p><div class="ans"><p>\(\Delta\tau=1000\times1.5\times0.01/3\times10^8=50\) ns.</p></div></div></div>
+<h2 id="s-6"><span class="n">6.</span> Sources, detectors and amplifiers</h2>
+
+<ul><li><b>LED</b>: spontaneous emission, incoherent, broad spectrum, low power (µW), cheap, modulation up to ~100s of MHz; surface and edge emitters.</li>
+<li><b>Laser diode</b>: stimulated emission above a threshold current, coherent, narrow line, mW power, GHz modulation; Fabry–Perot, DFB (single longitudinal mode), VCSEL. Materials: GaAs/AlGaAs (850 nm), InGaAsP (1310/1550 nm). Emission wavelength \(\lambda(\mu m)=1.24/E_g(\text{eV})\).</li>
+<li><b>PIN photodiode</b>: responsivity \(R=\dfrac{I_p}{P_{in}}=\dfrac{\eta q}{h\nu}=\dfrac{\eta\lambda(\mu m)}{1.24}\) A/W.</li>
+<li><b>Avalanche photodiode (APD)</b>: internal gain M (10–100) by impact ionisation; better sensitivity but excess noise and high bias voltage.</li>
+<li><b>EDFA</b> (erbium-doped fibre amplifier, 1530–1565 nm, pumped at 980 or 1480 nm) amplifies light directly and made <b>WDM</b> (wavelength-division multiplexing) practical: many wavelengths on one fibre.</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A photodiode has quantum efficiency 0.8 at 1.3 µm. Find its responsivity and the photocurrent for 10 µW.</p><div class="ans"><p>\(R=0.8\times1.3/1.24=0.839\) A/W; \(I=8.39\ \mu\)A.</p></div></div></div>
+<h2 id="s-7"><span class="n">7.</span> UGC NET exam focus</h2>
+<div class="box formula"><div class="bt">Formula sheet</div><div class="bb"><ul>
+<li>NA \(=\sqrt{n_1^2-n_2^2}=n_1\sqrt{2\Delta}\); \(\theta_a=\sin^{-1}\)NA; critical angle \(\sin^{-1}(n_2/n_1)\).</li>
+<li>\(V=2\pi a\,\text{NA}/\lambda\); single mode if V &lt; 2.405; modes ≈ V²/2 (SI), V²/4 (GI).</li>
+<li>Windows 850, 1310 (zero dispersion), 1550 nm (min loss); Rayleigh ∝ λ⁻⁴.</li>
+<li>Modal spread \(Ln_1\Delta/c\) (SI), \(Ln_1\Delta^2/8c\) (GI); chromatic \(DL\Delta\lambda\).</li>
+<li>Responsivity \(\eta\lambda/1.24\); \(\lambda=1.24/E_g\); APD gain; EDFA at 1550 nm.</li></ul></div></div>
+<div class="pager"><a class="pn mid" href="/ugc-net/course/unit-7-communication-systems/m11.html">Take this topic as a guided module (visualization, practice and graded test) →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}</script>
+</body></html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cellular and Mobile Communication · UGC NET Electronic Science Notes | VIN Technologies</title>
+<meta name="description" content="Cellular mobile communication for UGC NET: frequency reuse, cluster size, co-channel interference, cell splitting and sectoring, handoff, Erlang traffic, fading and Doppler, and 1G to 5G systems including GSM, CDMA and LTE.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/notes/cellular-mobile-communication.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Cellular and Mobile Communication · UGC NET Electronic Science Notes | VIN Technologies"><meta property="og:description" content="Cellular mobile communication for UGC NET: frequency reuse, cluster size, co-channel interference, cell splitting and sectoring, handoff, Erlang traffic, fading and Doppler, and 1G to 5G systems including GSM, CDMA and LTE."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/notes/cellular-mobile-communication.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+</head>
+<body class="notes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="/ugc-net/course/unit-7-communication-systems/">Unit 7</a></div><div class="chlabel">UGC NET Electronic Science · Unit 7 notes</div><h1>Cellular and Mobile Communication</h1><details class="ctoc"><summary>In this chapter</summary><ol><li><a href="#s-1">1. The cellular concept</a></li><li><a href="#s-2">2. Co-channel interference and capacity</a></li><li><a href="#s-3">3. Handoff, trunking and Erlang traffic</a></li><li><a href="#s-4">4. Mobile radio propagation</a></li><li><a href="#s-5">5. Generations of mobile systems</a></li><li><a href="#s-6">6. UGC NET exam focus</a></li></ol></details>
+<h2 id="s-1"><span class="n">1.</span> The cellular concept</h2>
+
+<p>Early mobile systems used one powerful transmitter per city, so only a few dozen calls were possible. The <b>cellular concept</b> divides the area into small hexagonal <b>cells</b>, each with a low-power base station, and <b>reuses</b> the same frequencies in cells far enough apart. Capacity then grows with the number of cells.</p>
+<p>Cells using the same channel set are <b>co-channel cells</b>. A group of N cells that together use the whole spectrum is a <b>cluster</b>. Hexagonal geometry allows only</p>
+\[N=i^2+ij+j^2\quad(i,j=0,1,2,\dots)\Rightarrow N=1,3,4,7,9,12,13,19,\dots\]
+<p>The <b>co-channel reuse ratio</b> \(Q=\dfrac{D}{R}=\sqrt{3N}\), where D is the distance between co-channel cell centres and R the cell radius.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>For a 7-cell cluster, find D/R. A system has 280 duplex channels: how many per cell?</p><div class="ans"><p>\(Q=\sqrt{21}=4.58\). Channels per cell \(=280/7=40\).</p></div></div></div>
+<h2 id="s-2"><span class="n">2.</span> Co-channel interference and capacity</h2>
+
+<p>With path-loss exponent n and \(i_0\) first-tier interferers (6 for hexagons), the signal-to-interference ratio is approximately</p>
+\[\frac{S}{I}=\frac{(D/R)^n}{i_0}=\frac{(\sqrt{3N})^n}{6}.\]
+<p>For n = 4 and N = 7: \(S/I=(4.58)^4/6=73.5\), i.e. 18.7 dB, which met the 18 dB requirement of AMPS. Smaller N gives more capacity but more interference.</p>
+<p>Capacity improvement techniques:</p>
+<ul><li><b>Cell splitting</b>: subdivide congested cells into smaller ones (radius halves, number of cells ×4, transmit power reduced by \(2^n\)).</li>
+<li><b>Sectoring</b>: directional antennas (120° or 60° sectors) reduce the number of interferers (6 → 2 or 1), improving S/I, allowing a smaller N.</li>
+<li><b>Microcells / small cells</b>, umbrella cells, and frequency planning.</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>Compute S/I in dB for N = 4 with n = 4.</p><div class="ans"><p>\(Q=\sqrt{12}=3.46\); \(S/I=3.46^4/6=144/6=24\) → 13.8 dB.</p></div></div></div>
+<h2 id="s-3"><span class="n">3.</span> Handoff, trunking and Erlang traffic</h2>
+
+<p><b>Handoff (handover)</b> transfers a call to a new base station as the user crosses cells. Hard handoff (break before make: GSM), soft handoff (make before break: CDMA, the mobile talks to several base stations), and the handoff margin \(\Delta=P_{handoff}-P_{min}\) trades dropped calls against needless handoffs. Mobile-assisted handoff (MAHO) uses measurements reported by the phone.</p>
+<p><b>Traffic intensity</b> in Erlangs: \(A=\lambda H\), where λ is the call arrival rate and H the mean holding time. One Erlang = one channel continuously busy. <b>Grade of service</b> (GOS) is the blocking probability, given by the <b>Erlang B</b> formula for blocked-calls-cleared systems:</p>
+\[P_B=\frac{A^C/C!}{\sum_{k=0}^{C}A^k/k!}.\]
+<p>Trunking efficiency improves with more channels per group, so large cells are more efficient than many small groups.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A cell handles 120 calls per hour with an average duration of 3 minutes. Find the traffic.</p><div class="ans"><p>\(A=120\times3/60=6\) Erlangs.</p></div></div></div>
+<h2 id="s-4"><span class="n">4.</span> Mobile radio propagation</h2>
+
+<ul><li><b>Large-scale path loss</b>: \(PL(d)\propto d^n\), with n = 2 (free space) to 4–6 (urban). Models: two-ray ground reflection (\(P_r\propto d^{-4}\)), Okumura–Hata (urban, 150–1500 MHz), COST-231.</li>
+<li><b>Shadowing</b>: log-normal variation due to buildings and terrain.</li>
+<li><b>Small-scale fading</b>: multipath causes rapid fluctuations; <b>Rayleigh</b> fading with no line of sight, <b>Rician</b> with a dominant LOS path.</li>
+<li><b>Doppler spread</b> \(f_d=v/\lambda\) gives time-selective fading; coherence time \(T_c\approx0.423/f_d\).</li>
+<li><b>Delay spread</b> \(\sigma_\tau\) causes frequency-selective fading and ISI when the symbol time is shorter; coherence bandwidth \(B_c\approx1/(5\sigma_\tau)\).</li>
+<li>Counter-measures: diversity (space, frequency, time, polarisation), equalisation, interleaving + coding, RAKE receivers, OFDM.</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A user moves at 72 km/h with a 900 MHz carrier. Find the maximum Doppler shift.</p><div class="ans"><p>v = 20 m/s, λ = 1/3 m; \(f_d=20\times3=60\) Hz.</p></div></div></div>
+<h2 id="s-5"><span class="n">5.</span> Generations of mobile systems</h2>
+
+<div class="center"><div class="tw"><table><thead><tr><th>Generation</th><th>Examples</th><th>Access / key technology</th><th>Data rate</th></tr></thead><tbody><tr><td>1G (1980s)</td><td>AMPS, TACS</td><td>analog FM, FDMA</td><td>voice only</td></tr><tr><td>2G (1990s)</td><td>GSM, IS-95 CDMA</td><td>digital; GSM: TDMA/FDMA, 200 kHz carriers, 8 slots, GMSK; IS-95: CDMA 1.25 MHz</td><td>9.6–14.4 kb/s; GPRS/EDGE (2.5G) up to ~384 kb/s</td></tr><tr><td>3G (2000s)</td><td>UMTS/WCDMA, CDMA2000</td><td>wideband CDMA, 5 MHz</td><td>384 kb/s – HSPA tens of Mb/s</td></tr><tr><td>4G (2010s)</td><td>LTE, LTE-Advanced</td><td>OFDMA downlink, SC-FDMA uplink, MIMO, all-IP</td><td>100 Mb/s – 1 Gb/s</td></tr><tr><td>5G (2019+)</td><td>5G NR</td><td>flexible numerology OFDM, massive MIMO, mmWave, network slicing</td><td>up to ~20 Gb/s peak, ~1 ms latency</td></tr></tbody></table></div></div>
+<p><b>GSM architecture</b>: mobile station (with SIM), base transceiver station (BTS), base station controller (BSC), mobile switching centre (MSC), home and visitor location registers (HLR, VLR), authentication centre (AuC), equipment identity register (EIR). GSM 900 uses 890–915 MHz uplink and 935–960 MHz downlink (45 MHz duplex spacing), 124 carriers.</p>
+<p><b>CDMA</b> spreads each user with an orthogonal code (Walsh codes / PN sequences); processing gain \(G_p=B_{spread}/R_b\). Needs tight <b>power control</b> to avoid the near-far problem.</p>
+
+<h2 id="s-6"><span class="n">6.</span> UGC NET exam focus</h2>
+<div class="box formula"><div class="bt">Formula sheet</div><div class="bb"><ul>
+<li>\(N=i^2+ij+j^2\); \(D/R=\sqrt{3N}\); \(S/I=(\sqrt{3N})^n/6\).</li>
+<li>Erlang \(A=\lambda H\); Erlang B for blocking.</li>
+<li>Doppler \(f_d=v/\lambda\); coherence time \(\approx0.423/f_d\); coherence bandwidth \(\approx1/(5\sigma_\tau)\).</li>
+<li>GSM: TDMA, 200 kHz, 8 slots, GMSK; CDMA: soft handoff, power control; LTE: OFDMA; 5G: mmWave, massive MIMO.</li></ul></div></div>
+<div class="pager"><a class="pn mid" href="/ugc-net/course/unit-7-communication-systems/m13.html">Take this topic as a guided module (visualization, practice and graded test) →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}</script>
+</body></html>

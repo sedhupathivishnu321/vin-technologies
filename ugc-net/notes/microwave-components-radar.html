@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Microwave Components, S-Parameters and Radar · UGC NET Electronic Science Notes | VIN Technologies</title>
+<meta name="description" content="Microwave components and radar for UGC NET: S-parameters, return loss, E- and H-plane tees, magic tee, directional couplers, isolators and circulators, radar range equation, PRF, range resolution, Doppler and MTI radar.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/notes/microwave-components-radar.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Microwave Components, S-Parameters and Radar · UGC NET Electronic Science Notes | VIN Technologies"><meta property="og:description" content="Microwave components and radar for UGC NET: S-parameters, return loss, E- and H-plane tees, magic tee, directional couplers, isolators and circulators, radar range equation, PRF, range resolution, Doppler and MTI radar."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/notes/microwave-components-radar.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+</head>
+<body class="notes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="/ugc-net/course/unit-6-electromagnetics-microwaves/">Unit 6</a></div><div class="chlabel">UGC NET Electronic Science · Unit 6 notes</div><h1>Microwave Components, S-Parameters and Radar</h1><details class="ctoc"><summary>In this chapter</summary><ol><li><a href="#s-1">1. Scattering parameters</a></li><li><a href="#s-2">2. Waveguide tees and hybrids</a></li><li><a href="#s-3">3. Directional couplers</a></li><li><a href="#s-4">4. Ferrite devices and other components</a></li><li><a href="#s-5">5. Radar principles and the radar equation</a></li><li><a href="#s-6">6. Doppler, CW and MTI radar</a></li><li><a href="#s-7">7. UGC NET exam focus</a></li></ol></details>
+<h2 id="s-1"><span class="n">1.</span> Scattering parameters</h2>
+
+<p>At microwave frequencies voltages and currents are hard to measure, so networks are described by incident and reflected wave amplitudes \(a_i\), \(b_i\): \(b=[S]a\). For a two-port, \(S_{11}\) is the input reflection coefficient with the output matched, \(S_{21}\) the forward transmission, \(S_{12}\) the reverse transmission and \(S_{22}\) the output reflection.</p>
+<ul><li>Return loss \(=-20\log|S_{11}|\) dB; insertion loss \(=-20\log|S_{21}|\) dB; VSWR \(=\dfrac{1+|S_{11}|}{1-|S_{11}|}\).</li>
+<li>Reciprocal network: \([S]\) symmetric (\(S_{ij}=S_{ji}\)). Lossless network: \([S]\) unitary (\(\sum_k|S_{ki}|^2=1\)).</li>
+<li>A matched, lossless, reciprocal three-port is impossible; that is why the circulator must be non-reciprocal.</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A device has \(|S_{11}|=0.2\). Find the return loss and VSWR.</p><div class="ans"><p>Return loss \(=-20\log0.2=14\) dB. VSWR \(=1.2/0.8=1.5\).</p></div></div></div>
+<h2 id="s-2"><span class="n">2.</span> Waveguide tees and hybrids</h2>
+
+<ul><li><b>E-plane tee</b> (series tee): the side arm is in the plane of the E-field; a signal into the side arm divides equally into the collinear arms <b>180° out of phase</b>.</li>
+<li><b>H-plane tee</b> (shunt tee): side arm in the H-plane; outputs equal and <b>in phase</b>.</li>
+<li><b>Magic tee</b> (hybrid E-H tee): combines both. Input at the E-arm (port 4, difference) splits out of phase into ports 1 and 2; input at the H-arm (port 3, sum) splits in phase; ports 3 and 4 are isolated from each other, and ports 1 and 2 are isolated when matched. Uses: mixers, duplexers, impedance bridges, monopulse comparators.</li>
+<li><b>Rat-race (hybrid ring)</b>: 1.5λ ring, the planar equivalent of a magic tee. <b>Branch-line coupler</b>: 3 dB 90° hybrid.</li></ul>
+
+<h2 id="s-3"><span class="n">3.</span> Directional couplers</h2>
+
+<p>A four-port that samples power travelling in one direction. Power \(P_1\) enters port 1; \(P_2\) goes straight through, \(P_3\) is coupled and \(P_4\) ideally zero (isolated port).</p>
+\[C=10\log\frac{P_1}{P_3},\qquad D=10\log\frac{P_3}{P_4},\qquad I=10\log\frac{P_1}{P_4}=C+D\ \text{(dB)}.\]
+<p>A two-hole coupler with holes λg/4 apart adds the forward waves in phase and cancels the backward waves. Uses: power monitoring, reflectometers (measuring VSWR), signal sampling.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A 20 dB coupler has directivity 35 dB. With 100 mW input, find the coupled and isolated powers.</p><div class="ans"><p>Coupled: \(100/10^2=1\) mW. Isolation \(=55\) dB, so isolated power \(=100/10^{5.5}=0.316\ \mu\)W.</p></div></div></div>
+<h2 id="s-4"><span class="n">4.</span> Ferrite devices and other components</h2>
+
+<p>Magnetised ferrites make <b>non-reciprocal</b> devices using Faraday rotation or field displacement:</p>
+<ul><li><b>Isolator</b>: passes power in one direction and absorbs it in the other; protects sources from reflections.</li>
+<li><b>Circulator</b>: power entering port 1 leaves port 2, port 2 → 3, port 3 → 1. Used as a duplexer between transmitter, antenna and receiver.</li>
+<li><b>Gyrator</b>: 180° differential phase shift between the two directions.</li></ul>
+<p>Other components: attenuators (fixed, variable rotary-vane), phase shifters, matched loads, short-circuit plungers, cavity resonators (Q factor), slotted line (VSWR measurement), crystal detectors, waveguide bends and twists, irises and posts (reactive matching).</p>
+
+<h2 id="s-5"><span class="n">5.</span> Radar principles and the radar equation</h2>
+
+<p>RADAR (radio detection and ranging) transmits pulses and measures the echo delay \(t\): range \(R=\dfrac{ct}{2}\).</p>
+<ul><li><b>Maximum unambiguous range</b> \(R_{un}=\dfrac{c}{2f_r}\) where \(f_r\) is the pulse repetition frequency (PRF).</li>
+<li><b>Range resolution</b> \(\Delta R=\dfrac{c\tau}{2}\) for pulse width τ; minimum range ≈ \(c\tau/2\).</li>
+<li><b>Duty cycle</b> \(=\tau f_r\); average power \(=P_t\tau f_r\).</li></ul>
+<p>The <b>radar range equation</b> (free space):</p>
+\[R_{max}=\left[\frac{P_tG^2\lambda^2\sigma}{(4\pi)^3S_{min}}\right]^{1/4}=\left[\frac{P_tA_e^2\sigma}{4\pi\lambda^2S_{min}}\right]^{1/4}\]
+<p>where σ is the radar cross-section and \(S_{min}\) the minimum detectable signal. Because of the fourth root, <b>doubling the range needs 16 times the power</b>.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A radar has PRF 1 kHz and pulse width 1 µs. Find the maximum unambiguous range, the range resolution and the duty cycle.</p><div class="ans"><p>\(R_{un}=3\times10^8/2000=150\) km; \(\Delta R=3\times10^8\times10^{-6}/2=150\) m; duty cycle \(=10^{-6}\times10^3=0.001\).</p></div></div></div>
+<h2 id="s-6"><span class="n">6.</span> Doppler, CW and MTI radar</h2>
+
+<p>A target moving with radial velocity \(v_r\) shifts the echo frequency by</p>
+\[f_d=\frac{2v_r}{\lambda}=\frac{2v_rf_t}{c}.\]
+<ul><li><b>CW Doppler radar</b> measures speed (police radar, motion sensors) but not range. <b>FM-CW radar</b> sweeps frequency to measure range (radio altimeters).</li>
+<li><b>MTI (moving-target indication)</b> pulse radar cancels fixed clutter using a delay-line canceller; <b>blind speeds</b> occur when \(f_d\) is a multiple of the PRF: \(v_n=\dfrac{n\lambda f_r}{2}\). Staggered PRFs remove them.</li>
+<li><b>Tracking radars</b>: conical scan, sequential lobing, monopulse (most accurate). Displays: A-scope (range), PPI (plan position indicator).</li>
+<li>Duplexer (TR/ATR tubes or circulator) protects the receiver during transmission.</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A 10 GHz police radar sees a car approaching at 30 m/s. Find the Doppler shift.</p><div class="ans"><p>\(\lambda=3\) cm; \(f_d=2\times30/0.03=2\) kHz.</p></div></div></div>
+<h2 id="s-7"><span class="n">7.</span> UGC NET exam focus</h2>
+<div class="box formula"><div class="bt">Formula sheet</div><div class="bb"><ul>
+<li>Return loss \(-20\log|S_{11}|\); reciprocal ⇒ symmetric S; lossless ⇒ unitary S.</li>
+<li>E-tee outputs out of phase; H-tee in phase; magic tee E and H arms isolated.</li>
+<li>Coupler: C, D, I = C + D.</li>
+<li>Circulator and isolator are non-reciprocal ferrite devices.</li>
+<li>\(R=ct/2\), \(R_{un}=c/2f_r\), \(\Delta R=c\tau/2\), \(R_{max}\propto P_t^{1/4}\), \(f_d=2v/\lambda\), blind speed \(n\lambda f_r/2\).</li></ul></div></div>
+<div class="pager"><a class="pn mid" href="/ugc-net/course/unit-6-electromagnetics-microwaves/m10.html">Take this topic as a guided module (visualization, practice and graded test) →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}</script>
+</body></html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regulated Power Supplies and Voltage Regulators · UGC NET Electronic Science Notes | VIN Technologies</title>
+<meta name="description" content="Regulated DC power supplies for UGC NET: load and line regulation, Zener shunt regulator design, series and feedback regulators, current limiting, 78xx/79xx/LM317 ICs and SMPS buck, boost and buck-boost converters.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/notes/regulated-power-supplies.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Regulated Power Supplies and Voltage Regulators · UGC NET Electronic Science Notes | VIN Technologies"><meta property="og:description" content="Regulated DC power supplies for UGC NET: load and line regulation, Zener shunt regulator design, series and feedback regulators, current limiting, 78xx/79xx/LM317 ICs and SMPS buck, boost and buck-boost converters."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/notes/regulated-power-supplies.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+</head>
+<body class="notes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="/ugc-net/course/unit-3-analog-circuits/">Unit 3</a></div><div class="chlabel">UGC NET Electronic Science · Unit 3 notes</div><h1>Regulated Power Supplies and Voltage Regulators</h1><details class="ctoc"><summary>In this chapter</summary><ol><li><a href="#s-1">1. Block diagram of a regulated power supply</a></li><li><a href="#s-2">2. Zener shunt regulator</a></li><li><a href="#s-3">3. Transistor series and shunt regulators</a></li><li><a href="#s-4">4. Three-terminal IC regulators</a></li><li><a href="#s-5">5. Switched-mode power supplies (SMPS)</a></li><li><a href="#s-6">6. UGC NET exam focus</a></li></ol></details>
+<h2 id="s-1"><span class="n">1.</span> Block diagram of a regulated power supply</h2>
+
+<p>A DC power supply converts the 230 V, 50 Hz mains into a steady DC voltage. It has four stages: <b>transformer</b> (steps the voltage down and isolates), <b>rectifier</b> (half-wave, centre-tap or bridge), <b>filter</b> (usually a reservoir capacitor, sometimes LC or π sections) and <b>regulator</b> (holds the output constant against changes in mains voltage, load current and temperature).</p>
+<p>An unregulated supply's output falls as the load draws more current (because of transformer and diode resistance and capacitor ripple) and follows mains fluctuations directly. Regulation fixes both.</p>
+<div class="box formula"><div class="bt">Figures of merit</div><div class="bb"><ul><li><b>Load regulation</b> \(=\dfrac{V_{NL}-V_{FL}}{V_{FL}}\times100\%\) (ideal 0%). Equivalent: output resistance \(R_o=\Delta V_o/\Delta I_L\).</li>
+<li><b>Line (source) regulation</b> \(=\dfrac{\Delta V_o}{\Delta V_{in}}\times100\%\), or in %/V.</li>
+<li><b>Ripple rejection</b> \(=20\log(V_{r,in}/V_{r,out})\) dB.</li>
+<li><b>Stabilisation factor</b> \(S_V=\Delta V_{in}/\Delta V_o\) (large is good).</li></ul></div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A supply gives 12.4 V at no load and 12.0 V at full load. Find the load regulation.</p><div class="ans"><p>\((12.4-12.0)/12.0\times100=3.33\%\).</p></div></div></div>
+<h2 id="s-2"><span class="n">2.</span> Zener shunt regulator</h2>
+
+<p>A Zener diode in reverse breakdown holds a nearly constant voltage \(V_Z\) over a wide current range. With a series resistor \(R_S\) from the unregulated input \(V_i\):</p>
+\[I_S=\frac{V_i-V_Z}{R_S},\qquad I_Z=I_S-I_L.\]
+<p>Regulation holds only while \(I_{Z,min}\le I_Z\le I_{Z,max}\) (with \(I_{Z,max}=P_{Z}/V_Z\)). The design conditions are</p>
+\[R_{S,max}=\frac{V_{i,min}-V_Z}{I_{Z,min}+I_{L,max}},\qquad R_{S,min}=\frac{V_{i,max}-V_Z}{I_{Z,max}+I_{L,min}}.\]
+<p>The worst case for Zener dissipation is maximum input with the load disconnected. The Zener's dynamic resistance \(r_z\) sets the regulation: \(\Delta V_o\approx\Delta V_i\cdot\dfrac{r_z\parallel R_L}{R_S+r_z\parallel R_L}\).</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A 10 V Zener is fed from 15 V through \(R_S=100\ \Omega\) and supplies a 20 mA load. Find the Zener current and its dissipation.</p><div class="ans"><p>\(I_S=(15-10)/100=50\) mA, \(I_Z=50-20=30\) mA, \(P_Z=10\times0.03=0.3\) W.</p></div></div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>In the circuit above, what is the smallest load resistance before regulation is lost (take \(I_{Z,min}=0\))?</p><div class="ans"><p>All 50 mA may go to the load: \(R_{L,min}=10/0.05=200\ \Omega\).</p></div></div></div>
+<h2 id="s-3"><span class="n">3.</span> Transistor series and shunt regulators</h2>
+
+<p>A Zener alone wastes power and cannot supply large currents. In the <b>emitter-follower series regulator</b> the Zener sets the base voltage of a pass transistor, and \(V_o=V_Z-V_{BE}\). The Zener now supplies only base current \(I_L/\beta\).</p>
+<p>The <b>feedback series regulator</b> adds an error amplifier: a fraction of the output \(\beta_f V_o=\frac{R_2}{R_1+R_2}V_o\) is compared with a reference \(V_{ref}\); the amplifier drives the pass transistor until they are equal:</p>
+\[V_o=V_{ref}\left(1+\frac{R_1}{R_2}\right).\]
+<p>A <b>shunt regulator</b> puts the control element in parallel with the load; it dissipates power even at no load and is less efficient, but it is inherently short-circuit proof.</p>
+<div class="box note"><div class="bt">Protection</div><div class="bb"><p><b>Current limiting:</b> a small sense resistor \(R_{sc}\) in series with the output turns on a transistor that steals base drive when \(I_LR_{sc}\approx0.6\) V, so \(I_{limit}=0.6/R_{sc}\). <b>Foldback limiting</b> reduces the current further as the output is shorted, protecting the pass device. <b>Crowbar</b> circuits fire an SCR across the output on over-voltage.</p></div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A feedback regulator has \(V_{ref}=5.1\) V, \(R_1=10\) kΩ, \(R_2=10\) kΩ. Find \(V_o\). What \(R_{sc}\) limits the current to 1.2 A?</p><div class="ans"><p>\(V_o=5.1(1+1)=10.2\) V. \(R_{sc}=0.6/1.2=0.5\ \Omega\).</p></div></div></div>
+<h2 id="s-4"><span class="n">4.</span> Three-terminal IC regulators</h2>
+
+<p>Fixed regulators: <b>78xx</b> (positive, xx = output volts: 7805 gives +5 V, 7812 gives +12 V) and <b>79xx</b> (negative). They contain the reference, error amplifier, pass transistor, current limiting and thermal shutdown. They need a minimum <b>dropout</b> of about 2–3 V: \(V_{in}\ge V_o+2\) V. Input and output capacitors (0.33 µF and 0.1 µF) prevent oscillation.</p>
+<p>Adjustable: <b>LM317</b> (positive) and LM337 (negative) keep 1.25 V between OUT and ADJ:</p>
+\[V_o=1.25\left(1+\frac{R_2}{R_1}\right)+I_{ADJ}R_2\approx1.25\left(1+\frac{R_2}{R_1}\right).\]
+<p><b>LM723</b> is a general-purpose regulator with a 7.15 V reference; <b>LDO</b> (low-dropout) regulators use a PNP or PMOS pass device to work with only 0.1–0.5 V headroom.</p>
+<p>Power wasted in a linear regulator: \(P=(V_{in}-V_o)I_L\). Efficiency \(\approx V_o/V_{in}\); e.g. 5 V from 12 V is only 42% efficient.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>An LM317 has \(R_1=240\ \Omega\). Find \(R_2\) for a 12 V output (neglect \(I_{ADJ}\)).</p><div class="ans"><p>\(12=1.25(1+R_2/240)\Rightarrow R_2=240\times(9.6-1)=2064\ \Omega\approx2.06\) kΩ.</p></div></div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A 7805 supplies 0.8 A from a 12 V input. How much power does it dissipate?</p><div class="ans"><p>\((12-5)\times0.8=5.6\) W; it needs a heat sink.</p></div></div></div>
+<h2 id="s-5"><span class="n">5.</span> Switched-mode power supplies (SMPS)</h2>
+
+<p>An SMPS switches a transistor ON and OFF at tens of kHz to MHz and uses an inductor and capacitor to store and smooth energy. Ideal switches and reactive elements dissipate nothing, so efficiency of 80–95% is normal and the magnetics are small (high frequency).</p>
+<div class="center"><div class="tw"><table><thead><tr><th>Topology</th><th>Output (ideal, continuous conduction)</th><th>Notes</th></tr></thead><tbody><tr><td>Buck (step-down)</td><td>\(V_o=DV_{in}\)</td><td>\(0\le D\le1\)</td></tr><tr><td>Boost (step-up)</td><td>\(V_o=\dfrac{V_{in}}{1-D}\)</td><td>output ≥ input</td></tr><tr><td>Buck-boost (inverting)</td><td>\(V_o=-\dfrac{D}{1-D}V_{in}\)</td><td>polarity reversed</td></tr><tr><td>Flyback / forward</td><td>transformer versions</td><td>isolation, multiple outputs</td></tr></tbody></table></div></div>
+<p>\(D=t_{on}/T\) is the duty cycle. The control IC varies \(D\) (PWM) to regulate. Drawbacks: switching noise and EMI, more complex, slower transient response than a linear regulator.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A buck converter runs from 24 V with \(D=0.25\). Find the output. What duty cycle gives 48 V from a boost converter fed with 12 V?</p><div class="ans"><p>Buck: \(V_o=0.25\times24=6\) V. Boost: \(48=12/(1-D)\Rightarrow D=0.75\).</p></div></div></div>
+<h2 id="s-6"><span class="n">6.</span> UGC NET exam focus</h2>
+<div class="box formula"><div class="bt">Formula sheet</div><div class="bb"><ul>
+<li>Load regulation \(=(V_{NL}-V_{FL})/V_{FL}\); line regulation \(=\Delta V_o/\Delta V_{in}\).</li>
+<li>Zener: \(I_Z=(V_i-V_Z)/R_S-I_L\); worst-case dissipation at max input, no load.</li>
+<li>Series regulator: \(V_o=V_Z-V_{BE}\); feedback: \(V_o=V_{ref}(1+R_1/R_2)\); \(I_{lim}=0.6/R_{sc}\).</li>
+<li>78xx positive, 79xx negative, dropout ≈ 2 V; LM317 \(V_o=1.25(1+R_2/R_1)\).</li>
+<li>Linear efficiency ≈ \(V_o/V_{in}\); buck \(DV_{in}\), boost \(V_{in}/(1-D)\), buck-boost \(-DV_{in}/(1-D)\).</li></ul></div></div>
+<div class="pager"><a class="pn mid" href="/ugc-net/course/unit-3-analog-circuits/m02.html">Take this topic as a guided module (visualization, practice and graded test) →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}</script>
+</body></html>

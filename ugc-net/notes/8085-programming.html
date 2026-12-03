@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8085 Instruction Set and Assembly Programming · UGC NET Electronic Science Notes | VIN Technologies</title>
+<meta name="description" content="8085 instruction set for UGC NET: addressing modes, data transfer, arithmetic, logical, rotate, branch and stack instructions, flag effects, DAA and complete assembly programs with an interactive 8085 simulator.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/notes/8085-programming.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="8085 Instruction Set and Assembly Programming · UGC NET Electronic Science Notes | VIN Technologies"><meta property="og:description" content="8085 instruction set for UGC NET: addressing modes, data transfer, arithmetic, logical, rotate, branch and stack instructions, flag effects, DAA and complete assembly programs with an interactive 8085 simulator."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/notes/8085-programming.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+</head>
+<body class="notes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="/ugc-net/course/unit-5-microprocessors-c/">Unit 5</a></div><div class="chlabel">UGC NET Electronic Science · Unit 5 notes</div><h1>8085 Instruction Set and Assembly Programming</h1><details class="ctoc"><summary>In this chapter</summary><ol><li><a href="#s-1">1. Instruction formats and addressing modes</a></li><li><a href="#s-2">2. Data transfer instructions</a></li><li><a href="#s-3">3. Arithmetic instructions</a></li><li><a href="#s-4">4. Logical, rotate and compare</a></li><li><a href="#s-5">5. Branch, stack and machine control</a></li><li><a href="#s-6">6. Programming patterns</a></li><li><a href="#s-7">7. UGC NET exam focus</a></li></ol></details>
+<h2 id="s-1"><span class="n">1.</span> Instruction formats and addressing modes</h2>
+
+<p>8085 instructions are 1, 2 or 3 bytes long: the opcode, optionally followed by an 8-bit data/port byte or a 16-bit address/data (<b>low byte first</b>, little-endian). The 8085 has 246 opcodes for 74 instruction types.</p>
+<div class="center"><div class="tw"><table><thead><tr><th>Mode</th><th>Example</th><th>Meaning</th></tr></thead><tbody><tr><td>Immediate</td><td>MVI B, 3EH ; LXI H, 2050H</td><td>data is in the instruction</td></tr><tr><td>Register</td><td>MOV A, B ; ADD C</td><td>operand in a register</td></tr><tr><td>Direct</td><td>LDA 2050H ; STA 3000H ; IN 01H</td><td>16-bit (or 8-bit port) address in the instruction</td></tr><tr><td>Register indirect</td><td>MOV A, M ; LDAX B ; STAX D</td><td>address held in a register pair</td></tr><tr><td>Implied (implicit)</td><td>CMA ; RAL ; STC ; DAA</td><td>operand is understood (usually A)</td></tr></tbody></table></div></div>
+<p>Instruction groups: data transfer, arithmetic, logical, branch, and stack / I/O / machine control.</p>
+
+<h2 id="s-2"><span class="n">2.</span> Data transfer instructions</h2>
+
+<ul><li><b>MOV Rd, Rs</b> / MOV M, R / MOV R, M — copy; flags unaffected (no data transfer instruction affects flags).</li>
+<li><b>MVI R, data</b>; <b>LXI rp, data16</b> (load register pair).</li>
+<li><b>LDA addr / STA addr</b> — A ↔ memory; <b>LHLD addr / SHLD addr</b> — L ↔ (addr), H ↔ (addr+1).</li>
+<li><b>LDAX rp / STAX rp</b> — A ↔ memory pointed by BC or DE.</li>
+<li><b>XCHG</b> — swap HL with DE. <b>SPHL</b> — SP ← HL. <b>XTHL</b> — swap HL with the top of stack. <b>PCHL</b> — PC ← HL (jump).</li>
+<li><b>IN port / OUT port</b> — A ↔ I/O port.</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>HL = 2050H, memory 2050H = 3AH, 2051H = 7CH. What does LHLD 2050H put in H and L? What does MOV A, M then give?</p><div class="ans"><p>L = 3AH, H = 7CH (HL = 7C3AH). MOV A, M now reads location 7C3AH, not 2050H.</p></div></div></div>
+<h2 id="s-3"><span class="n">3.</span> Arithmetic instructions</h2>
+
+<ul><li><b>ADD R/M, ADI data</b>: A ← A + operand. <b>ADC, ACI</b> add with carry.</li>
+<li><b>SUB, SUI, SBB, SBI</b>: subtraction (2's complement); CY = 1 means a borrow occurred.</li>
+<li><b>INR R / DCR R</b>: ±1 on an 8-bit register; affect all flags <b>except CY</b>.</li>
+<li><b>INX rp / DCX rp</b>: ±1 on a register pair; affect <b>no flags</b> (so a 16-bit counter loop needs extra logic: MOV A, B; ORA C; JNZ).</li>
+<li><b>DAD rp</b>: HL ← HL + rp; affects only CY.</li>
+<li><b>DAA</b>: decimal adjust A after BCD addition (adds 06H to a nibble &gt; 9 or with carry).</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A = 38H (BCD 38), B = 45H (BCD 45). Execute ADD B then DAA.</p><div class="ans"><p>38H + 45H = 7DH. Low nibble D &gt; 9, so add 06H: 83H. Result 83 is the correct BCD sum of 38 + 45.</p></div></div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A = 05H. After SUI 07H, give A and CY.</p><div class="ans"><p>05 − 07 = −2, stored as 2's complement FEH; CY = 1 (borrow), S = 1.</p></div></div></div>
+<h2 id="s-4"><span class="n">4.</span> Logical, rotate and compare</h2>
+
+<ul><li><b>ANA / ANI</b>: AND with A; CY reset, AC set. <b>ORA / ORI, XRA / XRI</b>: CY and AC reset. XRA A clears A and CY in one byte.</li>
+<li><b>CMP R / CPI data</b>: computes A − operand, sets flags, discards the result. A &lt; operand → CY = 1; A = operand → Z = 1; A &gt; operand → CY = 0, Z = 0.</li>
+<li><b>CMA</b>: complement A (no flags). <b>CMC</b>: complement carry. <b>STC</b>: set carry.</li>
+<li><b>RLC</b>: rotate left, D7 → D0 and CY. <b>RRC</b>: rotate right, D0 → D7 and CY. <b>RAL</b>: rotate left through carry (9-bit). <b>RAR</b>: rotate right through carry.</li></ul>
+<p>RLC multiplies an unsigned number by 2 when D7 = 0; RRC divides by 2 when D0 = 0.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A = 95H, CY = 0. Find A after RLC and, separately, after RAL.</p><div class="ans"><p>95H = 1001 0101. RLC: 0010 1011 = 2BH, CY = 1. RAL: 0010 1010 = 2AH, CY = 1.</p></div></div></div>
+<h2 id="s-5"><span class="n">5.</span> Branch, stack and machine control</h2>
+
+<p><b>JMP addr</b>, and conditional jumps <b>JC/JNC, JZ/JNZ, JP/JM, JPE/JPO</b>. <b>CALL addr</b> pushes the return address (PC of next instruction) and jumps; conditional calls CC, CNC, CZ, …; <b>RET</b> and conditional returns. <b>RST n</b> is a 1-byte call to \(8n\).</p>
+<p><b>PUSH rp / POP rp</b> (B, D, H or PSW): PUSH decrements SP, stores the high byte, decrements again, stores the low byte. POP reverses. The last item pushed is the first popped (LIFO).</p>
+<p>Machine control: <b>HLT</b> (halt), <b>NOP</b>, <b>EI/DI</b>, <b>SIM/RIM</b>.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>SP = 2100H and BC = 1234H. After PUSH B, what are SP and the stored bytes?</p><div class="ans"><p>SP becomes 20FEH; 20FFH holds 12H (B) and 20FEH holds 34H (C).</p></div></div></div>
+<h2 id="s-6"><span class="n">6.</span> Programming patterns</h2>
+
+<p><b>Add two 8-bit numbers stored at 2050H and 2051H, sum at 2052H, carry at 2053H:</b></p>
+<pre>      LXI H, 2050H
+      MOV A, M
+      INX H
+      ADD M
+      MVI C, 00H
+      JNC SKIP
+      INR C
+SKIP: INX H
+      MOV M, A
+      INX H
+      MOV M, C
+      HLT</pre>
+<p><b>Find the largest of N numbers</b>: load the count, keep the running maximum in A, use CMP M and JNC to skip smaller values. <b>Count 1s</b>: rotate through carry eight times, incrementing a counter on JC. <b>Multiplication</b> by repeated addition (DAD for 16-bit results) and <b>division</b> by repeated subtraction. <b>Block transfer</b> uses two pointers (HL, DE) and a counter.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>How many times does this loop execute? MVI B, 0AH ; L: DCR B ; JNZ L</p><div class="ans"><p>10 times (0AH). After the 10th DCR, B = 0 and Z = 1, so the jump is not taken.</p></div></div></div>
+<h2 id="s-7"><span class="n">7.</span> UGC NET exam focus</h2>
+<div class="box formula"><div class="bt">What gets asked</div><div class="bb"><ul>
+<li>Which instructions affect which flags: data transfer none; INR/DCR all except CY; INX/DCX none; DAD only CY; logical reset CY.</li>
+<li>Byte counts: MOV 1, MVI 2, LXI/LDA/STA/JMP/CALL 3, IN/OUT 2.</li>
+<li>Results of ADD/SUB/CMP/rotate on given data, with flags.</li>
+<li>PUSH/POP and SP changes; CALL/RET flow.</li>
+<li>Counting loop executions and delays.</li></ul></div></div>
+<div class="pager"><a class="pn mid" href="/ugc-net/course/unit-5-microprocessors-c/m02.html">Take this topic as a guided module (visualization, practice and graded test) →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}</script>
+</body></html>

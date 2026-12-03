@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Measurement Fundamentals, Errors and Analog Meters · UGC NET Electronic Science Notes | VIN Technologies</title>
+<meta name="description" content="Electronic measurements for UGC NET: accuracy, precision, resolution, sensitivity, types of error, limiting error combination, statistical analysis, PMMC and moving-iron instruments, shunts and multipliers, loading effect and wattmeters.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/notes/measurements-errors-meters.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Measurement Fundamentals, Errors and Analog Meters · UGC NET Electronic Science Notes | VIN Technologies"><meta property="og:description" content="Electronic measurements for UGC NET: accuracy, precision, resolution, sensitivity, types of error, limiting error combination, statistical analysis, PMMC and moving-iron instruments, shunts and multipliers, loading effect and wattmeters."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/notes/measurements-errors-meters.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+</head>
+<body class="notes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="/ugc-net/course/unit-9-measurements-instrumentation/">Unit 9</a></div><div class="chlabel">UGC NET Electronic Science · Unit 9 notes</div><h1>Measurement Fundamentals, Errors and Analog Meters</h1><details class="ctoc"><summary>In this chapter</summary><ol><li><a href="#s-1">1. Characteristics of instruments</a></li><li><a href="#s-2">2. Errors and their combination</a></li><li><a href="#s-3">3. Statistical analysis</a></li><li><a href="#s-4">4. PMMC instruments, ammeters and voltmeters</a></li><li><a href="#s-5">5. Measurement of power and energy</a></li><li><a href="#s-6">6. UGC NET exam focus</a></li></ol></details>
+<h2 id="s-1"><span class="n">1.</span> Characteristics of instruments</h2>
+
+<p><b>Static characteristics</b>:</p>
+<ul><li><b>Accuracy</b>: closeness to the true value. <b>Precision</b>: closeness of repeated readings to each other (repeatability). A precise instrument may be inaccurate (a consistent offset).</li>
+<li><b>Resolution</b>: the smallest change that can be detected. <b>Sensitivity</b>: output change per unit input (e.g. Ω/V of a voltmeter, mm/µA of a galvanometer). <b>Threshold</b>, <b>dead zone</b>, <b>drift</b>, <b>hysteresis</b>, <b>linearity</b>.</li>
+<li><b>Range</b> and <b>span</b> (max − min).</li></ul>
+<p><b>Dynamic characteristics</b>: speed of response, measuring lag, fidelity and dynamic error; second-order instruments are characterised by natural frequency and damping ratio (galvanometers are designed slightly under-damped, ζ ≈ 0.6–0.8).</p>
+
+<h2 id="s-2"><span class="n">2.</span> Errors and their combination</h2>
+
+<p>Absolute error \(\delta A=A_m-A_t\); relative error \(\varepsilon_r=\delta A/A_t\). Error types:</p>
+<ul><li><b>Gross errors</b>: human mistakes (misreading, wrong connection).</li>
+<li><b>Systematic errors</b>: instrumental (calibration, friction, loading), environmental (temperature, humidity, fields), observational (parallax). They can be corrected.</li>
+<li><b>Random errors</b>: unpredictable; treated statistically.</li></ul>
+<p><b>Limiting (guarantee) errors</b> are quoted as a percentage of full-scale: a 0–150 V voltmeter with ±1% accuracy can be wrong by ±1.5 V anywhere on the scale. At a reading of 75 V that is ±2%. So <b>read instruments in the upper part of their range</b>.</p>
+<div class="box formula"><div class="bt">Combination of limiting errors</div><div class="bb"><ul><li>Sum or difference \(X=A\pm B\): absolute errors add, \(\delta X=\delta A+\delta B\).</li>
+<li>Product or quotient \(X=AB\) or \(A/B\): relative errors add, \(\dfrac{\delta X}{X}=\dfrac{\delta A}{A}+\dfrac{\delta B}{B}\).</li>
+<li>Power \(X=A^n\): \(\dfrac{\delta X}{X}=n\dfrac{\delta A}{A}\).</li>
+<li>Example: \(P=I^2R\): \(\varepsilon_P=2\varepsilon_I+\varepsilon_R\).</li></ul></div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A 0–100 V voltmeter of accuracy ±1% FS reads 40 V. Find the limiting error in percent of the reading.</p><div class="ans"><p>±1 V on 40 V = ±2.5%.</p></div></div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>Power is computed from \(I=2\) A ± 1% and \(R=100\ \Omega\) ± 0.5%. Find P and its limiting error.</p><div class="ans"><p>P = 400 W; error \(=2(1)+0.5=2.5\%\) → ±10 W.</p></div></div></div>
+<h2 id="s-3"><span class="n">3.</span> Statistical analysis</h2>
+
+<p>For n readings \(x_i\): mean \(\bar x=\sum x_i/n\); deviation \(d_i=x_i-\bar x\); average deviation \(\bar D=\sum|d_i|/n\); standard deviation \(\sigma=\sqrt{\sum d_i^2/n}\) (use n − 1 for small samples, n &lt; 20); variance \(\sigma^2\). For a Gaussian distribution: ±σ contains 68.3% of readings, ±2σ 95.4%, ±3σ 99.7%. <b>Probable error</b> \(r=0.6745\sigma\) (half the readings lie within ±r). Standard deviation of the mean \(\sigma_m=\sigma/\sqrt n\).</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>Readings: 10.1, 10.3, 9.9, 10.0, 10.2. Find the mean and standard deviation (n − 1).</p><div class="ans"><p>Mean = 10.1. Deviations 0, 0.2, −0.2, −0.1, 0.1; \(\sum d^2=0.1\); \(\sigma=\sqrt{0.1/4}=0.158\).</p></div></div></div>
+<h2 id="s-4"><span class="n">4.</span> PMMC instruments, ammeters and voltmeters</h2>
+
+<p>The <b>permanent-magnet moving-coil (PMMC)</b> movement (D'Arsonval) produces deflecting torque \(T_d=NBAI\) balanced by spring torque \(T_c=K\theta\), so \(\theta=\dfrac{NBA}{K}I\): a <b>linear scale</b>. It responds to the average (DC) value only, has high sensitivity and accuracy, eddy-current damping on the aluminium former, and low power consumption. Moving-iron (MI) instruments read rms (AC and DC) with a non-uniform square-law scale; electrodynamometers read true rms and power.</p>
+<ul><li><b>Ammeter shunt</b>: \(R_{sh}=\dfrac{R_m}{m-1}\), with multiplying power \(m=I/I_m\).</li>
+<li><b>Voltmeter multiplier</b>: \(R_s=R_m(m-1)=\dfrac{V}{I_m}-R_m\), with \(m=V/v\).</li>
+<li><b>Voltmeter sensitivity</b> \(S=1/I_{fs}\) Ω/V; input resistance \(=S\times\text{range}\). A 50 µA movement gives 20 kΩ/V.</li>
+<li><b>Loading effect</b>: a low-resistance voltmeter across a high-resistance circuit reads low. The meter's resistance must be much larger than the Thevenin resistance of the circuit.</li>
+<li><b>Ohmmeter</b> (series type): zero at full scale; uses an internal battery and zero adjustment.</li>
+<li><b>Rectifier voltmeters</b> read the average and are calibrated in rms for sine waves (form factor 1.11), so non-sinusoidal waveforms give errors.</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A 1 mA, 100 Ω movement is to read 1 A full scale. Find the shunt.</p><div class="ans"><p>m = 1000; \(R_{sh}=100/999=0.1001\ \Omega\).</p></div></div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>The same movement is to read 10 V. Find the series multiplier.</p><div class="ans"><p>\(R_s=10/10^{-3}-100=9900\ \Omega\).</p></div></div></div>
+<h2 id="s-5"><span class="n">5.</span> Measurement of power and energy</h2>
+
+<p>The <b>electrodynamometer wattmeter</b> has a fixed current coil in series with the load and a moving pressure (voltage) coil across it; deflection ∝ average of \(vi\) = true power. Errors from pressure-coil inductance and from the meter's own consumption.</p>
+<p><b>Three-phase power</b>: the <b>two-wattmeter method</b> measures total power in a 3-wire system: \(P=W_1+W_2\). For a balanced load, \(\tan\phi=\sqrt3\dfrac{W_1-W_2}{W_1+W_2}\). At pf = 0.5 one wattmeter reads zero; below 0.5 one reads negative (reverse its pressure coil and subtract).</p>
+<p><b>Energy meters</b>: induction type (rotating aluminium disc, meter constant in rev/kWh) or electronic (multiplier IC and pulse output). Creep is slow rotation with no load.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>Two wattmeters read 3 kW and 1 kW on a balanced load. Find the power factor.</p><div class="ans"><p>\(\tan\phi=\sqrt3\times2/4=0.866\), φ = 40.9°, pf = 0.756.</p></div></div></div>
+<h2 id="s-6"><span class="n">6.</span> UGC NET exam focus</h2>
+<div class="box formula"><div class="bt">Formula sheet</div><div class="bb"><ul>
+<li>Accuracy vs precision; limiting error of full-scale grows at low readings.</li>
+<li>Sum: absolute errors add; product/quotient: relative errors add; power n: n × relative error.</li>
+<li>σ, probable error 0.6745σ; ±σ 68%, ±2σ 95%, ±3σ 99.7%.</li>
+<li>PMMC linear, DC only; MI square law, AC/DC; \(R_{sh}=R_m/(m-1)\), \(R_s=R_m(m-1)\), sensitivity \(1/I_{fs}\) Ω/V.</li>
+<li>Two-wattmeter: \(\tan\phi=\sqrt3(W_1-W_2)/(W_1+W_2)\).</li></ul></div></div>
+<div class="pager"><a class="pn mid" href="/ugc-net/course/unit-9-measurements-instrumentation/m01.html">Take this topic as a guided module (visualization, practice and graded test) →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}</script>
+</body></html>

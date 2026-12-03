@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Power Semiconductor Devices: SCR, TRIAC, GTO, MOSFET and IGBT · UGC NET Electronic Science Notes | VIN Technologies</title>
+<meta name="description" content="Power semiconductor devices for UGC NET: SCR structure, V-I characteristic, latching and holding current, two-transistor model, triggering and protection, commutation, DIAC, TRIAC, UJT relaxation oscillator, GTO, power MOSFET and IGBT.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/notes/power-semiconductor-devices.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Power Semiconductor Devices: SCR, TRIAC, GTO, MOSFET and IGBT · UGC NET Electronic Science Notes | VIN Technologies"><meta property="og:description" content="Power semiconductor devices for UGC NET: SCR structure, V-I characteristic, latching and holding current, two-transistor model, triggering and protection, commutation, DIAC, TRIAC, UJT relaxation oscillator, GTO, power MOSFET and IGBT."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/notes/power-semiconductor-devices.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+</head>
+<body class="notes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="/ugc-net/course/unit-8-power-electronics-optoelectronics/">Unit 8</a></div><div class="chlabel">UGC NET Electronic Science · Unit 8 notes</div><h1>Power Semiconductor Devices: SCR, TRIAC, GTO, MOSFET and IGBT</h1><details class="ctoc"><summary>In this chapter</summary><ol><li><a href="#s-1">1. Power semiconductor family</a></li><li><a href="#s-2">2. SCR structure and characteristics</a></li><li><a href="#s-3">3. Turn-on methods and protection</a></li><li><a href="#s-4">4. Commutation (turning the SCR off)</a></li><li><a href="#s-5">5. TRIAC, DIAC, UJT and other devices</a></li><li><a href="#s-6">6. UGC NET exam focus</a></li></ol></details>
+<h2 id="s-1"><span class="n">1.</span> Power semiconductor family</h2>
+
+<p>Power electronics converts and controls electrical power with switching devices. An ideal switch has zero ON-voltage, zero OFF-current and zero switching time. Real devices trade voltage/current rating against switching speed:</p>
+<div class="center"><div class="tw"><table><thead><tr><th>Device</th><th>Control</th><th>Turn-off</th><th>Rating (typical)</th><th>Speed</th></tr></thead><tbody><tr><td>Power diode</td><td>uncontrolled</td><td>natural</td><td>kV, kA</td><td>fast-recovery / Schottky types</td></tr><tr><td>SCR (thyristor)</td><td>gate pulse turns ON</td><td>only by current falling below holding (commutation)</td><td>up to ~10 kV, 5 kA</td><td>slow (≤ 1 kHz)</td></tr><tr><td>TRIAC</td><td>bidirectional, gate ON</td><td>natural (AC zero)</td><td>≤ 1 kV, tens of A</td><td>50/60 Hz</td></tr><tr><td>GTO</td><td>gate ON and gate OFF (large negative current)</td><td>gate</td><td>~6 kV, 6 kA</td><td>≤ 1 kHz</td></tr><tr><td>Power BJT</td><td>base current (current-controlled)</td><td>base</td><td>~1 kV, hundreds of A</td><td>≤ 10 kHz</td></tr><tr><td>Power MOSFET</td><td>gate voltage (voltage-controlled)</td><td>gate</td><td>≤ 1 kV, ~100 A</td><td>fastest (100 kHz – MHz)</td></tr><tr><td>IGBT</td><td>gate voltage (MOS input, BJT output)</td><td>gate</td><td>~6.5 kV, 3 kA</td><td>≤ 50 kHz</td></tr></tbody></table></div></div>
+<p>The IGBT combines the high-impedance gate of a MOSFET with the low conduction drop of a BJT; it dominates motor drives, UPS and inverters. MOSFETs win at low voltage and high frequency (SMPS). SCRs still dominate HVDC and very high power.</p>
+
+<h2 id="s-2"><span class="n">2.</span> SCR structure and characteristics</h2>
+
+<p>The SCR is a four-layer p-n-p-n device with three junctions J1, J2, J3 and terminals anode, cathode and gate (on the p layer next to the cathode). With anode positive, J2 is reverse-biased and blocks: <b>forward blocking</b> state. With anode negative, J1 and J3 block: <b>reverse blocking</b>.</p>
+<ul><li><b>Forward breakover voltage</b> \(V_{BO}\): above it the SCR turns on without a gate signal; increasing gate current lowers the breakover voltage.</li>
+<li><b>Latching current</b> \(I_L\): minimum anode current needed immediately after triggering to keep the SCR ON once the gate pulse is removed.</li>
+<li><b>Holding current</b> \(I_H\): minimum anode current to stay ON; below it the SCR turns off. \(I_L&gt;I_H\) (typically 2–3 times).</li>
+<li>ON-state drop about 1–2 V.</li></ul>
+<div class="box derive"><div class="bt">Two-transistor model</div><div class="bb"><p>The SCR behaves like a PNP (\(\alpha_1\)) and an NPN (\(\alpha_2\)) transistor connected in regenerative feedback:</p>
+\[I_A=\frac{\alpha_2I_G+I_{CBO1}+I_{CBO2}}{1-(\alpha_1+\alpha_2)}.\]
+<p>As \(\alpha_1+\alpha_2\to1\), the anode current grows without limit (limited only by the external circuit): the device latches ON.</p></div></div>
+<h2 id="s-3"><span class="n">3.</span> Turn-on methods and protection</h2>
+
+<p>Ways to turn on an SCR: <b>gate triggering</b> (the normal, controlled method), forward voltage exceeding \(V_{BO}\), high \(dv/dt\) (junction capacitance current \(C\,dv/dt\) acts as gate current), temperature, and light (LASCR). Only gate and light triggering are intended; the others are unwanted.</p>
+<ul><li><b>dv/dt protection</b>: an RC <b>snubber</b> across the SCR limits the rate of rise of voltage.</li>
+<li><b>di/dt protection</b>: a series inductor, since current must spread over the junction area after turn-on; too fast a rise causes local hot spots.</li>
+<li>Over-current: fast fuses (\(I^2t\) rating), circuit breakers. Over-voltage: MOVs, snubbers.</li>
+<li>Series and parallel operation need static and dynamic equalising networks (string efficiency).</li></ul>
+<p><b>Gate triggering circuits</b>: R triggering (firing angle 0–90° only), RC triggering (0–180°), and <b>UJT relaxation oscillator</b> pulse triggering, often isolated by a pulse transformer or optocoupler.</p>
+
+<h2 id="s-4"><span class="n">4.</span> Commutation (turning the SCR off)</h2>
+
+<p>Once ON, an SCR stays ON until its current falls below \(I_H\) and a reverse voltage is held across it for at least the <b>turn-off time</b> \(t_q\) (10–100 µs) so the junctions recover. The circuit turn-off time \(t_c\) must exceed \(t_q\).</p>
+<ul><li><b>Natural (line) commutation</b>: in AC circuits the current naturally reverses every half cycle (controlled rectifiers, AC voltage controllers, cycloconverters).</li>
+<li><b>Forced commutation</b> (DC circuits: choppers, inverters), classified as Class A (self, resonant load), B (resonant pulse), C (complementary, another SCR + capacitor), D (impulse, auxiliary SCR), E (external pulse), F (line).</li></ul>
+
+<h2 id="s-5"><span class="n">5.</span> TRIAC, DIAC, UJT and other devices</h2>
+
+<ul><li><b>DIAC</b>: two-terminal bidirectional breakover device (≈ 30 V); used to trigger TRIACs symmetrically in light dimmers and fan regulators.</li>
+<li><b>TRIAC</b>: equivalent to two anti-parallel SCRs with one gate; four triggering modes (I+, I−, III+, III−; I+ most sensitive). Used in AC phase control up to a few kW. Its dv/dt and frequency capability are lower than an SCR's.</li>
+<li><b>UJT</b> (uni-junction transistor): one p-n junction on an n-type bar with two bases. It fires when the emitter voltage reaches the peak voltage \(V_P=\eta V_{BB}+V_D\), where η (0.5–0.8) is the <b>intrinsic stand-off ratio</b> \(\eta=R_{B1}/(R_{B1}+R_{B2})\). It shows negative resistance. In a relaxation oscillator \(T\approx RC\ln\dfrac{1}{1-\eta}\).</li>
+<li><b>GTO</b>: turned off by a large negative gate current (turn-off gain \(I_A/I_{G,off}\) ≈ 3–5).</li>
+<li><b>Power MOSFET</b>: majority carrier device, no storage time, positive temperature coefficient of \(R_{DS(on)}\) (easy paralleling), body diode.</li>
+<li><b>IGBT</b>: no secondary breakdown, low drive power, tail current at turn-off; latch-up possible in old designs.</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A UJT has η = 0.63 and \(V_{BB}=20\) V. Find the peak voltage (take \(V_D=0.7\) V) and the oscillator period with R = 10 kΩ, C = 0.1 µF.</p><div class="ans"><p>\(V_P=0.63\times20+0.7=13.3\) V. \(T=RC\ln(1/(1-0.63))=10^{-3}\times\ln2.70=0.994\) ms.</p></div></div></div>
+<h2 id="s-6"><span class="n">6.</span> UGC NET exam focus</h2>
+<div class="box formula"><div class="bt">Quick facts</div><div class="bb"><ul>
+<li>SCR: p-n-p-n, 3 junctions; latching &gt; holding current; turned off only by commutation.</li>
+<li>Two-transistor model: latch when \(\alpha_1+\alpha_2\to1\).</li>
+<li>Snubber (RC) for dv/dt, series L for di/dt; \(t_c&gt;t_q\).</li>
+<li>DIAC triggers TRIAC; UJT \(V_P=\eta V_{BB}+V_D\), \(T=RC\ln\frac1{1-\eta}\).</li>
+<li>MOSFET fastest; IGBT for medium power/frequency; SCR/GTO highest power.</li></ul></div></div>
+<div class="pager"><a class="pn mid" href="/ugc-net/course/unit-8-power-electronics-optoelectronics/m01.html">Take this topic as a guided module (visualization, practice and graded test) →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}</script>
+</body></html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Power Amplifiers · UGC NET Electronic Science Notes | VIN Technologies</title>
+<meta name="description" content="Class A, B, AB, C and D power amplifiers: efficiency, transistor dissipation, crossover and harmonic distortion, class-C tuned stages and heat-sink design, for UGC NET Electronic Science.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/notes/power-amplifiers.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Power Amplifiers · UGC NET Electronic Science Notes | VIN Technologies"><meta property="og:description" content="Class A, B, AB, C and D power amplifiers: efficiency, transistor dissipation, crossover and harmonic distortion, class-C tuned stages and heat-sink design, for UGC NET Electronic Science."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/notes/power-amplifiers.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+</head>
+<body class="notes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="/ugc-net/course/unit-3-analog-circuits/">Unit 3</a></div><div class="chlabel">UGC NET Electronic Science · Unit 3 notes</div><h1>Power Amplifiers</h1><details class="ctoc"><summary>In this chapter</summary><ol><li><a href="#s-1">1. Why power amplifiers are different</a></li><li><a href="#s-2">2. Class A: series-fed (resistive load)</a></li><li><a href="#s-3">3. Class A: transformer-coupled</a></li><li><a href="#s-4">4. Class B push-pull</a></li><li><a href="#s-5">5. Crossover distortion and class AB</a></li><li><a href="#s-6">6. Class C tuned amplifiers</a></li><li><a href="#s-7">7. Heat sinks and thermal design</a></li><li><a href="#s-8">8. UGC NET exam focus</a></li></ol></details>
+<h2 id="s-1"><span class="n">1.</span> Why power amplifiers are different</h2>
+
+<p>A small-signal amplifier is judged by its gain. A <b>power amplifier</b> (the output stage that drives a loudspeaker, motor, antenna or transmission line) is judged by how much signal power it delivers to the load, how much DC power it wastes as heat, and how much it distorts. Because the signal swings over most of the device's characteristic, small-signal (linearised) models are no longer enough; we work with the <b>large-signal</b> load line directly.</p>
+<ul><li><b>Conversion efficiency</b> \(\eta=\dfrac{P_{ac}}{P_{dc}}\times100\%\), where \(P_{ac}\) is the signal power in the load and \(P_{dc}=V_{CC}I_{avg}\) is the power drawn from the supply.</li>
+<li><b>Power dissipated in the transistor</b> \(P_D=P_{dc}-P_{ac}\) (for a stage with no other lossy elements). This, not the output power, sets the heat-sink size.</li>
+<li><b>Figure of merit</b> \(=P_{D,max}/P_{ac,max}\): the transistor rating needed per watt of output. Lower is better.</li></ul>
+<div class="box formula"><div class="bt">Classification by conduction angle</div><div class="bb"><div class="center"><div class="tw"><table><thead><tr><th>Class</th><th>Collector current flows for</th><th>Max. efficiency</th><th>Typical use</th></tr></thead><tbody><tr><td>A</td><td>360° (whole cycle)</td><td>25% (series-fed R load), 50% (transformer / inductor coupled)</td><td>low-power linear stages, drivers</td></tr><tr><td>B</td><td>180° (half cycle)</td><td>\(\pi/4=78.5\%\)</td><td>push-pull audio output</td></tr><tr><td>AB</td><td>slightly more than 180°</td><td>between 50% and 78.5%</td><td>audio output without crossover distortion</td></tr><tr><td>C</td><td>less than 180° (often 120°–150°)</td><td>approaches 100% as the angle shrinks</td><td>tuned RF transmitters</td></tr><tr><td>D</td><td>switch: fully ON or OFF (PWM)</td><td>> 90% in practice</td><td>class-D audio, motor drives</td></tr></tbody></table></div></div></div></div>
+<h2 id="s-2"><span class="n">2.</span> Class A: series-fed (resistive load)</h2>
+
+<p>The transistor is biased at the middle of the DC load line so that the collector current never cuts off. With \(R_C\) as the load, the Q-point for maximum symmetrical swing is \(V_{CEQ}=V_{CC}/2\), \(I_{CQ}=V_{CC}/(2R_C)\).</p>
+<p>Supply power is constant whatever the signal: \(P_{dc}=V_{CC}I_{CQ}\). The largest sinusoidal swing has peak current \(I_{CQ}\) and peak voltage \(V_{CC}/2\), so</p>
+\[P_{ac,max}=\frac{(V_{CC}/2)(I_{CQ})}{2}=\frac{V_{CC}I_{CQ}}{4}\quad\Rightarrow\quad \eta_{max}=25\%.\]
+<p>Worse, the quiescent power \(I_{CQ}^2R_C\) heats the load resistor all the time, and the transistor dissipates most when there is <b>no</b> signal: \(P_{D}=V_{CEQ}I_{CQ}\). Signal makes a class-A transistor run <em>cooler</em>.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A series-fed class-A stage uses \(V_{CC}=20\) V, \(R_C=20\ \Omega\), biased at mid-point. Find \(P_{dc}\), the maximum \(P_{ac}\) and the efficiency.</p><div class="ans"><p>\(I_{CQ}=20/(2\times20)=0.5\) A, \(P_{dc}=20\times0.5=10\) W. \(P_{ac,max}=V_{CC}I_{CQ}/4=2.5\) W, so \(\eta=25\%\).</p></div></div></div>
+<h2 id="s-3"><span class="n">3.</span> Class A: transformer-coupled</h2>
+
+<p>Replacing \(R_C\) by an ideal transformer removes the DC drop in the load. The DC load line is almost vertical (winding resistance only), so \(V_{CEQ}\approx V_{CC}\). The AC load seen at the primary is the reflected resistance</p>
+\[R_L'=\left(\frac{N_1}{N_2}\right)^2R_L=n^2R_L.\]
+<p>Choosing \(I_{CQ}=V_{CC}/R_L'\) lets the collector swing from about 0 to \(2V_{CC}\), giving</p>
+\[P_{ac,max}=\frac{V_{CC}I_{CQ}}{2},\qquad P_{dc}=V_{CC}I_{CQ},\qquad \eta_{max}=50\%.\]
+<p>The transistor must withstand \(V_{CE}\approx2V_{CC}\). The transformer also gives impedance matching: a 8 Ω speaker can look like hundreds of ohms to the collector.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>An 8 Ω speaker is connected through a transformer with turns ratio \(N_1:N_2=5:1\). What resistance does the collector see?</p><div class="ans"><p>\(R_L'=5^2\times8=200\ \Omega\).</p></div></div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A transformer-coupled class-A amplifier has \(V_{CC}=12\) V and \(I_{CQ}=0.25\) A. Find the maximum output power and the transistor dissipation at zero signal.</p><div class="ans"><p>\(P_{ac,max}=12\times0.25/2=1.5\) W. With no signal all of \(P_{dc}=3\) W is dissipated in the transistor.</p></div></div></div>
+<h2 id="s-4"><span class="n">4.</span> Class B push-pull</h2>
+
+<p>Two transistors are biased exactly at cut-off. Each conducts for one half-cycle: an NPN for the positive half and a PNP (complementary symmetry), or two NPNs driven in antiphase through a centre-tapped transformer (transformer push-pull). With no signal no current flows, so standby dissipation is zero.</p>
+<p>For a peak load voltage \(V_p\) (\(V_p\le V_{CC}\)) across \(R_L\), each supply delivers half-sine current pulses of peak \(I_p=V_p/R_L\):</p>
+\[P_{dc}=V_{CC}\cdot\frac{2I_p}{\pi}=\frac{2V_{CC}V_p}{\pi R_L},\qquad P_{ac}=\frac{V_p^2}{2R_L},\qquad \eta=\frac{\pi}{4}\frac{V_p}{V_{CC}}.\]
+<p>At full swing (\(V_p=V_{CC}\)) \(\eta_{max}=\pi/4=78.5\%\).</p>
+<div class="box derive"><div class="bt">Worst-case transistor dissipation</div><div class="bb"><p>Total dissipation \(P_{D}=P_{dc}-P_{ac}=\dfrac{2V_{CC}V_p}{\pi R_L}-\dfrac{V_p^2}{2R_L}\). Setting \(dP_D/dV_p=0\) gives \(V_p=\dfrac{2V_{CC}}{\pi}\approx0.636V_{CC}\), and</p>
+\[P_{D,max}(\text{both})=\frac{2V_{CC}^2}{\pi^2R_L}=\frac{4}{\pi^2}P_{ac,max}\approx0.405\,P_{ac,max},\qquad \text{each transistor}\approx0.2\,P_{ac,max}.\]
+<p>So a 10 W class-B amplifier needs two transistors rated about 2 W each: the famous <b>one-fifth rule</b>.</p></div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A complementary class-B stage runs from \(\pm15\) V into 8 Ω. Find the maximum output power and the maximum dissipation of each transistor.</p><div class="ans"><p>\(P_{ac,max}=15^2/(2\times8)=14.06\) W. Each transistor: \(P_{D,max}=V_{CC}^2/(\pi^2R_L)=225/(9.87\times8)=2.85\) W (≈ 0.2 × 14.06).</p></div></div></div>
+<h2 id="s-5"><span class="n">5.</span> Crossover distortion and class AB</h2>
+
+<p>A real BJT does not conduct until \(V_{BE}\approx0.6\)–0.7 V. In pure class B the output stays at zero while the input moves through \(\pm0.7\) V, flattening the waveform near every zero crossing: <b>crossover distortion</b>. It is most objectionable at low volume, because the dead band is a large fraction of a small signal.</p>
+<p><b>Class AB</b> pre-biases both transistors just into conduction (a small quiescent current, a few mA) using two series diodes, a \(V_{BE}\) multiplier, or resistors between the bases. The diodes are mounted on the same heat sink so that their drop tracks the transistors' \(V_{BE}\) with temperature, preventing <b>thermal runaway</b>.</p>
+<ul><li>Emitter resistors (0.1–0.5 Ω) add local feedback that stabilises the quiescent current.</li>
+<li>Negative feedback around the whole amplifier reduces the residual distortion further.</li>
+<li>Push-pull cancels even harmonics (2nd, 4th, …) generated symmetrically in the two halves, so the output mainly contains odd-harmonic distortion.</li></ul>
+<div class="box formula"><div class="bt">Harmonic distortion</div><div class="bb"><p>If the output current is \(I_1\sin\omega t+I_2\sin2\omega t+I_3\sin3\omega t+\dots\), the \(n\)-th harmonic distortion is \(D_n=|I_n|/|I_1|\) and the total harmonic distortion is</p>
+\[\text{THD}=\sqrt{D_2^2+D_3^2+D_4^2+\cdots}\times100\%,\qquad P=(1+\text{THD}^2)P_1.\]</div></div><div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>An amplifier output has \(D_2=0.1\), \(D_3=0.05\) and \(D_4=0.02\). Find the THD.</p><div class="ans"><p>\(\text{THD}=\sqrt{0.01+0.0025+0.0004}=\sqrt{0.0129}=0.1136\), i.e. 11.4%.</p></div></div></div>
+<h2 id="s-6"><span class="n">6.</span> Class C tuned amplifiers</h2>
+
+<p>The base is reverse biased so the transistor conducts only near the positive peak, for a conduction angle \(2\theta_c<180°\). The collector current is a train of narrow pulses, rich in harmonics, but a parallel <b>LC tank</b> tuned to the carrier (or to a harmonic, for frequency multipliers) restores a clean sinusoid across the load. The tank is resonant at</p>
+\[f_0=\frac{1}{2\pi\sqrt{LC}},\qquad \text{bandwidth } B=\frac{f_0}{Q}.\]
+<p>Efficiency rises as the conduction angle shrinks (theoretically 100% as \(\theta_c\to0\), but the output power also goes to zero); practical stages reach 80–90%. Because the output is a sine only at the tuned frequency, class C is used for constant-envelope RF (FM, CW) and for high-level collector modulation in AM transmitters, never for audio.</p>
+<p><b>Class D</b> uses the transistors as switches driven by a PWM version of the signal; an LC low-pass filter recovers the audio. A switch dissipates almost nothing (either \(V\approx0\) or \(I\approx0\)), so efficiencies above 90% are routine. Class E/F are tuned switching amplifiers for RF.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A class-C stage has a tank with \(L=2\ \mu\)H and \(C=200\) pF. Find the resonant frequency.</p><div class="ans"><p>\(f_0=1/(2\pi\sqrt{2\times10^{-6}\times200\times10^{-12}})=1/(2\pi\times2\times10^{-8})=7.96\) MHz.</p></div></div></div>
+<h2 id="s-7"><span class="n">7.</span> Heat sinks and thermal design</h2>
+
+<p>Heat flows from the junction to the air through thermal resistances in series, exactly like current through resistors (temperature ≈ voltage, power ≈ current):</p>
+\[T_J=T_A+P_D\,(\theta_{JC}+\theta_{CS}+\theta_{SA}).\]
+<p>\(\theta_{JC}\) (junction to case) is fixed by the device, \(\theta_{CS}\) by the mica washer and thermal paste, \(\theta_{SA}\) by the heat sink. All are in °C/W. Power derating: above 25 °C case temperature the allowed dissipation falls linearly, \(P_{D}(T)=P_{D}(25°\text{C})-D(T-25)\), where \(D=1/\theta_{JC}\) W/°C.</p>
+<p><b>Thermal runaway</b> in BJTs: \(I_{CBO}\) doubles about every 10 °C and \(V_{BE}\) falls about 2.5 mV/°C, so a hotter transistor conducts more, which heats it further. The stability condition is \(\partial P_C/\partial T_J<1/\theta_{JA}\); design keeps \(V_{CE}\le V_{CC}/2\) and uses emitter degeneration.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A power transistor dissipates 20 W. \(\theta_{JC}=1.5\) °C/W, \(\theta_{CS}=0.5\) °C/W and the ambient is 40 °C. If \(T_{J,max}=150\) °C, what is the largest acceptable \(\theta_{SA}\)?</p><div class="ans"><p>\(\theta_{total}=(150-40)/20=5.5\) °C/W, so \(\theta_{SA}\le5.5-1.5-0.5=3.5\) °C/W.</p></div></div></div>
+<h2 id="s-8"><span class="n">8.</span> UGC NET exam focus</h2>
+
+<div class="box formula"><div class="bt">Formula sheet</div><div class="bb"><ul><li>Class A series-fed: \(\eta_{max}=25\%\); transformer-coupled: 50%; \(R_L'=n^2R_L\).</li>
+<li>Class B: \(\eta=\frac{\pi}{4}\frac{V_p}{V_{CC}}\), max 78.5%; \(P_{D,max}\) (each) \(=V_{CC}^2/(\pi^2R_L)\approx0.2P_{ac,max}\) at \(V_p=2V_{CC}/\pi\).</li>
+<li>Class AB removes crossover distortion with diode / \(V_{BE}\)-multiplier bias.</li>
+<li>Class C: conduction &lt; 180°, tuned load, highest efficiency among linear-mode classes, RF only.</li>
+<li>THD \(=\sqrt{\sum D_n^2}\); push-pull cancels even harmonics.</li>
+<li>\(T_J=T_A+P_D\theta_{JA}\).</li></ul></div></div>
+<p><b>Typical traps.</b> (1) Class-A transistor dissipation is maximum at zero signal; class-B dissipation is maximum at \(V_p=0.636V_{CC}\), not at full output. (2) Efficiency of class B depends on signal level; quoting 78.5% assumes full swing. (3) In a transformer-coupled stage the collector swings to \(2V_{CC}\).</p>
+
+<div class="pager"><a class="pn mid" href="/ugc-net/course/unit-3-analog-circuits/m08.html">Take this topic as a guided module (visualization, practice and graded test) →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}</script>
+</body></html>

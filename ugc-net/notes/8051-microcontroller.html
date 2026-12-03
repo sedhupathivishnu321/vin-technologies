@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8051 Microcontroller and Embedded Interfacing · UGC NET Electronic Science Notes | VIN Technologies</title>
+<meta name="description" content="8051 microcontroller for UGC NET: features, internal RAM and SFRs, register banks, addressing modes, instruction set, timers and TMOD modes, serial baud-rate calculation, interrupt vectors and embedded C interfacing.">
+<link rel="canonical" href="https://vintechnologies.co.in/ugc-net/notes/8051-microcontroller.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="8051 Microcontroller and Embedded Interfacing · UGC NET Electronic Science Notes | VIN Technologies"><meta property="og:description" content="8051 microcontroller for UGC NET: features, internal RAM and SFRs, register banks, addressing modes, instruction set, timers and TMOD modes, serial baud-rate calculation, interrupt vectors and embedded C interfacing."><meta property="og:url" content="https://vintechnologies.co.in/ugc-net/notes/8051-microcontroller.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+</head>
+<body class="notes-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/ugc-net/course/" aria-current="page">NET Course</a><a href="/ugc-net/">NET Mocks</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">GATE Mocks</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/ugc-net/course/">UGC NET Course</a> &rsaquo; <a href="/ugc-net/course/unit-5-microprocessors-c/">Unit 5</a></div><div class="chlabel">UGC NET Electronic Science · Unit 5 notes</div><h1>8051 Microcontroller and Embedded Interfacing</h1><details class="ctoc"><summary>In this chapter</summary><ol><li><a href="#s-1">1. Microprocessor versus microcontroller</a></li><li><a href="#s-2">2. Memory organisation and registers</a></li><li><a href="#s-3">3. Addressing modes and instructions</a></li><li><a href="#s-4">4. Timers and counters</a></li><li><a href="#s-5">5. Serial port and interrupts</a></li><li><a href="#s-6">6. Embedded C and interfacing</a></li><li><a href="#s-7">7. UGC NET exam focus</a></li></ol></details>
+<h2 id="s-1"><span class="n">1.</span> Microprocessor versus microcontroller</h2>
+
+<p>A <b>microcontroller</b> is a computer on a chip: CPU plus program memory, data RAM, timers, serial port, I/O ports and interrupt logic. It is built for embedded control (washing machines, meters, cars), where low cost, low power and few external parts matter more than raw speed. A microprocessor needs external memory and peripherals.</p>
+<p>The Intel <b>8051</b> (MCS-51, 1980) features: 8-bit CPU, <b>4 KB on-chip ROM</b>, <b>128 bytes RAM</b>, <b>four 8-bit I/O ports</b> (32 lines), <b>two 16-bit timers</b>, one full-duplex <b>UART</b>, <b>5 interrupt sources</b> (6 with reset), 64 KB external code and 64 KB external data address spaces (Harvard architecture), boolean processor with 128 bit-addressable bits. 8052: 8 KB ROM, 256 B RAM, 3 timers. 8031: ROM-less.</p>
+<p>A machine cycle is 12 oscillator periods. With an 11.0592 MHz crystal, one machine cycle = 1.085 µs; with 12 MHz, 1 µs.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>How long does a 2-machine-cycle instruction take with a 12 MHz crystal?</p><div class="ans"><p>Machine cycle = 12/12 MHz = 1 µs, so 2 µs.</p></div></div></div>
+<h2 id="s-2"><span class="n">2.</span> Memory organisation and registers</h2>
+
+<p>Internal RAM 00H–7FH:</p>
+<ul><li>00H–1FH: four <b>register banks</b> (bank 0–3) of R0–R7; selected by RS1 RS0 in the PSW. Bank 0 is the default.</li>
+<li>20H–2FH: 16 bytes = <b>128 bit-addressable</b> bits (bit addresses 00H–7FH).</li>
+<li>30H–7FH: general scratch-pad RAM; the stack is usually placed here.</li></ul>
+<p>80H–FFH hold the <b>special function registers (SFRs)</b>: A (ACC, E0H), B (F0H), PSW (D0H), SP (81H, reset value <b>07H</b>, so the stack starts at 08H), DPTR (DPH 83H, DPL 82H), P0 (80H), P1 (90H), P2 (A0H), P3 (B0H), TMOD, TCON, TH0/TL0, TH1/TL1, SCON, SBUF, IE, IP, PCON. SFRs whose address ends in 0 or 8 are bit-addressable.</p>
+<p><b>PSW</b>: CY (D7), AC, F0, RS1, RS0, OV, –, P (D0). Parity P is set for an odd number of 1s in A (so A plus P always has even parity).</p>
+<p>Ports: P0 doubles as multiplexed low address/data bus (needs external pull-ups when used as I/O), P2 as high address, P3 as special functions (RXD P3.0, TXD P3.1, INT0 P3.2, INT1 P3.3, T0 P3.4, T1 P3.5, WR P3.6, RD P3.7). \(\overline{EA}\) = 0 forces code fetch from external memory; ALE and \(\overline{PSEN}\) control external memory.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>RS1 RS0 = 10. Which RAM address is R3?</p><div class="ans"><p>Bank 2 starts at 10H, so R3 = 13H.</p></div></div></div>
+<h2 id="s-3"><span class="n">3.</span> Addressing modes and instructions</h2>
+
+<div class="center"><div class="tw"><table><thead><tr><th>Mode</th><th>Example</th></tr></thead><tbody><tr><td>Immediate</td><td>MOV A, #25H</td></tr><tr><td>Register</td><td>MOV A, R5</td></tr><tr><td>Direct</td><td>MOV A, 40H</td></tr><tr><td>Register indirect</td><td>MOV A, @R0 ; MOVX A, @DPTR</td></tr><tr><td>Indexed</td><td>MOVC A, @A+DPTR (look-up tables in code memory)</td></tr></tbody></table></div></div>
+<ul><li>Data transfer: MOV, MOVC (code memory), MOVX (external data), PUSH/POP (direct addresses), XCH, XCHD.</li>
+<li>Arithmetic: ADD, ADDC, SUBB (only with borrow, so clear CY first), INC, DEC, MUL AB (B:A ← A × B), DIV AB (A = quotient, B = remainder), DA A.</li>
+<li>Logical: ANL, ORL, XRL, CLR, CPL, RL, RLC, RR, RRC, SWAP A.</li>
+<li>Boolean: SETB, CLR, CPL, ANL C, bit; ORL C, bit; MOV C, bit; JB, JNB, JBC, JC, JNC.</li>
+<li>Branch: SJMP (±127), AJMP (2 KB page), LJMP (64 KB), ACALL, LCALL, RET, RETI, JZ, JNZ, <b>DJNZ</b> Rn, rel (decrement and jump if not zero), CJNE (compare and jump if not equal).</li></ul>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>A = 25H, B = 0AH. After MUL AB?</p><div class="ans"><p>25H × 0AH = 37 × 10 = 370 = 0172H: B = 01H, A = 72H, OV = 1 (product &gt; FFH).</p></div></div></div>
+<h2 id="s-4"><span class="n">4.</span> Timers and counters</h2>
+
+<p>Timer 0 and Timer 1 are 16-bit registers (THx:TLx). As a <b>timer</b> they count machine cycles (\(f_{osc}/12\)); as a <b>counter</b> they count pulses on T0/T1. <b>TMOD</b> (not bit-addressable): upper nibble for timer 1, lower for timer 0, each GATE C/\(\overline{T}\) M1 M0.</p>
+<div class="center"><div class="tw"><table><thead><tr><th>Mode (M1 M0)</th><th>Operation</th></tr></thead><tbody><tr><td>0 (00)</td><td>13-bit timer</td></tr><tr><td>1 (01)</td><td>16-bit timer</td></tr><tr><td>2 (10)</td><td>8-bit auto-reload (TH reloads TL), used for baud rates</td></tr><tr><td>3 (11)</td><td>split timer 0 into two 8-bit timers</td></tr></tbody></table></div></div>
+<p><b>TCON</b>: TF1, TR1, TF0, TR0 (overflow flags and run bits) and IE1, IT1, IE0, IT0 for external interrupts.</p>
+<p>Delay in mode 1: count from the loaded value to FFFFH and overflow, i.e. \((65536-N)\) machine cycles. For a delay \(t\) with machine cycle \(T_m\): \(N=65536-t/T_m\).</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>With 12 MHz, what value loaded into TH0:TL0 (mode 1) gives a 10 ms delay?</p><div class="ans"><p>10 ms / 1 µs = 10 000 counts. \(N=65536-10000=55536=\) D8F0H: TH0 = D8H, TL0 = F0H.</p></div></div></div>
+<h2 id="s-5"><span class="n">5.</span> Serial port and interrupts</h2>
+
+<p><b>SCON</b>: SM0 SM1 (mode), SM2, REN (receive enable), TB8, RB8, TI, RI. Mode 1 (8-bit UART, variable baud) is the usual one; the baud rate comes from timer 1 in mode 2:</p>
+\[\text{Baud}=\frac{2^{SMOD}}{32}\times\frac{f_{osc}}{12\,(256-TH1)}.\]
+<p>With 11.0592 MHz and SMOD = 0, \(f_{osc}/(12\times32)=28800\); TH1 = FDH (−3) gives 9600, FAH (−6) gives 4800, F4H (−12) gives 2400. That is why 11.0592 MHz crystals are popular. Setting SMOD (PCON.7) doubles the rate.</p>
+<div class="center"><div class="tw"><table><thead><tr><th>Interrupt</th><th>Vector</th><th>Default priority</th></tr></thead><tbody><tr><td>Reset</td><td>0000H</td><td>—</td></tr><tr><td>External INT0</td><td>0003H</td><td>1 (highest)</td></tr><tr><td>Timer 0 overflow</td><td>000BH</td><td>2</td></tr><tr><td>External INT1</td><td>0013H</td><td>3</td></tr><tr><td>Timer 1 overflow</td><td>001BH</td><td>4</td></tr><tr><td>Serial (RI or TI)</td><td>0023H</td><td>5 (lowest)</td></tr></tbody></table></div></div>
+<p><b>IE</b> register: EA (global enable, D7), ES, ET1, EX1, ET0, EX0. <b>IP</b> sets each source to high or low priority.</p>
+<div class="box example"><div class="bt">Solved Example</div><div class="bb"><p>Value of IE to enable only timer 0 and the serial interrupt.</p><div class="ans"><p>EA = 1, ES = 1 (D4), ET0 = 1 (D1): 1001 0010 = 92H.</p></div></div></div>
+<h2 id="s-6"><span class="n">6.</span> Embedded C and interfacing</h2>
+
+<p>Embedded C (e.g. Keil C51) adds SFR and bit types: <code>sfr P1 = 0x90; sbit LED = P1^0;</code>, data types <code>bit</code>, <code>unsigned char</code> (most efficient, 8-bit), and memory qualifiers <code>code</code>, <code>data</code>, <code>idata</code>, <code>xdata</code>. Typical interfacing: LEDs and switches, 7-segment displays (multiplexed), 16×2 LCD (RS, E, data lines), matrix keypads (row scan), ADC0804/0808, DAC0808, stepper motors (sequence 0x09, 0x0C, 0x06, 0x03 for full step) and DC motors with PWM through an L293D driver, relays through a transistor/ULN2803.</p>
+<p>Other families worth knowing: <b>PIC</b> (Microchip, RISC, Harvard), <b>AVR</b> (Atmel ATmega used in Arduino, RISC, 1 instruction per clock), <b>ARM Cortex-M</b> (32-bit).</p>
+
+<h2 id="s-7"><span class="n">7.</span> UGC NET exam focus</h2>
+<div class="box formula"><div class="bt">Quick facts</div><div class="bb"><ul>
+<li>8051: 4 KB ROM, 128 B RAM, 32 I/O, 2 timers, 1 UART, 5 interrupts, 40 pins; Harvard.</li>
+<li>Machine cycle = 12 clocks; SP resets to 07H; register banks 00–1FH; bit area 20–2FH.</li>
+<li>Vectors 0003H, 000BH, 0013H, 001BH, 0023H.</li>
+<li>Timer modes 0 (13-bit), 1 (16-bit), 2 (8-bit auto-reload), 3 (split).</li>
+<li>Baud 9600 at 11.0592 MHz: TH1 = FDH.</li>
+<li>MOVC for code, MOVX for external data; DJNZ for loops.</li></ul></div></div>
+<div class="pager"><a class="pn mid" href="/ugc-net/course/unit-5-microprocessors-c/m05.html">Take this topic as a guided module (visualization, practice and graded test) →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/ugc-net/course/">UGC NET Course</a><a href="/ugc-net/">UGC NET Mocks</a><a href="/gate/">GATE Notes</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();try{renderMathInElement(document.getElementById('main'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}</script>
+</body></html>

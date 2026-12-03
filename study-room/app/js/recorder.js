@@ -19,7 +19,7 @@ export class Recorder {
     };
     const mixAudio = () => {
       const want = new Map();
-      if (room.media.audio && room.media.micOn) want.set('me', room.media.audio);
+      if (room.media.audio && (room.media.micOn || room.media.screenAudio)) want.set('me', room.media.audio);
       for (const m of room.members.values()) {
         if (m.uid === room.me) continue;
         const st = room.streamOf(m.uid, 'audio');

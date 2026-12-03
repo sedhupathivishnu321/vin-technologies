@@ -4,89 +4,161 @@
 <meta name="google-adsense-account" content="ca-pub-5507647400600607">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Study Room: Free Group Study with Video Calls, Whiteboard and Chat | VIN Technologies</title>
-<meta name="description" content="VIN Study Room is a free online study room for students: group video and voice calls, screen sharing, live whiteboard, polls and quizzes, chat and file sharing. Runs peer-to-peer in your browser with no sign-up server.">
+<meta name="description" content="VIN Study Room is a free online study room for students: group video and voice calls, screen sharing with sound, live whiteboard with pages, polls and quizzes, chat and file sharing, and large meetings for up to 200. Runs peer-to-peer in your browser.">
 <link rel="canonical" href="https://vintechnologies.co.in/study-room/">
 <meta name="robots" content="index,follow">
+<meta name="theme-color" content="#002670">
 <meta property="og:title" content="VIN Study Room: free group study rooms for students">
 <meta property="og:description" content="Video calls, screen sharing, whiteboard, polls, chat and file sharing. Peer-to-peer and encrypted.">
 <meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
-<link rel="stylesheet" href="/style.css?v=7">
+<link rel="preload" href="/assets/fonts/material-symbols-outlined-subset.woff2" as="font" type="font/woff2" crossorigin>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607"
      crossorigin="anonymous"></script>
 <style>
-.pp{max-width:none;margin:0 auto;padding:36px clamp(20px,4vw,72px) 60px;line-height:1.65}
-.pp h1{margin:0 0 6px;font-size:clamp(30px,4vw,44px)}.pp h2{margin:34px 0 10px;font-size:23px}.pp li{margin:5px 0}.pp .upd{color:#6b7686;font-size:18px;max-width:820px}
-.sr-cta{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 8px}
-.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin:16px 0}
-.fcard{border:1.5px solid #e2e8f0;border-radius:14px;padding:18px;background:#fff}
-.fcard h3{margin:8px 0 4px;font-size:18px}.fcard p{margin:0;color:#4b5563;font-size:15px}
-.fico{width:46px;height:46px;border-radius:12px;background:#0f172a;display:flex;align-items:center;justify-content:center}
-.fico svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.steps{counter-reset:s;list-style:none;padding:0;max-width:860px}.steps li{counter-increment:s;position:relative;padding:4px 0 12px 46px}
-.steps li:before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:grid;place-items:center}
-.note{background:#f8fafc;border-left:4px solid var(--accent);padding:12px 16px;border-radius:6px;max-width:900px}
-.pat{border-collapse:collapse;width:100%;max-width:900px;margin:10px 0}.pat th,.pat td{border:1px solid #e2e8f0;padding:8px 10px;text-align:left;vertical-align:top}.pat th{background:#f1f5f9}
-details.faq{max-width:900px;border-bottom:1px solid #e2e8f0;padding:10px 0}details.faq summary{font-weight:700;cursor:pointer}
+/* Same UI template as the Study Room app: tokens, type scale, Material Symbols. */
+@font-face{font-family:"Instrument Sans";font-weight:400 700;font-display:swap;src:url(/assets/fonts/instrument-sans-latin.woff2) format("woff2")}
+@font-face{font-family:"Wix Madefor Display";font-weight:600 700;font-display:swap;src:url(/assets/fonts/wix-madefor-display-latin.woff2) format("woff2")}
+@font-face{font-family:"Source Code Pro";font-weight:500 600;font-display:swap;src:url(/assets/fonts/source-code-pro-latin.woff2) format("woff2")}
+@font-face{font-family:"Material Symbols Outlined";font-weight:300 600;font-display:block;src:url(/assets/fonts/material-symbols-outlined-subset.woff2) format("woff2")}
+:root{--primary:#002670;--on-primary:#fff;--primary-container:#0B3B9B;--on-primary-container:#93ADFF;--secondary:#9D4300;--secondary-container:#FD761A;
+  --surface:#FAF8FF;--lowest:#fff;--low:#F4F3FB;--cont:#EEEDF6;--on-surface:#1A1B21;--variant:#444652;--outline:#747684;--outline-variant:#C4C6D4;
+  --success-c:#7FFC97;--on-success-c:#002109;--warning-c:#FFDCC3;--on-warning-c:#2F1500;
+  --head:"Wix Madefor Display","Instrument Sans",system-ui,sans-serif;--body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Source Code Pro",ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--on-surface);font:400 15px/22px var(--body);-webkit-font-smoothing:antialiased}
+a{color:var(--primary);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3{font-family:var(--head);margin:0}
+.ms{font-family:"Material Symbols Outlined";font-weight:400;font-style:normal;font-size:20px;line-height:1;width:1em;height:1em;display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:middle;font-variation-settings:"FILL" 0,"wght" 400,"GRAD" 0,"opsz" 20}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;padding:8px 14px;border-radius:6px;background:var(--primary);color:#fff;font-weight:600}.skip:focus{top:10px}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+/* top bar (56px, like the app) */
+.tb{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;height:56px;padding:0 24px;border-bottom:1px solid var(--outline-variant);background:var(--lowest)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--on-surface)}.brand:hover{text-decoration:none}
+.brand img{width:32px;height:32px;padding:2px;border:1px solid var(--outline-variant);border-radius:6px;background:#fff}
+.brand b{font:600 20px/28px var(--head);letter-spacing:-.15px}
+.tb nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.tb nav a{padding:6px 10px;border-radius:6px;color:var(--variant);font:600 14px/20px var(--body);white-space:nowrap}
+.tb nav a:hover{background:var(--low);color:var(--on-surface);text-decoration:none}.tb nav a[aria-current=page]{background:var(--primary);color:#fff}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border:1px solid var(--outline-variant);border-radius:6px;background:var(--lowest);color:var(--primary);font:600 13px/16px var(--body);letter-spacing:.2px;white-space:nowrap;transition:background-color 100ms ease-out}
+.btn:hover{background:var(--low);text-decoration:none}.btn .ms{font-size:18px}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}.btn.primary:hover{background:var(--primary-container)}
+/* layout */
+main{max-width:1200px;margin:0 auto;padding:40px 24px 56px;display:flex;flex-direction:column;gap:40px}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center}
+@media (max-width:900px){.hero{grid-template-columns:1fr}}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;background:var(--success-c);color:var(--on-success-c);font:600 11px/16px var(--body);letter-spacing:.3px}
+.hero h1{margin:12px 0 8px;font-size:36px;line-height:44px;letter-spacing:-.5px;font-weight:700}
+@media (max-width:640px){.hero h1{font-size:28px;line-height:34px}}
+.lead{margin:0;color:var(--variant);font-size:15px;line-height:22px;max-width:620px}
+.cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.note{display:flex;gap:12px;padding:16px;border:1px solid var(--outline-variant);border-radius:8px;background:var(--lowest)}
+.note .ms{color:var(--success-c);background:var(--on-success-c);border-radius:6px;padding:6px;width:32px;height:32px;font-size:20px;box-sizing:border-box}
+.note p{margin:0;color:var(--variant);font-size:14px;line-height:20px}.note b{color:var(--on-surface)}
+.preview{padding:16px;border:1px solid var(--outline-variant);border-radius:12px;background:var(--low);display:flex;flex-direction:column;gap:12px}
+.pv-card{padding:16px;border:1px solid var(--outline-variant);border-radius:8px;background:var(--lowest);display:flex;flex-direction:column;gap:8px}
+.pv-card h3{font:600 16px/24px var(--head)}.pv-card p{margin:0;color:var(--variant);font-size:12px;line-height:16px}
+.pv-foot{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--outline-variant);font-size:12px;color:var(--variant)}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font:600 11px/14px var(--body);letter-spacing:.3px}
+.tag.live{background:var(--success-c);color:var(--on-success-c)}.tag.priv{background:var(--warning-c);color:var(--on-warning-c)}.tag .ms{font-size:13px}
+.mono{font:500 13px/18px var(--mono)}
+.sec-h{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.sec-h h2{font-size:24px;line-height:32px;letter-spacing:-.25px;font-weight:700}
+.sec-h p{margin:0;color:var(--variant)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.fcard{display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--outline-variant);border-radius:8px;background:var(--lowest)}
+.fcard .ms{width:36px;height:36px;padding:8px;border-radius:6px;background:var(--primary);color:#fff;box-sizing:border-box}
+.fcard.alt .ms{background:var(--secondary)}
+.fcard h3{font:600 16px/24px var(--head)}.fcard p{margin:0;color:var(--variant);font-size:14px;line-height:20px}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;padding:16px;border:1px solid var(--outline-variant);border-radius:8px;background:var(--lowest);color:var(--variant);font-size:14px;line-height:20px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;margin-bottom:10px;border-radius:50%;background:var(--secondary);color:#fff;font:600 13px var(--mono)}
+.steps b{display:block;margin-bottom:4px;color:var(--on-surface);font:600 16px/24px var(--head)}
+.desk{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:24px;border-radius:12px;background:var(--primary);color:#fff}
+.desk h2{font-size:24px;line-height:32px;color:#fff}.desk p{margin:6px 0 0;color:var(--on-primary-container);font-size:14px;line-height:20px}
+.desk .btn{background:#fff;border-color:#fff;color:var(--primary)}.desk .btn:hover{background:var(--low)}
+@media (max-width:760px){.desk{grid-template-columns:1fr}}
+.tbl{width:100%;border-collapse:collapse;border:1px solid var(--outline-variant);border-radius:8px;overflow:hidden;background:var(--lowest)}
+.tbl th,.tbl td{padding:12px 16px;border-bottom:1px solid var(--outline-variant);text-align:left;vertical-align:top;font-size:14px;line-height:20px}
+.tbl th{width:180px;color:var(--on-surface);font:600 14px var(--body);background:var(--low)}
+.tbl td{color:var(--variant)}
+.faq{border:1px solid var(--outline-variant);border-radius:8px;background:var(--lowest)}
+.faq details+details{border-top:1px solid var(--outline-variant)}
+.faq summary{display:flex;justify-content:space-between;padding:14px 16px;font:600 14px var(--body);cursor:pointer;list-style:none}
+.faq summary::after{content:"expand_more";font-family:"Material Symbols Outlined";font-size:20px;color:var(--variant)}
+.faq details[open] summary::after{content:"expand_less"}
+.faq details p{margin:0;padding:0 16px 14px;color:var(--variant);font-size:14px}
+footer{border-top:1px solid var(--outline-variant);background:var(--low)}
+.foot{max-width:1200px;margin:0 auto;padding:20px 24px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;color:var(--variant);font-size:12px}
+.foot nav{display:flex;flex-wrap:wrap;gap:6px 16px}.foot a{color:var(--variant);font-weight:600}
 </style>
-<script>window.LL_NOGATE=true</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/gate/">Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/ugc-net/">UGC NET</a><a href="/study-room/" aria-current="page">Study Room</a><a href="/lab/">Circuits</a><a href="/lab/network/">Networks</a><a href="/lab/trainer/">Trainers</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav></div></header>
-<main id="main" class="pp">
-<div class="fico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 3a4 4 0 010 8M22 21a7 7 0 00-5-6.7"/></svg></div>
-<h1>VIN Study Room</h1>
-<p class="upd">Study together online, free. Open a room for your GATE, UGC NET or semester preparation and invite friends. Talk on video, share your screen, solve problems on a shared whiteboard, run quick polls and quizzes, chat and pass notes around, all in your browser.</p>
-<div class="sr-cta"><a class="btn primary" href="/study-room/app/">Open Study Room</a><a class="btn" href="/study-room/app/#/explore">Browse public rooms</a><a class="btn amber" href="#desktop">Download for Windows</a></div>
-<p class="note"><b>No server in the middle.</b> Video, voice, chat and files go directly between the people in a room over encrypted WebRTC connections. Public relay brokers are used only to help devices find each other, and those messages are signed and encrypted too. Your account lives on your own device.</p>
+<header class="tb"><a class="brand" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="32" height="32"><b>VIN Technologies</b></a>
+<nav aria-label="Main"><a href="/gate/">Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/ugc-net/">UGC NET</a><a href="/study-room/" aria-current="page">Study Room</a><a href="/lab/">Circuits</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav></header>
+<main id="main">
+<section class="hero">
+  <div>
+    <span class="pill"><span class="ms">bolt</span> Free · no sign-up server</span>
+    <h1>Study together in VIN Study Room</h1>
+    <p class="lead">Open a room for your GATE, UGC NET or semester preparation and invite friends. Talk on video, share your screen with sound, solve problems on a shared whiteboard, run polls and quizzes, chat and pass notes around, all in your browser.</p>
+    <div class="cta"><a class="btn primary" href="/study-room/app/"><span class="ms">video_call</span>Open Study Room</a><a class="btn" href="/study-room/app/#/explore"><span class="ms">explore</span>Browse public rooms</a><a class="btn" href="#desktop"><span class="ms">download</span>Windows app</a></div>
+  </div>
+  <div class="preview" aria-hidden="true">
+    <div class="pv-card"><div><span class="tag live">Live · 6 in call</span></div><h3>GATE ECE study hall</h3><p>Hosted by VIN Technologies · Public</p><p>Doubts, problem solving and revision on the shared whiteboard.</p><div class="pv-foot"><span>Large meeting · up to 200</span><span class="btn primary" style="height:30px">Join Room</span></div></div>
+    <div class="pv-card"><div><span class="tag priv"><span class="ms">lock</span> Private · Invite only</span></div><h3>Network Theory group</h3><p>Hosted by you · Password protected</p><div class="pv-foot"><span class="mono">K7QX2M9A</span><span class="btn" style="height:30px">Start Call</span></div></div>
+  </div>
+</section>
 
-<h2>What you can do</h2>
+<div class="note"><span class="ms">shield</span><p><b>No server in the middle.</b> Video, voice, chat and files go directly between the people in a room over encrypted WebRTC connections. Public relay brokers only help devices find each other, and those messages are signed and encrypted too. Your account lives on your own device.</p></div>
+
+<section><div class="sec-h"><div><h2>What you can do</h2><p>Everything a study group needs, in one room.</p></div></div>
 <div class="fgrid">
-  <div class="fcard"><div class="fico"><svg viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 10l6-3v10l-6-3"/></svg></div><h3>Group video and voice calls</h3><p>Small groups of up to 8 where everyone sees everyone, with camera, microphone and speaker selection, a network quality indicator and automatic reconnection.</p></div>
-  <div class="fcard"><div class="fico"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 3a4 4 0 010 8M22 21a7 7 0 00-5-6.7"/></svg></div><h3>Large meetings, up to 200</h3><p>The presenter's screen is shown to everyone first. Each person picks the 4 to 8 cameras they want to see. The host, moderators and allowed speakers talk; others raise a hand.</p></div>
-  <div class="fcard"><div class="fico"><svg viewBox="0 0 24 24"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></svg></div><h3>Screen sharing</h3><p>Share your whole screen, a window or a browser tab to walk through slides, a simulator or a solved paper.</p></div>
-  <div class="fcard"><div class="fico"><svg viewBox="0 0 24 24"><path d="M3 4h18v13H3zM8 21l4-4 4 4"/></svg></div><h3>Live whiteboard</h3><p>Pen, highlighter, shapes, arrows and text that everyone sees as you draw. Save the board as an image afterwards.</p></div>
-  <div class="fcard"><div class="fico"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></div><h3>Polls and quizzes</h3><p>Ask a question, collect votes live, or run a quiz that reveals the correct answer when you close it.</p></div>
-  <div class="fcard"><div class="fico"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg></div><h3>Chat and private messages</h3><p>Group chat with links and search, private messages inside a room, and encrypted one-to-one messages with friends outside rooms.</p></div>
-  <div class="fcard"><div class="fico"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg></div><h3>Share notes and PDFs</h3><p>Send notes, PDFs, images and documents to everyone in the room, peer-to-peer (up to 100 MB per file).</p></div>
-  <div class="fcard"><div class="fico"><svg viewBox="0 0 24 24"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/></svg></div><h3>Host and moderator controls</h3><p>Waiting room, room password, lock room, mute or remove participants, ban, slow mode, turn chat off, limit screen sharing, assign moderators.</p></div>
-  <div class="fcard"><div class="fico"><svg viewBox="0 0 24 24"><path d="M12 17a5 5 0 100-10 5 5 0 000 10z"/></svg></div><h3>Recording with consent</h3><p>Hosts can record a session to their own computer. Everyone is asked first, and anyone who declines is left out of the recording.</p></div>
-  <div class="fcard"><div class="fico"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/></svg></div><h3>Attendance</h3><p>Hosts see who joined, when and for how long, the peak count and session time, and can export attendance as a CSV file.</p></div>
-</div>
+  <div class="fcard"><span class="ms">videocam</span><h3>Group video and voice calls</h3><p>Small groups of up to 8 where everyone sees everyone, with device selection, a network quality indicator and automatic reconnection.</p></div>
+  <div class="fcard alt"><span class="ms">groups</span><h3>Large meetings, up to 200</h3><p>The presenter's screen is shown to everyone first. Each person picks the 4 to 8 cameras they want to see. The host, moderators and allowed speakers talk; others raise a hand.</p></div>
+  <div class="fcard"><span class="ms">present_to_all</span><h3>Screen sharing with sound</h3><p>Share your whole screen, a window or a browser tab. Play a video and everyone hears its sound together with your voice.</p></div>
+  <div class="fcard alt"><span class="ms">draw</span><h3>Whiteboard with pages</h3><p>Pen, highlighter, shapes and text everyone sees live. Add pages, paste screenshots and images (Ctrl+V), move and resize them, and save any page.</p></div>
+  <div class="fcard"><span class="ms">bar_chart</span><h3>Polls and quizzes</h3><p>Ask a question, collect votes live, or run a quiz that reveals the correct answer when you close it.</p></div>
+  <div class="fcard alt"><span class="ms">chat</span><h3>Chat and private messages</h3><p>Group chat with search, private messages inside a room, and encrypted one-to-one messages outside rooms.</p></div>
+  <div class="fcard"><span class="ms">folder_open</span><h3>Share notes and PDFs</h3><p>Send notes, PDFs, images and documents to everyone in the room, peer-to-peer (up to 100 MB per file).</p></div>
+  <div class="fcard alt"><span class="ms">workspace_premium</span><h3>Host and moderator controls</h3><p>Waiting room, password, lock, mute or remove participants, ban, slow mode, chat off, screen-share limits, moderators.</p></div>
+  <div class="fcard"><span class="ms">radio_button_checked</span><h3>Recording with consent</h3><p>Hosts can record to their own computer. Everyone is asked first; anyone who declines is left out.</p></div>
+  <div class="fcard alt"><span class="ms">analytics</span><h3>Attendance</h3><p>See who joined, when and for how long, peak count and session time, and export attendance as CSV.</p></div>
+</div></section>
 
-<h2>How to start</h2>
+<section><div class="sec-h"><div><h2>How to start</h2></div></div>
 <ol class="steps">
-  <li><b>Create your account.</b> Open Study Room, enter your name and a password. Your account is a private key stored on your device. Use <i>Profile → Export account</i> to keep a backup or to log in on another device.</li>
-  <li><b>Create a room</b> (public, so others can find it in Explore, or private with an invite link), or join one of the official study halls.</li>
-  <li><b>Invite friends.</b> Copy the invite link or invite online students directly. For a private room, the link is the key.</li>
-  <li><b>Study.</b> Use the bottom bar for mic, camera, screen share, raise hand, reactions, whiteboard and recording. The side panel holds chat, people, files, polls and host tools.</li>
-</ol>
+  <li><b>Create your account</b>Enter your name and a password. Your account is a private key on your device; use Profile → Export account to keep a backup or move to another device.</li>
+  <li><b>Create or join a room</b>Public rooms appear in Explore; private rooms are opened with an invite link. Official study halls are always open.</li>
+  <li><b>Invite friends</b>Copy the invite link or invite online classmates directly. For a private room, the link is the key.</li>
+  <li><b>Study</b>The bottom bar has mic, camera, screen share, hand, reactions, whiteboard and recording; the side panel has chat, people, files, polls and host tools.</li>
+</ol></section>
 
-<h2 id="desktop">Desktop app for Windows</h2>
-<p>The desktop app is the same Study Room with extras: it can minimise to the system tray, start when you log in, flash and notify on new messages, use a global mute shortcut (Ctrl + Shift + M), and notify you about updates.</p>
-<p><a class="btn primary" href="https://github.com/sedhupathivishnu321/vin-technologies/releases/download/study-room-v1.1.0/VIN-Study-Room-Setup-1.1.0.exe">Download VIN Study Room for Windows (installer)</a></p>
-<p class="upd" style="font-size:14px">Windows 10/11, 64-bit. Windows SmartScreen may warn because the installer is new and unsigned: choose <i>More info → Run anyway</i>.</p>
+<section class="desk" id="desktop"><div><h2>Desktop app for Windows</h2><p>The same Study Room with a system tray, start with Windows, desktop alerts, a global mute shortcut (Ctrl + Shift + M), computer sound sharing and update notices. Windows 10/11, 64-bit. The installer is new and unsigned, so SmartScreen may warn: choose More info → Run anyway.</p></div>
+<a class="btn" href="https://github.com/sedhupathivishnu321/vin-technologies/releases/download/study-room-v1.2.0/VIN-Study-Room-Setup-1.2.0.exe"><span class="ms">download</span>Download installer</a></section>
 
-<h2>Good to know</h2>
-<table class="pat">
-<tr><th>Topic</th><th>Details</th></tr>
-<tr><td>Room size</td><td><b>Small group:</b> everyone sends video to everyone, so up to about 8 people (12 at most). <b>Large meeting:</b> up to 200. Video is passed along from viewer to viewer (each computer forwards a few streams), so the presenter does not need a fast connection. Computers with a good connection help relay; phones only watch. Viewers far down the chain see the presenter about 1 to 2 seconds late, and if someone relaying for you leaves, your video pauses for a few seconds while it reconnects.</td></tr>
-<tr><td>Strict networks</td><td>Some college, office or mobile networks block direct connections. If someone cannot connect, try a different network or add a TURN relay under <i>Settings → Network</i>.</td></tr>
-<tr><td>Chat history and files</td><td>Chat history is saved on each person's device. Files can be downloaded while someone who has them is in the room. Nothing is stored on a server.</td></tr>
-<tr><td>Privacy</td><td>Private rooms are end-to-end encrypted with a key that only people holding the invite link (and password, if set) have. Public rooms are listed with their name, subject, host name and number of people inside.</td></tr>
-<tr><td>Safety</td><td>Report any user from the chat or the people list. Reports go to the room's hosts and, encrypted, to the VIN Study Room administrator, who can suspend or block accounts.</td></tr>
-<tr><td>Browsers</td><td>Recent Chrome, Edge, Firefox or Safari on a computer or phone. Screen sharing works on computers.</td></tr>
-</table>
+<section><div class="sec-h"><div><h2>Good to know</h2></div></div>
+<table class="tbl">
+<tr><th>Room size</th><td><b>Small group:</b> everyone sends video to everyone, so up to about 8 people (12 at most). <b>Large meeting:</b> up to 200. Video is passed along from viewer to viewer, so the presenter does not need a fast connection. Computers with a good connection help relay; phones only watch. Viewers far down the chain see the presenter about 1 to 2 seconds late, and if someone relaying for you leaves, your video pauses for a few seconds while it reconnects.</td></tr>
+<tr><th>Strict networks</th><td>Some college, office or mobile networks block direct connections. If someone cannot connect, try a different network or add a TURN relay under Settings → Network.</td></tr>
+<tr><th>Chat history and files</th><td>Chat history is saved on each person's device. Files can be downloaded while someone who has them is in the room. Nothing is stored on a server.</td></tr>
+<tr><th>Privacy</th><td>Private rooms are end-to-end encrypted with a key that only people holding the invite link (and password, if set) have. Public rooms are listed with their name, subject, host name and number of people inside.</td></tr>
+<tr><th>Safety</th><td>Report any user from the chat or the people list. Reports go to the room's hosts and, encrypted, to the VIN Study Room administrator, who can suspend or block accounts.</td></tr>
+<tr><th>Browsers</th><td>Recent Chrome, Edge, Firefox or Safari on a computer or phone. Screen sharing works on computers.</td></tr>
+</table></section>
 
-<h2>Questions</h2>
-<details class="faq"><summary>Is it really free?</summary><p>Yes. There is no server to pay for: rooms run between the participants' own devices.</p></details>
-<details class="faq"><summary>I forgot my password. Can it be reset?</summary><p>No. Your account key is encrypted with your password on your device and nobody else has a copy. If you exported your account file, you still need its password. Otherwise, create a new account.</p></details>
-<details class="faq"><summary>Can I use it on my phone?</summary><p>Yes, in the phone's browser. Audio-only mode saves mobile data.</p></details>
-<details class="faq"><summary>Who can see my private messages?</summary><p>Only you and the other person. Messages are encrypted for the recipient's key before they leave your device.</p></details>
+<section><div class="sec-h"><div><h2>Questions</h2></div></div>
+<div class="faq">
+<details><summary>Is it really free?</summary><p>Yes. There is no server to pay for: rooms run between the participants' own devices.</p></details>
+<details><summary>I forgot my password. Can it be reset?</summary><p>No. Your account key is encrypted with your password on your device and nobody else has a copy. If you exported your account file, you still need its password. Otherwise, create a new account.</p></details>
+<details><summary>Can I use it on my phone?</summary><p>Yes, in the phone's browser. Audio-only mode saves mobile data.</p></details>
+<details><summary>Who can see my private messages?</summary><p>Only you and the other person. Messages are encrypted for the recipient's key before they leave your device.</p></details>
+</div></section>
 </main>
-<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
-<div><a href="/gate/">GATE Notes</a><a href="/ugc-net/">UGC NET</a><a href="/study-room/">Study Room</a><a href="/lab/">Circuit Simulator</a><a href="/labs/">Lab Experiments</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<footer><div class="foot"><span>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</span>
+<nav aria-label="Footer"><a href="/gate/">GATE Notes</a><a href="/ugc-net/">UGC NET</a><a href="/study-room/">Study Room</a><a href="/lab/">Circuit Simulator</a><a href="/labs/">Lab Experiments</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav></div></footer>
 <script>document.getElementById('year').textContent=new Date().getFullYear()</script>
 </body>
 </html>

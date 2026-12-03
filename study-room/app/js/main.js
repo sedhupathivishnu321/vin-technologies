@@ -146,7 +146,9 @@ function shell() {
   <aside class="side" id="side">
     <a class="brand" href="#/"><img src="/assets/vin-mark.png" alt="" width="34" height="34"><span><b>Study Room</b><small>VIN Technologies</small></span></a>
     <nav aria-label="App">${NAV.map(([h, i, l, b]) => `<a href="${h}" data-nav="${h}">${ic(i)}<span>${l}</span>${b ? `<em class="badge" data-badge="${b}" hidden></em>` : ''}</a>`).join('')}
-    <a href="#/admin" data-nav="#/admin" class="admin-link">${ic('shield')}<span>Super admin</span></a></nav>
+    </nav>
+    <div class="rail-online" id="rail-online" aria-label="Online classmates"></div>
+    <nav aria-label="Admin" class="nav-admin"><a href="#/admin" data-nav="#/admin" class="admin-link">${ic('shield')}<span>Super admin</span></a></nav>
     <div class="side-foot">
       <button class="me-card" data-go="#/profile" id="me-card"></button>
       <div class="row"><a href="../" class="mini-link">About Study Room</a><span class="ver">v${APP_VERSION}</span></div>
@@ -155,10 +157,11 @@ function shell() {
   <div class="main">
     <header class="top">
       <button class="icon-btn only-m" id="menu-btn" aria-label="Menu">${ic('menu')}</button>
-      <form class="search" id="gsearch" role="search"><span>${ic('search')}</span><input id="q" placeholder="Search rooms, students, messages, files  (Ctrl+K)" aria-label="Search"></form>
-      <span class="netdot" id="netdot" title="Network">${ic('wifi')}<b></b></span>
-      <button class="icon-btn" data-go="#/notifications" aria-label="Notifications">${ic('bell')}<em class="badge" data-badge="nt" hidden></em></button>
+      <form class="search" id="gsearch" role="search"><span>${ic('search')}</span><input id="q" placeholder="Search messages, classmates, rooms, or files…" aria-label="Search"><kbd>Ctrl K</kbd></form>
+      <span class="netpill" id="netdot" title="Network">${ic('wifi')}<b>Connecting…</b></span>
+      <button class="icon-btn" data-go="#/notifications" aria-label="Notifications">${ic('bell')}<span class="notif-dot" data-dot="nt" hidden></span></button>
       <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">${ic('moon')}</button>
+      <a class="btn primary only-d" href="#/create">${ic('cam')} Create Study Room</a>
     </header>
     <div id="banner"></div>
     <div id="callbar"></div>
@@ -181,21 +184,35 @@ export function refreshChrome() {
   const nt = store.u.get('notifs', []).filter((n) => !n.read).length;
   $$('[data-badge="dm"]').forEach((b) => { b.hidden = !un; b.textContent = un > 99 ? '99+' : un; });
   $$('[data-badge="nt"]').forEach((b) => { b.hidden = !nt; b.textContent = nt > 99 ? '99+' : nt; });
+  $$('[data-dot="nt"]').forEach((b) => { b.hidden = !nt; });
+  railOnline();
   const r = route();
   $$('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === '#/' + r.parts[0] || (a.dataset.nav === '#/' && !r.parts[0])));
   const nd = $('#netdot');
   if (nd && app.net) {
     const st = app.net.status;
     const q = app.room && app.room.quality;
-    nd.className = 'netdot ' + (st !== 'online' ? 'bad' : q === 'poor' ? 'bad' : q === 'fair' ? 'warn' : 'ok');
-    nd.title = st !== 'online' ? 'Reconnecting to the network…' : q ? 'Call quality: ' + q : 'Connected';
-    nd.querySelector('b').textContent = st !== 'online' ? 'Offline' : q && q !== 'good' ? q : '';
+    nd.className = 'netpill ' + (st !== 'online' ? 'bad' : q === 'poor' ? 'bad' : q === 'fair' ? 'warn' : 'ok');
+    nd.title = st !== 'online' ? 'Reconnecting to the network…' : q ? 'Call quality: ' + q : 'Connected to the Study Room network';
+    const rtt = app.room && app.room.medianRtt ? app.room.medianRtt() : 0;
+    nd.querySelector('b').textContent = st !== 'online' ? 'Offline' : app.room && app.room.phase === 'in'
+      ? ({ good: 'HD', fair: 'SD', poor: 'Weak' }[q] || 'HD') + (rtt ? ' · ' + rtt + 'ms' : '') : 'Online';
   }
   const tb = $('#theme-btn'); if (tb) tb.innerHTML = ic(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon');
   const pol = app.net && app.net.policy;
   const bn = $('#banner');
   if (bn) bn.innerHTML = pol && pol.announcement ? `<div class="announce">${ic('bell')}<span>${esc(pol.announcement)}</span></div>` : '';
   roomview.callbar();
+}
+function railOnline() {
+  const el = $('#rail-online'); if (!el || !app.net) return;
+  const list = app.net.onlineUsers().filter((u) => u.uid !== app.id.uid && u.status !== 'invisible');
+  const key = list.map((u) => u.uid + (u.room ? u.room.name : '') + u.status).join();
+  if (el.dataset.k === key) return;
+  el.dataset.k = key;
+  el.innerHTML = `<div class="rh"><span>Online classmates</span><span>${list.length}</span></div>` +
+    (list.length ? list.slice(0, 7).map((u) => `<a href="#/user/${esc(u.uid)}">${avatar(u, 28, 'on')}<span style="min-width:0"><b>${esc(u.name)}</b><small>${esc(u.room && u.room.name ? 'In ' + u.room.name : statusLabel(u.status))}</small></span></a>`).join('')
+      : '<p class="empty-r">Nobody else online right now.</p>');
 }
 export function statusLabel(s) { return { online: 'Online', away: 'Away', busy: 'Busy, studying', invisible: 'Invisible' }[s] || 'Online'; }
 

@@ -1,12 +1,18 @@
 // Local microphone / camera / screen capture with device selection and low-bandwidth profiles.
+// When a screen is shared with sound (a video, a tab, system audio), that sound is mixed with
+// the microphone into ONE outgoing audio track, so others hear both. Muting the microphone
+// keeps the shared sound playing.
 export class Media extends EventTarget {
   constructor(settings) {
     super();
     this.s = settings;
-    this.audio = null; this.cam = null; this.screen = null;
+    this.mic = null; this.cam = null; this.screen = null; this.screenAudio = null;
+    this.mix = null; // { ac, dest, track, micNode, scrNode, scrGain }
     this.micOn = false; this.camOn = false;
     this.error = '';
   }
+  // The audio track that is sent to others: the mix while sharing sound, otherwise the mic.
+  get audio() { return this.mix ? this.mix.track : this.mic; }
   emit() { this.dispatchEvent(new Event('change')); }
   audioConstraints() {
     return {
@@ -21,27 +27,28 @@ export class Media extends EventTarget {
       width: { ideal: low ? 320 : 960 }, height: { ideal: low ? 180 : 540 }, frameRate: { ideal: low ? 12 : 24, max: 30 },
     };
   }
+  async getMic() {
+    const st = await navigator.mediaDevices.getUserMedia({ audio: this.audioConstraints() });
+    this.mic = st.getAudioTracks()[0];
+    if (this.mix) this.rebuildMix();
+  }
   async init({ mic = true, cam = true } = {}) {
     this.error = '';
-    try {
-      const st = await navigator.mediaDevices.getUserMedia({ audio: this.audioConstraints() });
-      this.audio = st.getAudioTracks()[0];
-      this.audio.enabled = mic; this.micOn = mic;
-    } catch (e) { this.error = 'Microphone unavailable (' + (e.name || e) + ')'; }
+    try { await this.getMic(); this.mic.enabled = mic; this.micOn = mic; }
+    catch (e) { this.error = 'Microphone unavailable (' + (e.name || e) + ')'; }
     if (cam && !this.s.audioOnly) await this.setCam(true, true);
     this.emit();
   }
   async setMic(on) {
-    if (on && !this.audio) {
-      try {
-        const st = await navigator.mediaDevices.getUserMedia({ audio: this.audioConstraints() });
-        this.audio = st.getAudioTracks()[0];
-      } catch (e) { this.error = 'Microphone blocked: allow it in the browser address bar.'; this.emit(); return false; }
+    if (on && !this.mic) {
+      try { await this.getMic(); } catch (e) { this.error = 'Microphone blocked: allow it in the browser address bar.'; this.emit(); return false; }
     }
-    if (this.audio) this.audio.enabled = on;
-    this.micOn = !!(on && this.audio);
+    if (this.mic) this.mic.enabled = on;
+    this.micOn = !!(on && this.mic);
     this.emit(); return true;
   }
+  // Used when a host mutes you: the mic goes silent, shared screen sound is unaffected.
+  forceMicOff() { if (this.mic) this.mic.enabled = false; this.micOn = false; }
   async setCam(on, quiet) {
     if (on) {
       if (!this.cam) {
@@ -62,32 +69,75 @@ export class Media extends EventTarget {
     if (!quiet) this.emit();
     return true;
   }
+  // Returns { ok, audio } — audio tells whether sound is being shared too.
   async startScreen() {
     try {
+      let wantAudio = true;
       if (window.vinDesktop && window.vinDesktop.pickScreen) {
-        const ok = await window.vinDesktop.pickScreen();
-        if (!ok) return false;
+        const pick = await window.vinDesktop.pickScreen();
+        if (!pick) return { ok: false };
+        wantAudio = pick.audio !== false;
       }
       const st = await navigator.mediaDevices.getDisplayMedia({
-        video: { frameRate: { ideal: this.s.lowBandwidth ? 5 : 15 }, width: { max: 1920 }, height: { max: 1080 } }, audio: false,
+        video: { frameRate: { ideal: this.s.lowBandwidth ? 5 : 15 }, width: { max: 1920 }, height: { max: 1080 } },
+        audio: wantAudio ? {
+          // keep the shared sound clean, and leave out the call's own audio where the browser allows it
+          echoCancellation: true, noiseSuppression: false, autoGainControl: false,
+          suppressLocalAudioPlayback: false, restrictOwnAudio: true,
+        } : false,
+        systemAudio: 'include', windowAudio: 'system', selfBrowserSurface: 'exclude', surfaceSwitching: 'include',
       });
-      this.screen = st.getVideoTracks()[0];
-      try { this.screen.contentHint = 'detail'; } catch (e) {}
-      this.screen.onended = () => { this.screen = null; this.emit(); };
-      this.emit(); return true;
-    } catch (e) { return false; }
+      this.attachScreen(st.getVideoTracks()[0], st.getAudioTracks()[0] || null);
+      return { ok: true, audio: !!this.screenAudio };
+    } catch (e) { return { ok: false }; }
   }
-  stopScreen() { if (this.screen) { this.screen.stop(); this.screen = null; this.emit(); } }
+  attachScreen(video, audio) {
+    this.stopScreen(true);
+    this.screen = video;
+    try { this.screen.contentHint = 'detail'; } catch (e) {}
+    this.screen.onended = () => this.stopScreen();
+    if (audio) {
+      this.screenAudio = audio;
+      audio.onended = () => { this.screenAudio = null; this.teardownMix(); this.emit(); };
+      this.rebuildMix();
+    }
+    this.emit();
+  }
+  rebuildMix() {
+    this.teardownMix();
+    if (!this.screenAudio) return;
+    const ac = new AudioContext({ latencyHint: 'interactive' });
+    const dest = ac.createMediaStreamDestination();
+    const scrNode = ac.createMediaStreamSource(new MediaStream([this.screenAudio]));
+    const scrGain = ac.createGain(); scrGain.gain.value = this.s.screenAudioGain ?? 0.9;
+    scrNode.connect(scrGain).connect(dest);
+    let micNode = null;
+    if (this.mic) { micNode = ac.createMediaStreamSource(new MediaStream([this.mic])); micNode.connect(dest); }
+    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    const track = dest.stream.getAudioTracks()[0];
+    try { track.contentHint = 'music'; } catch (e) {}
+    this.mix = { ac, dest, track, micNode, scrNode, scrGain };
+  }
+  teardownMix() {
+    if (!this.mix) return;
+    try { this.mix.track.stop(); } catch (e) {}
+    this.mix.ac.close().catch(() => {});
+    this.mix = null;
+  }
+  setScreenAudioVolume(v) { this.s.screenAudioGain = v; if (this.mix) this.mix.scrGain.gain.value = v; }
+  stopScreen(quiet) {
+    if (this.screen) { this.screen.onended = null; this.screen.stop(); this.screen = null; }
+    if (this.screenAudio) { this.screenAudio.onended = null; this.screenAudio.stop(); this.screenAudio = null; }
+    this.teardownMix();
+    if (!quiet) this.emit();
+  }
   async switchDevice(kind, deviceId) {
     if (kind === 'mic') {
       this.s.mic = deviceId;
       const was = this.micOn;
-      if (this.audio) this.audio.stop();
-      this.audio = null;
-      try {
-        const st = await navigator.mediaDevices.getUserMedia({ audio: this.audioConstraints() });
-        this.audio = st.getAudioTracks()[0]; this.audio.enabled = was;
-      } catch (e) { this.micOn = false; }
+      if (this.mic) this.mic.stop();
+      this.mic = null;
+      try { await this.getMic(); this.mic.enabled = was; } catch (e) { this.micOn = false; }
     } else if (kind === 'cam') {
       this.s.cam = deviceId;
       if (this.camOn) { if (this.cam) this.cam.stop(); this.cam = null; await this.setCam(true, true); }
@@ -107,7 +157,8 @@ export class Media extends EventTarget {
     } catch (e) { return { mic: [], cam: [], speaker: [] }; }
   }
   stopAll() {
-    [this.audio, this.cam, this.screen].forEach((t) => t && t.stop());
-    this.audio = this.cam = this.screen = null; this.micOn = this.camOn = false;
+    this.stopScreen(true);
+    [this.mic, this.cam].forEach((t) => t && t.stop());
+    this.mic = this.cam = null; this.micOn = this.camOn = false;
   }
 }

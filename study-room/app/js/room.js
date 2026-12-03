@@ -31,6 +31,7 @@ export class Room extends EventTarget {
     this.peers = new Map();
     this.state = { ...DEFAULT_ROOM_STATE };
     this.chat = []; this.polls = new Map(); this.wb = []; this.files = new Map();
+    this.wbPages = [{ id: 'p1', name: 'Page 1' }]; this.wbPagesTs = 0;
     this.att = []; this.knocks = new Map(); this.pendingOffers = new Map(); this.iceStash = {};
     this.phase = 'init'; this.joinedAt = 0;
     this.lastChat = new Map(); this.transfers = new Map(); this.tx = 1;
@@ -433,7 +434,7 @@ export class Room extends EventTarget {
   async mediaChanged() {
     // hard-mute: the host has muted me, so refuse to transmit audio
     const hm = this.state.hardMuted[this.me];
-    if (this.media.micOn && hm && (hm < 0 || hm > Date.now())) { this.media.audio.enabled = false; this.media.micOn = false; this.emit('toast', 'You are muted by the host.'); }
+    if (this.media.micOn && hm && (hm < 0 || hm > Date.now())) { this.media.forceMicOff(); this.emit('toast', 'You are muted by the host.'); }
     await this.updateSenders();
     this.sendMe();
     this.emit('update');
@@ -453,9 +454,10 @@ export class Room extends EventTarget {
     const low = this.s.lowBandwidth;
     const cam = low ? 120000 : Math.max(150000, Math.min(900000, Math.round(1500000 / n)));
     const scr = low ? 300000 : Math.max(400000, Math.min(2000000, Math.round(3000000 / n)));
+    const aud = this.media.screenAudio ? 128000 : 40000;
     for (const p of this.peers.values()) {
       const trs = p.pc.getTransceivers();
-      [[SLOT_CAM, cam], [SLOT_SCREEN, scr]].forEach(([slot, br]) => {
+      [[SLOT_AUDIO, aud], [SLOT_CAM, cam], [SLOT_SCREEN, scr]].forEach(([slot, br]) => {
         const s = trs[slot] && trs[slot].sender;
         if (!s || !s.track) return;
         const prm = s.getParameters();
@@ -516,8 +518,12 @@ export class Room extends EventTarget {
     if (key !== this.speakingKey) { this.speakingKey = key; this.speaking = new Set(speaking); this.emit('speaking', this.speaking); }
   }
 
+  medianRtt() {
+    const v = [...this.peers.values()].map((p) => p.net && p.net.rtt).filter((x) => x > 0).sort((a, b) => a - b);
+    return v.length ? v[Math.floor(v.length / 2)] : 0;
+  }
   levelSources() {
-    const sources = [[this.me, this.media.micOn && this.media.audio ? this.media.audio : null]];
+    const sources = [[this.me, this.media.micOn && this.media.mic ? this.media.mic : null]];
     for (const p of this.peers.values()) sources.push([p.uid, p.streams.audio && p.streams.audio.getAudioTracks()[0]]);
     return sources;
   }
@@ -545,19 +551,19 @@ export class Room extends EventTarget {
     const m = this.members.get(this.me) || {};
     return {
       t: 'me', prof: this.prof(), joinedAt: this.joinedAt, mic: this.media.micOn, cam: this.media.camOn && !this.state.videoOff[this.me],
-      screen: !!this.media.screen && this.canShare(this.me), hand: !!m.hand, handAt: m.handAt || 0, consent: m.consent ?? null,
+      screen: !!this.media.screen && this.canShare(this.me), sa: !!this.media.screenAudio && this.canShare(this.me), hand: !!m.hand, handAt: m.handAt || 0, consent: m.consent ?? null,
     };
   }
   sendMe() {
     const m = this.members.get(this.me);
-    if (m) { const mm = this.meMsg(); Object.assign(m, { mic: mm.mic, cam: mm.cam, screen: mm.screen }); }
+    if (m) { const mm = this.meMsg(); Object.assign(m, { mic: mm.mic, cam: mm.cam, screen: mm.screen, sa: mm.sa }); }
     this.bcast(this.meMsg());
   }
   publicState() { const s = { ...this.state }; return s; }
   syncMsg() {
     return {
       t: 'sync', state: this.publicState(), chat: this.chat.filter((c) => !c.to).slice(-200),
-      polls: [...this.polls.values()], wb: this.wb.slice(-4000),
+      polls: [...this.polls.values()], wb: this.wb.slice(-4000), wbPages: this.wbPages, wbPagesTs: this.wbPagesTs,
       files: [...this.files.values()].map(fileMeta), att: this.att,
     };
   }
@@ -569,7 +575,7 @@ export class Room extends EventTarget {
     switch (b.t) {
       case 'me': {
         const wasHand = m.hand;
-        Object.assign(m, { prof: b.prof || m.prof, mic: !!b.mic, cam: !!b.cam, screen: !!b.screen, hand: !!b.hand, handAt: b.handAt || 0, consent: b.consent ?? m.consent });
+        Object.assign(m, { prof: b.prof || m.prof, mic: !!b.mic, cam: !!b.cam, screen: !!b.screen, sa: !!b.sa, hand: !!b.hand, handAt: b.handAt || 0, consent: b.consent ?? m.consent });
         if (b.joinedAt && !m.joinedAt) m.joinedAt = b.joinedAt;
         if (b.hand && !wasHand) this.emit('hand', m);
         this.emit('update'); this.emit('media', uid);
@@ -581,7 +587,8 @@ export class Room extends EventTarget {
         if (b.state) { this.state = { ...this.state, ...b.state }; this.persistIfHost(); }
         mergeById(this.chat, b.chat || []);
         for (const pl of b.polls || []) this.polls.set(pl.id, pl);
-        if (b.wb && b.wb.length) { const ids = new Set(this.wb.map((s) => s.id)); for (const s of b.wb) if (!ids.has(s.id)) this.wb.push(s); }
+        if (b.wb && b.wb.length) { const ids = new Set(this.wb.map((s) => s.id)); for (const s of b.wb) if (!ids.has(s.id) && okStroke(s)) this.wb.push(s); }
+        if (Array.isArray(b.wbPages) && b.wbPages.length && (b.wbPagesTs || 0) >= this.wbPagesTs) { this.wbPages = cleanPages(b.wbPages); this.wbPagesTs = b.wbPagesTs || 0; this.emit('wb-pages'); }
         for (const f of b.files || []) if (!this.files.has(f.id)) this.files.set(f.id, { ...f, holders: f.holders || [f.from] });
         if (b.att && priv) mergeAtt(this.att, b.att);
         this.applyAudioRules(); this.updateSenders();
@@ -606,9 +613,13 @@ export class Room extends EventTarget {
       case 'vote': { const pl = this.polls.get(b.id); if (pl && !pl.closed) { pl.votes[uid] = (b.choice || []).slice(0, 20); this.emit('polls'); } break; }
       case 'poll-close': { const pl = this.polls.get(b.id); if (pl && (pl.by === uid || priv)) { pl.closed = true; this.emit('polls'); } break; }
       case 'poll-del': { const pl = this.polls.get(b.id); if (pl && (pl.by === uid || priv)) { this.polls.delete(b.id); this.emit('polls'); } break; }
-      case 'wb': if (this.state.whiteboard === 'all' || priv) { const i = this.wb.findIndex((s) => s.id === b.s.id); b.s.by = uid; if (i >= 0) this.wb[i] = b.s; else this.wb.push(b.s); this.emit('wb', b.s); } break;
+      case 'wb': if ((this.state.whiteboard === 'all' || priv) && okStroke(b.s)) { const i = this.wb.findIndex((s) => s.id === b.s.id); b.s.by = uid; if (i >= 0) this.wb[i] = b.s; else this.wb.push(b.s); this.emit('wb', b.s); } break;
+      case 'wb-move': if (this.state.whiteboard === 'all' || priv) { const s = this.wb.find((x) => x.id === b.id); if (s && Array.isArray(b.pts) && b.pts.length === 4) { s.pts = b.pts.map(Number); this.emit('wb', s); } } break;
+      case 'wb-pages': if ((this.state.whiteboard === 'all' || priv) && Array.isArray(b.pages) && b.pages.length && (b.ts || 0) > this.wbPagesTs) { this.wbPages = cleanPages(b.pages); this.wbPagesTs = b.ts; this.emit('wb-pages'); } break;
+      case 'wb-page-del': if (priv) this.applyPageDel(b.id); break;
+      case 'wb-goto': if (priv) this.emit('wb-goto', String(b.pg || '')); break;
       case 'wb-undo': { const i = this.wb.findIndex((s) => s.id === b.id); if (i >= 0 && (this.wb[i].by === uid || priv)) { this.wb.splice(i, 1); this.emit('wb-full'); } break; }
-      case 'wb-clear': if (priv) { this.wb = []; this.emit('wb-full'); } break;
+      case 'wb-clear': if (priv) { this.wb = b.pg ? this.wb.filter((s) => (s.pg || 'p1') !== b.pg) : []; this.emit('wb-full'); } break;
       case 'wb-open': if (priv) this.emit('wb-open', b.open); break;
       case 'file': if (this.net.policy.allowFileSharing) { this.files.set(b.f.id, { ...b.f, from: uid, holders: [uid] }); this.emit('files'); } break;
       case 'file-have': { const f = this.files.get(b.id); if (f && !f.holders.includes(uid)) f.holders.push(uid); break; }
@@ -830,12 +841,42 @@ export class Room extends EventTarget {
     if (i >= 0) this.wb[i] = s; else this.wb.push(s);
     this.bcast({ t: 'wb', s });
   }
-  wbUndo() {
+  wbUndo(pg) {
     for (let i = this.wb.length - 1; i >= 0; i--) {
-      if (this.wb[i].by === this.me) { const id = this.wb[i].id; this.wb.splice(i, 1); this.bcast({ t: 'wb-undo', id }); this.emit('wb-full'); return; }
+      if (this.wb[i].by === this.me && (!pg || (this.wb[i].pg || 'p1') === pg)) { const id = this.wb[i].id; this.wb.splice(i, 1); this.bcast({ t: 'wb-undo', id }); this.emit('wb-full'); return; }
     }
   }
-  wbClear() { if (!this.canModerate()) return; this.wb = []; this.bcast({ t: 'wb-clear' }); this.emit('wb-full'); }
+  wbClear(pg) {
+    if (!this.canModerate()) return;
+    this.wb = pg ? this.wb.filter((s) => (s.pg || 'p1') !== pg) : [];
+    this.bcast({ t: 'wb-clear', pg }); this.emit('wb-full');
+  }
+  wbMove(id, pts) {
+    if (!this.canDraw()) return;
+    const s = this.wb.find((x) => x.id === id); if (!s) return;
+    s.pts = pts; this.bcast({ t: 'wb-move', id, pts }); this.emit('wb', s);
+  }
+  wbAddPage() {
+    if (!this.canDraw()) return null;
+    if (this.wbPages.length >= 30) return null;
+    const n = this.wbPages.length + 1;
+    const pg = { id: 'p' + C.randId(5), name: 'Page ' + n };
+    this.wbPages = [...this.wbPages, pg]; this.wbPagesTs = Date.now();
+    this.bcast({ t: 'wb-pages', pages: this.wbPages, ts: this.wbPagesTs }); this.emit('wb-pages');
+    return pg.id;
+  }
+  wbDeletePage(id) {
+    if (!this.canModerate() || this.wbPages.length <= 1) return false;
+    this.applyPageDel(id); this.bcast({ t: 'wb-page-del', id });
+    return true;
+  }
+  applyPageDel(id) {
+    if (this.wbPages.length <= 1 || !this.wbPages.find((p) => p.id === id)) return;
+    this.wbPages = this.wbPages.filter((p) => p.id !== id); this.wbPagesTs = Date.now();
+    this.wb = this.wb.filter((s) => (s.pg || 'p1') !== id);
+    this.emit('wb-pages'); this.emit('wb-full');
+  }
+  wbGotoAll(pg) { if (this.canModerate()) this.bcast({ t: 'wb-goto', pg }); }
   wbOpenAll(open) { if (this.canModerate()) this.bcast({ t: 'wb-open', open }); }
 
   // ------------------------------------------------------------------ files (P2P, chunked)
@@ -977,6 +1018,13 @@ export class Room extends EventTarget {
   }
 }
 
+// Whiteboard input checks (strokes come from other people's devices).
+function okStroke(s) {
+  if (!s || typeof s.id !== 'string' || !Array.isArray(s.pts) || s.pts.length > 20000) return false;
+  if (s.tool === 'img') return typeof s.src === 'string' && s.src.length < 450000 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s.src) && s.pts.length === 4;
+  return true;
+}
+function cleanPages(pages) { return pages.slice(0, 30).map((p, i) => ({ id: String(p.id).slice(0, 20), name: String(p.name || 'Page ' + (i + 1)).slice(0, 40) })); }
 function pick(o, keys) { const r = {}; for (const k of keys) if (o[k] !== undefined && o[k] !== '') r[k] = o[k]; return r; }
 function fileMeta(f) { return { id: f.id, name: f.name, size: f.size, type: f.type, from: f.from, fromName: f.fromName, ts: f.ts, holders: f.holders }; }
 function mergeById(arr, add) { const ids = new Set(arr.map((x) => x.id)); for (const x of add) if (!ids.has(x.id)) arr.push(x); arr.sort((a, b) => a.ts - b.ts); }

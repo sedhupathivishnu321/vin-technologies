@@ -48,7 +48,11 @@ export class HybridRoom extends Room {
     for (const e of this.edges.values()) if (e.dir === 'down' && e.kind !== 'f' && PRIO[e.kind] < PRIO[kind]) u += COST[e.kind];
     return u;
   }
-  isSpeaker(uid) { return this.role(uid) !== 'student' || this.state.speakers.includes(uid) || this.actingHost() === uid; }
+  isSpeaker(uid) {
+    if (this.role(uid) !== 'student' || this.state.speakers.includes(uid) || this.actingHost() === uid) return true;
+    const sharing = uid === this.me ? !!this.media.screen : !!(this.members.get(uid) || {}).screen;
+    return sharing && this.canShare(uid);
+  }
 
   // ------------------------------------------------------------------ control plane over the bus
   bcast(obj) { if (!this.large) return super.bcast(obj); if (this.phase === 'in') this.send({ t: 'c', m: obj }); }
@@ -61,7 +65,7 @@ export class HybridRoom extends Room {
   beatExtra() {
     if (!this.large) return {};
     const m = this.members.get(this.me) || {};
-    const x = { st: { ...stOf(m), mic: this.media.micOn, cam: this.media.camOn, screen: !!this.media.screen }, free: this.free(), freeP: Math.round((this.free() + this.preemptable('s')) * 100) / 100, prof: { name: this.prof().name, course: this.prof().course } };
+    const x = { st: { ...stOf(m), mic: this.media.micOn, cam: this.media.camOn, screen: !!this.media.screen, sa: !!this.media.screenAudio }, free: this.free(), freeP: Math.round((this.free() + this.preemptable('s')) * 100) / 100, prof: { name: this.prof().name, course: this.prof().course } };
     if (this.actingHost() === this.me) x.ids = [...this.members.keys()];
     return x;
   }
@@ -106,7 +110,10 @@ export class HybridRoom extends Room {
   }
 
   // ------------------------------------------------------------------ signals for trees / edges
+  heard(uid) { const m = this.members.get(uid); if (m) m.lastSig = Date.now(); }
+  silentFor(uid) { const m = this.members.get(uid); return m ? Date.now() - Math.max(m.lastSig || 0, m.lastBeat || 0, m.joinedAt || 0) : Infinity; }
   onSig(from, b) {
+    this.heard(from);
     if (b.t === 'c') { if (this.members.has(from) && b.m && typeof b.m === 'object') this.onCtl(from, b.m); return; }
     if (!this.large || this.phase !== 'in' || !this.members.has(from)) return;
     if (this.state.bans.includes(from)) return;
@@ -266,7 +273,7 @@ export class HybridRoom extends Room {
     const k = tree + '|' + v;
     const done = (ok) => this.feedResult(tree, v, par, ok, exclude, displaced);
     if (par === this.me) { done(this.feed(tree, v)); return; }
-    this.pendingFeeds.set(k, { par, done, timer: setTimeout(() => { this.markSuspect(par); done(false); }, 7000) });
+    this.pendingFeeds.set(k, { par, done, timer: setTimeout(() => { if (this.silentFor(par) > 9000) this.markSuspect(par); done(false); }, 7000) });
     this.send({ t: 'feed', tree, child: v }, par);
   }
   feedResult(tree, v, par, ok, exclude, displaced) {
@@ -311,7 +318,7 @@ export class HybridRoom extends Room {
       exclude.add(par);
       const log = (this.orphanLog.get(par) || []).filter((t) => Date.now() - t < 15000);
       log.push(Date.now()); this.orphanLog.set(par, log);
-      if (log.length >= 2) {
+      if (log.length >= 2 && this.silentFor(par) > 8000) {
         // several viewers lost the same relay: treat it as gone and re-home all its children now
         // (if it is actually alive, it will notice its own feed stopped and re-subscribe)
         this.markSuspect(par);
@@ -390,7 +397,7 @@ export class HybridRoom extends Room {
   newEdgePc(e) {
     const pc = new RTCPeerConnection({ iceServers: this.iceServers() });
     e.pc = pc; e.ice = [];
-    pc.onicecandidate = (ev) => { if (ev.candidate) this.send({ t: 'e-ice', key: e.key, cand: ev.candidate.toJSON() }, e.peer); };
+    pc.onicecandidate = (ev) => { if (ev.candidate) this.send({ t: 'e-ice', key: e.key, eid: e.eid, cand: ev.candidate.toJSON() }, e.peer); };
     pc.onconnectionstatechange = () => {
       const st = pc.connectionState;
       if (st === 'connected') { clearTimeout(e.failT); e.up = true; if (e.dir === 'down') this.edgeBitrate(e); }
@@ -407,7 +414,7 @@ export class HybridRoom extends Room {
   async openDown2(tree, kind, child) {
     const key = edgeKey(tree, this.me, child);
     this.closeEdge(key);
-    const e = { key, tree, kind, peer: child, dir: 'down' };
+    const e = { key, tree, kind, peer: child, dir: 'down', eid: C.randId(6) };
     this.edges.set(key, e);
     const pc = this.newEdgePc(e);
     if (kind === 'f') {
@@ -421,7 +428,8 @@ export class HybridRoom extends Room {
     }
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
-    this.send({ t: 'e-offer', key, tree, kind, sdp: pc.localDescription.sdp }, child);
+    if (this.edges.get(key) !== e) return null;
+    this.send({ t: 'e-offer', key, eid: e.eid, tree, kind, sdp: pc.localDescription.sdp }, child);
     return e;
   }
   edgeBitrate(e) {
@@ -430,7 +438,9 @@ export class HybridRoom extends Room {
     const prm = s.getParameters();
     if (!prm.encodings || !prm.encodings.length) return;
     const low = this.s.lowBandwidth;
-    prm.encodings[0].maxBitrate = Math.round(BITRATE[e.kind] * (low ? 0.6 : 1));
+    let br = BITRATE[e.kind];
+    if (e.kind === 'a') { const src = e.tree.split(':')[0]; if (src === this.me ? this.media.screenAudio : (this.members.get(src) || {}).sa) br = 96000; }
+    prm.encodings[0].maxBitrate = Math.round(br * (low ? 0.6 : 1));
     if (e.kind === 'v') prm.encodings[0].scaleResolutionDownBy = 3;
     if (e.kind === 'h') prm.encodings[0].scaleResolutionDownBy = 1.5;
     if (e.kind === 's') prm.encodings[0].maxFramerate = 8;
@@ -446,7 +456,7 @@ export class HybridRoom extends Room {
     else if (!this.subs.has(b.tree) && !this.downKids(b.tree).length) { this.send({ t: 'unsub', tree: b.tree }, src); return; }
     if (b.key !== (kind === 'f' ? 'f:' : '') + edgeKey(b.tree, from, this.me)) return;
     this.closeEdge(b.key);
-    const e = { key: b.key, tree: b.tree, kind, peer: from, dir: 'up' };
+    const e = { key: b.key, tree: b.tree, kind, peer: from, dir: 'up', eid: b.eid };
     this.edges.set(b.key, e);
     const pc = this.newEdgePc(e);
     if (kind === 'f') {
@@ -474,19 +484,20 @@ export class HybridRoom extends Room {
     await pc.setRemoteDescription({ type: 'offer', sdp: b.sdp });
     const ans = await pc.createAnswer();
     await pc.setLocalDescription(ans);
-    this.send({ t: 'e-answer', key: b.key, sdp: pc.localDescription.sdp }, from);
+    if (this.edges.get(b.key) !== e) return;
+    this.send({ t: 'e-answer', key: b.key, eid: e.eid, sdp: pc.localDescription.sdp }, from);
     for (const c of e.ice.splice(0)) pc.addIceCandidate(c).catch(() => {});
   }
   async onEdgeAnswer(from, b) {
     const e = this.edges.get(b.key);
-    if (!e || e.peer !== from || e.dir !== 'down' || e.pc.signalingState !== 'have-local-offer') return;
+    if (!e || e.peer !== from || e.dir !== 'down' || e.eid !== b.eid || e.pc.signalingState !== 'have-local-offer') return;
     try { await e.pc.setRemoteDescription({ type: 'answer', sdp: b.sdp }); } catch (err) { return; }
     for (const c of e.ice.splice(0)) e.pc.addIceCandidate(c).catch(() => {});
     if (e.kind === 'f') e.file.onopen = () => this.serveFileOn(e, e.fileId);
   }
   onEdgeIce(from, b) {
     const e = this.edges.get(b.key);
-    if (!e || e.peer !== from) return;
+    if (!e || e.peer !== from || e.eid !== b.eid) return;
     if (e.pc.remoteDescription) e.pc.addIceCandidate(b.cand).catch(() => {});
     else e.ice.push(b.cand);
   }
@@ -528,11 +539,12 @@ export class HybridRoom extends Room {
       const s = e.pc.getSenders()[0]; const want = this.treeTrack(e.tree);
       if (s && s.track !== want) { try { await s.replaceTrack(want); } catch (err) {} }
     }
+    this.applyBitrate();
   }
   applyBitrate() { if (!this.large) return super.applyBitrate(); for (const e of this.edges.values()) if (e.dir === 'down' && e.up) this.edgeBitrate(e); }
   async mediaChanged() {
     if (this.large && this.media.micOn && !this.isSpeaker(this.me)) {
-      this.media.audio.enabled = false; this.media.micOn = false;
+      this.media.forceMicOff();
       this.emit('toast', 'In a large meeting only speakers can talk. Raise your hand to ask the host.');
     }
     return super.mediaChanged();
@@ -560,7 +572,7 @@ export class HybridRoom extends Room {
   setSpeaker(id) { super.setSpeaker(id); for (const el of this.audioEls.values()) if (el.setSinkId) el.setSinkId(id).catch(() => {}); }
   levelSources() {
     if (!this.large) return super.levelSources();
-    const out = [[this.me, this.media.micOn && this.media.audio ? this.media.audio : null]];
+    const out = [[this.me, this.media.micOn && this.media.mic ? this.media.mic : null]];
     for (const [tree, inc] of this.incoming) if (tree.endsWith(':a')) out.push([tree.split(':')[0], inc.stream.getAudioTracks()[0]]);
     return out;
   }
@@ -592,6 +604,11 @@ export class HybridRoom extends Room {
     this.quality = this.bus && !this.bus.online() ? 'offline' : worst;
     this.emit('stats', this.quality);
   }
+  medianRtt() {
+    if (!this.large) return super.medianRtt();
+    const v = [...this.incoming.values()].map((i) => i.edge.rtt).filter((x) => x > 0).sort((a, b) => a - b);
+    return v.length ? v[Math.floor(v.length / 2)] : 0;
+  }
   // Depth of my position in a tree (for "connection details").
   treeInfo() {
     const rows = [];
@@ -618,14 +635,14 @@ export class HybridRoom extends Room {
   async openDownFile(tree, child, fileId) {
     const key = 'f:' + edgeKey(tree, this.me, child);
     this.closeEdge(key);
-    const e = { key, tree, kind: 'f', peer: child, dir: 'down', fileId };
+    const e = { key, tree, kind: 'f', peer: child, dir: 'down', fileId, eid: C.randId(6) };
     this.edges.set(key, e);
     const pc = this.newEdgePc(e);
     e.file = pc.createDataChannel('file', { negotiated: true, id: 1 });
     e.file.binaryType = 'arraybuffer'; e.file.bufferedAmountLowThreshold = 1 << 18;
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
-    this.send({ t: 'e-offer', key, tree, kind: 'f', sdp: pc.localDescription.sdp }, child);
+    this.send({ t: 'e-offer', key, eid: e.eid, tree, kind: 'f', sdp: pc.localDescription.sdp }, child);
     return e;
   }
 
@@ -648,4 +665,4 @@ export class HybridRoom extends Room {
 }
 
 function edgeKey(tree, from, to) { return tree + '|' + from + '>' + to; }
-function stOf(m) { return { mic: !!m.mic, cam: !!m.cam, screen: !!m.screen, hand: !!m.hand, handAt: m.handAt || 0 }; }
+function stOf(m) { return { mic: !!m.mic, cam: !!m.cam, screen: !!m.screen, sa: !!m.sa, hand: !!m.hand, handAt: m.handAt || 0 }; }

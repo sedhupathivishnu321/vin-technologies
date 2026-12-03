@@ -321,7 +321,7 @@ export function roomPage(v, r) {
       const photo = m.prof.photo || (app.net.users.get(m.uid) || {}).photo || '';
       if (t.avKey !== photo + m.prof.name) { t.av.innerHTML = avatar({ uid: m.uid, ...m.prof, photo }, 72); t.avKey = photo + m.prof.name; }
       const role = room.role(m.uid);
-      t.name.innerHTML = (it.screen ? ic('screen') + ' ' : '') + esc(me ? (it.screen ? 'Your screen' : 'You') : m.prof.name + (it.screen ? "'s screen" : '')) + (role !== 'student' && !it.screen ? ` <em class="rb ${role}">${role === 'host' ? 'Host' : 'Mod'}</em>` : '');
+      t.name.innerHTML = (it.screen ? ic('screen') + ' ' + ((me ? app.media.screenAudio : m.sa) ? '🔊 ' : '') : '') + esc(me ? (it.screen ? 'Your screen' : 'You') : m.prof.name + (it.screen ? "'s screen" : '')) + (role !== 'student' && !it.screen ? ` <em class="rb ${role}">${role === 'host' ? 'Host' : 'Mod'}</em>` : '');
       const hm = room.state.hardMuted[m.uid];
       const micOn = me ? app.media.micOn : m.mic;
       t.icons.innerHTML = it.screen ? '' : (micOn && !hm ? '' : `<span class="mi-off" title="${hm ? 'Muted by host' : 'Muted'}">${ic('micoff')}</span>`) + (room.state.recording && m.consent === false ? '<span title="Not recorded" class="nr">NR</span>' : '');
@@ -382,7 +382,15 @@ export function roomPage(v, r) {
       const ok = await app.media.setCam(!app.media.camOn);
       if (!ok) toast(app.media.error, 'bad');
     }
-    if (c === 'screen') { if (app.media.screen) app.media.stopScreen(); else if (!(await app.media.startScreen())) toast('Screen sharing was cancelled or is not supported here.', 'warn'); }
+    if (c === 'screen') {
+      if (app.media.screen) app.media.stopScreen();
+      else {
+        const r = await app.media.startScreen();
+        if (!r.ok) toast('Screen sharing was cancelled or is not supported here.', 'warn');
+        else if (r.audio) toast('Sharing your screen with sound. Others hear the video and your microphone.', 'ok', 6000);
+        else toast(window.vinDesktop ? 'Sharing without sound. To share a video\'s sound, stop and share again with "Share computer sound" ticked.' : 'Sharing without sound. To share a video\'s sound, stop and share again: choose a Chrome/Edge tab and tick "Share tab audio" (or "Share system audio" for the entire screen).', 'warn', 9000);
+      }
+    }
     if (c === 'hand') room.setHand(!(room.members.get(room.me) || {}).hand);
     if (c === 'ask') { room.setHand(true); toast('Hand raised. The host can allow you to speak.', 'ok'); }
     if (c === 'react') { const p = $('#emo', v); p.hidden = !p.hidden; return; }
@@ -705,6 +713,7 @@ function moreMenu(room) {
     <label class="chk"><input type="checkbox" id="mm-ao" ${s.audioOnly ? 'checked' : ''}> Audio only (stop receiving video)</label>
     ${room.large ? `<div class="two"><label class="fld"><span>Cameras to watch</span><select id="mm-tiles">${[4, 5, 6, 7, 8].map((n) => `<option ${room.maxTiles() === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label class="fld"><span>Help relay video to others</span><select id="mm-relay"><option value="">Automatic</option><option value="leaf" ${s.relay === 'leaf' ? 'selected' : ''}>Don't relay (weak network / phone)</option><option value="normal" ${s.relay === 'normal' ? 'selected' : ''}>Normal (~2 Mbps upload)</option><option value="high" ${s.relay === 'high' ? 'selected' : ''}>High (~4 Mbps upload)</option></select></label></div>` : ''}
+    ${app.media.screenAudio ? `<label class="fld"><span>Volume of the sound you are sharing (your mic is not affected)</span><input type="range" id="mm-sv" min="0" max="1.5" step="0.05" value="${s.screenAudioGain ?? 0.9}"></label>` : ''}
     <div class="row wrap"><button class="btn sm" id="mm-fs">Full screen (F)</button><button class="btn sm" id="mm-net">Connection details</button><button class="btn sm" id="mm-keys">Shortcuts</button>${room.canModerate() ? '<a class="btn sm" href="#/mod">Moderator dashboard</a>' : ''}</div>
     <div class="row end"><button class="btn primary" data-close>Done</button></div></div>`, {
     onMount: async (el) => {
@@ -728,6 +737,7 @@ function moreMenu(room) {
         $('#mm-tiles', el).onchange = (e) => { save('maxTiles', +e.target.value); room.reconcile(); room.emit('update'); };
         $('#mm-relay', el).onchange = (e) => { save('relay', e.target.value); room.emit('update'); };
       }
+      const sv = $('#mm-sv', el); if (sv) sv.oninput = (e) => { app.media.setScreenAudioVolume(+e.target.value); save('screenAudioGain', +e.target.value); };
       $('#mm-fs', el).onclick = () => toggleFullscreen();
       $('#mm-keys', el).onclick = shortcutsHelp;
       $('#mm-net', el).onclick = () => {

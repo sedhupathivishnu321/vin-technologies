@@ -3,7 +3,7 @@ import * as C from './crypto.js';
 import { Media } from './media.js';
 import { HARD_MAX_PARTICIPANTS } from './config.js';
 import { app, refreshChrome, statusLabel, exportAccount, updateAccountCard, logout, applyTheme, joinLink } from './main.js';
-import { $, $$, esc, ic, avatar, ago, clock, toast, modal, richText, shrinkImage, confirmBox, promptBox, bytes, notify } from './util.js';
+import { $, $$, esc, ic, avatar, ago, clock, toast, modal, richText, shrinkImage, confirmBox, promptBox, bytes, notify, initials } from './util.js';
 
 const SUBJECTS = ['General study', 'GATE ECE', 'UGC NET', 'Mathematics', 'Physics', 'Electronics', 'Programming', 'Communication', 'Signals & Systems', 'Networks', 'Exam revision', 'Project discussion'];
 
@@ -11,15 +11,22 @@ function on(target, type, fn) { target.addEventListener(type, fn); return () => 
 function cleanupAll(fns) { return () => fns.forEach((f) => f && f()); }
 
 // ---------------------------------------------------------------- shared bits
-export function roomCard(l, { mine } = {}) {
+export function roomCard(l, { mine, priv } = {}) {
   const full = l.count >= l.cap;
+  const people = (l.people || []).slice(0, 3);
+  const status = priv
+    ? `<span class="tag priv">${ic('lock')} Private${l.inviteOnly ? ' · Invite only' : ''}</span>`
+    : l.count ? `<span class="tag live">Live${l.session === 'live' ? ' · session' : ''} · ${l.count} in</span>`
+      : `<span class="tag">${l.official ? 'Open hall' : 'Waiting for people'}</span>`;
+  const flags = `${l.official ? '<span class="tag gold">Official</span>' : ''}${l.large ? '<span class="tag">Large · up to ' + (l.cap || 200) + '</span>' : ''}${l.pw ? `<span class="tag" title="Password protected">${ic('lock')}</span>` : ''}${l.inviteOnly && !priv ? '<span class="tag">Waiting room</span>' : ''}${l.locked ? '<span class="tag bad">Locked</span>' : ''}`;
   return `<article class="rcard${l.official ? ' official' : ''}">
-    <div class="rc-top"><span class="subj">${esc(l.subject || 'Study room')}</span>
-      <span class="rc-flags">${l.official ? '<span class="tag gold">Official</span>' : ''}${l.large ? '<span class="tag">Large meeting</span>' : ''}${l.pw ? `<span class="tag" title="Password protected">${ic('lock')}</span>` : ''}${l.inviteOnly ? '<span class="tag" title="Host admits each person">Waiting room</span>' : ''}${l.locked ? '<span class="tag bad">Locked</span>' : ''}${l.session === 'live' ? '<span class="tag live">Live</span>' : ''}</span></div>
-    <h3>${esc(l.name)}</h3>
+    <div class="rc-top">${status}<span class="rc-flags">${flags}</span></div>
+    <div><span class="subj">${esc(l.subject || 'Study room')}</span><h3>${esc(l.name)}</h3>
+    <p class="rc-host">${priv ? 'Hosted by you' + (l.pw ? ' · Password protected' : '') : l.hostName ? 'Hosted by ' + esc(l.hostName) + ' · Public' : 'Public'}</p></div>
     ${l.desc ? `<p class="rc-desc">${esc(l.desc)}</p>` : ''}
-    <div class="rc-meta">${l.hostName ? `Host: <b>${esc(l.hostName)}</b> · ` : ''}<span class="${full ? 'bad-t' : ''}">${l.count || 0}/${l.cap || '?'} inside</span>${l.people && l.people.length ? ' · ' + esc(l.people.slice(0, 3).join(', ')) + (l.people.length > 3 ? '…' : '') : ''}</div>
-    <div class="rc-act">${mine ? mine : `<a class="btn primary sm" href="${esc(joinLink({ roomId: l.id, name: l.name, large: l.large }))}" ${full || l.locked ? 'aria-disabled="true"' : ''}>${full ? 'Full' : 'Join'}</a>`}</div>
+    <footer class="rc-foot">${priv ? `<span class="code">${esc(String(l.id).slice(0, 8).toUpperCase())}</span>`
+      : `<span class="row">${people.length ? `<span class="avstack">${people.map((n) => avatar({ uid: n, name: n }, 24)).join('')}</span>` : ''}<span class="cnt ${full ? 'bad-t' : ''}">${l.count || 0} in call · max ${l.cap || '?'}</span></span>`}
+      ${mine ? mine : `<a class="btn primary sm" href="${esc(joinLink({ roomId: l.id, name: l.name, large: l.large }))}" ${full || l.locked ? 'aria-disabled="true"' : ''}>${full ? 'Full' : 'Join Room'}</a>`}</footer>
   </article>`;
 }
 function userRow(u, { actions = true } = {}) {
@@ -63,37 +70,60 @@ export function inviteUrl(id, name, pw, large) {
 
 // ---------------------------------------------------------------- dashboard
 export function dashboard(v) {
+  const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
   const draw = () => {
     const net = app.net;
-    const rooms = net.publicRooms().slice(0, 6);
-    const online = net.onlineUsers().filter((u) => u.uid !== app.id.uid && u.status !== 'invisible');
-    const mine = myRooms().slice(0, 4);
-    const recent = recentChats().slice(0, 6);
+    const rooms = net.publicRooms();
+    const live = rooms.filter((r) => r.count);
+    const show = [...live, ...rooms.filter((r) => !r.count)].slice(0, 5);
+    const mine = myRooms().slice(0, 3);
+    const recent = recentChats().slice(0, 5);
+    const files = recentFiles().slice(0, 5);
     v.innerHTML = `
     <div class="page">
-      <div class="hello"><div><h1>Hi, ${esc(app.profile.name.split(' ')[0])}</h1><p class="muted">${online.length} student${online.length === 1 ? '' : 's'} online · ${rooms.filter((r) => r.count).length} live public room${rooms.filter((r) => r.count).length === 1 ? '' : 's'}</p></div>
-        <div class="row"><a class="btn primary" href="#/create">${ic('plus')} Create room</a><a class="btn" href="#/explore">${ic('compass')} Explore</a></div></div>
+      <section class="hello"><div><h1>${greet()}, ${esc(app.profile.name.split(' ')[0])}</h1>
+        <p class="muted">${live.length ? live.length + ' active study room' + (live.length === 1 ? '' : 's') + ' right now' : 'No public rooms are live right now. Start one!'} · ${net.onlineUsers().filter((u) => u.uid !== app.id.uid).length} classmates online</p></div>
+        <form class="join-inline" id="jcode"><input id="jcode-in" placeholder="Invite link or room code" aria-label="Invite link or room code"><button class="btn">Join by Code</button></form></section>
       ${app.room && app.room.phase === 'in' ? `<div class="card live-card">${ic('rec', 'red')}<div><b>You are in “${esc(app.room.state.name)}”</b><small>${app.room.members.size} inside</small></div><a class="btn primary sm" href="#/room/${esc(app.room.id)}">Return to room</a></div>` : ''}
-      <div class="grid-3">
-        <section class="card span-2"><header><h2>Active rooms</h2><a href="#/explore">See all</a></header>
-          ${rooms.length ? `<div class="rgrid">${rooms.map((l) => roomCard(l)).join('')}</div>` : `<div class="empty">${ic('compass')}<p>No public rooms are live right now.</p><a class="btn primary sm" href="#/create">Start one</a></div>`}
-          ${mine.length ? `<h3 class="sub">Your rooms</h3><div class="mylist">${mine.map((r) => `<div class="myroom"><span><b>${esc(r.state.name)}</b><small>${r.state.visibility === 'public' ? 'Public' : 'Private'}${r.password ? ' · password' : ''}${r.state.inviteOnly ? ' · waiting room' : ''}</small></span>
-            <span class="row"><button class="btn sm ghost" data-copy="${esc(inviteUrl(r.id, r.state.name, r.password, r.state.large))}">${ic('link')} Invite link</button><a class="btn sm primary" href="${esc(joinLink({ roomId: r.id, name: r.state.name, pw: r.password, large: r.state.large }))}">Open</a></span></div>`).join('')}</div>` : ''}
-        </section>
-        <section class="card"><header><h2>Online students</h2><span class="muted">${online.length}</span></header>
-          <div class="ulist">${online.length ? online.slice(0, 12).map((u) => userRow(u)).join('') : '<p class="muted pad">Nobody else is online yet. Share the Study Room with your friends.</p>'}</div>
-        </section>
-        <section class="card span-3"><header><h2>Recent chats</h2><a href="#/messages">Messages</a></header>
-          ${recent.length ? `<div class="recent">${recent.map((r) => `<a class="rec-item" href="${esc(r.link)}">${r.av}<span><b>${esc(r.title)}</b><small>${esc(r.preview)}</small></span><time>${ago(r.ts)}</time>${r.unread ? `<em class="badge">${r.unread}</em>` : ''}</a>`).join('')}</div>` : '<p class="muted pad">Your direct messages and room chats will show up here.</p>'}
-        </section>
-      </div>
+      <section><div class="sec-h"><h2>Active Study Rooms</h2><a href="#/explore">Browse all public rooms</a></div>
+        <div class="rgrid">${show.map((l) => roomCard(l)).join('')}
+        ${mine.map((r) => roomCard({ ...r.state, id: r.id, pw: r.password, count: 0 }, { priv: r.state.visibility !== 'public', mine: `<a class="btn sm" href="${esc(joinLink({ roomId: r.id, name: r.state.name, pw: r.password, large: r.state.large }))}">Start Call</a><button class="btn sm ghost" data-copy="${esc(inviteUrl(r.id, r.state.name, r.password, r.state.large))}" aria-label="Copy invite link">${ic('link')}</button>` })).join('')}
+        ${!show.length && !mine.length ? `<div class="empty span-all">${ic('compass')}<p>No rooms yet.</p><a class="btn primary sm" href="#/create">Create a study room</a></div>` : ''}</div></section>
+      <section class="dash-2">
+        <div class="card"><div class="sec-h"><h2>Recent Chats</h2><a href="#/messages">Open Messages</a></div>
+          ${recent.length ? `<ul class="rlist">${recent.map((r) => `<li><a href="${esc(r.link)}">${r.av}<span class="t"><b>${esc(r.title)}</b><small>${esc(r.preview)}</small></span><time>${ago(r.ts)}</time>${r.unread ? `<span class="badge">${r.unread}</span>` : ''}</a></li>`).join('')}</ul>` : '<p class="muted">Your direct messages and room chats will show up here.</p>'}</div>
+        <div class="card"><div class="sec-h"><h2>Recent Study Files</h2>${app.room && app.room.phase === 'in' ? `<a href="#/room/${esc(app.room.id)}">Upload Note</a>` : ''}</div>
+          ${files.length ? `<ul class="flist">${files.map((f) => `<li><a href="${esc(f.link)}">${fileIcon(f)}<span class="t"><b>${esc(f.name)}</b><small>${esc(f.where)} · ${bytes(f.size)}</small></span>${ic('download')}</a></li>`).join('')}</ul>` : '<p class="muted">Notes, PDFs and images shared in your rooms appear here.</p>'}</div>
+      </section>
     </div>`;
+    $('#jcode', v).onsubmit = (e) => {
+      e.preventDefault();
+      const s2 = $('#jcode-in', v).value.trim(); if (!s2) return;
+      const m = s2.match(/#\/join\/[^\s]+/);
+      if (m) location.hash = m[0].slice(1);
+      else if (/^[\w-]{6,40}$/.test(s2)) location.hash = '#/join/' + s2;
+      else toast('That does not look like a Study Room link or code.', 'warn');
+    };
   };
   draw();
-  const t = setInterval(draw, 15000);
+  const t = setInterval(() => { if (!v.contains(document.activeElement) || document.activeElement === v) draw(); }, 15000);
   let pend = 0;
   const soon = () => { if (!pend) pend = setTimeout(() => { pend = 0; if (!v.contains(document.activeElement) || document.activeElement === v) draw(); }, 600); };
   return cleanupAll([() => { clearInterval(t); clearTimeout(pend); pend = -1; }, on(app.net, 'users', soon), on(app.net, 'rooms', soon), bindUserActions(v), bindCopy(v)]);
+}
+function fileIcon(f) {
+  const n = (f.name || '').toLowerCase(), t = f.type || '';
+  const [kind, icon] = n.endsWith('.pdf') ? ['pdf', 'picture_as_pdf'] : t.startsWith('image/') ? ['img', 'image'] : ['doc', 'description'];
+  return `<span class="ic ficon ${kind} material-symbols-outlined" aria-hidden="true">${icon}</span>`;
+}
+function recentFiles() {
+  const out = [], seen = new Set();
+  if (app.room) for (const f of app.room.files.values()) { seen.add(f.id); out.push({ ...f, where: app.room.state.name, link: '#/room/' + app.room.id }); }
+  for (const k of store.u.keys('hist:')) {
+    const id = k.slice(5); const h = store.u.get(k); if (!h) continue;
+    for (const m of h.msgs || []) if (m.file && !seen.has(m.file.id)) { seen.add(m.file.id); out.push({ ...m.file, ts: m.ts, where: h.name, link: app.room && app.room.id === id ? '#/room/' + id : '#/messages/room/' + id }); }
+  }
+  return out.sort((a, b) => (b.ts || 0) - (a.ts || 0));
 }
 function bindCopy(root) {
   return on(root, 'click', (e) => {
@@ -113,7 +143,7 @@ function recentChats() {
   for (const k of store.u.keys('hist:')) {
     const id = k.slice(5); const h = store.u.get(k); if (!h || !h.msgs || !h.msgs.length) continue;
     const last = h.msgs[h.msgs.length - 1];
-    out.push({ link: '#/messages/room/' + id, title: '# ' + h.name, preview: (last.name || '') + ': ' + (last.deleted ? 'message deleted' : last.text || (last.file ? last.file.name : '')), ts: last.ts, av: `<span class="av room-av">${ic('people')}</span>` });
+    out.push({ link: '#/messages/room/' + id, title: '# ' + h.name, preview: (last.name || '') + ': ' + (last.deleted ? 'message deleted' : last.text || (last.file ? last.file.name : '')), ts: last.ts, av: `<span class="av room-av" style="width:36px;height:36px;font-size:12px">${esc(initials(h.name))}</span>` });
   }
   return out.sort((a, b) => b.ts - a.ts);
 }

@@ -7,7 +7,7 @@
 // v = camera tile (320x180, ~160 kbps), h = spotlighted camera (640x360, ~400 kbps),
 // s = presenter's screen (~500 kbps), a = voice (~32 kbps), f = file transfer (no budget).
 export const COST = { v: 0.4, h: 1, s: 1.25, a: 0.1, f: 0 };
-export const BITRATE = { v: 160000, h: 400000, s: 500000, a: 32000 };
+export const BITRATE = { v: 160000, h: 400000, s: 500000, a: 40000 };
 // Most children one node may feed in a single tree.
 export const FANOUT = { v: 4, h: 4, s: 4, a: 10 };
 

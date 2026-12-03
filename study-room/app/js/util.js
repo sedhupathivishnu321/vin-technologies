@@ -44,57 +44,19 @@ export function dur(ms) {
 }
 export function bytes(n) { return n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
 
-// ---- icons (inline SVG, stroke style)
+// ---- icons: Material Symbols Outlined (the UI template's icon set), self-hosted subset
 const IC = {
-  home: 'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z',
-  compass: 'M12 21a9 9 0 100-18 9 9 0 000 18zM15.5 8.5l-2 5-5 2 2-5z',
-  plus: 'M12 5v14M5 12h14',
-  chat: 'M4 5h16v11H8l-4 4z',
-  bell: 'M6 16V11a6 6 0 1112 0v5l2 2H4zM10 20a2 2 0 004 0',
-  user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',
-  gear: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-2.7 1.1V21a2 2 0 11-4 0v-.1a1.6 1.6 0 00-2.7-1.1l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.6 1.6 0 004.6 15H4.5a2 2 0 110-4h.1a1.6 1.6 0 001.1-2.7l-.1-.1a2 2 0 112.8-2.8l.1.1A1.6 1.6 0 0011 4.6V4.5a2 2 0 114 0v.1a1.6 1.6 0 002.7 1.1l.1-.1a2 2 0 112.8 2.8l-.1.1A1.6 1.6 0 0019.4 9h.1a2 2 0 110 4h-.1z',
-  shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
-  crown: 'M3 8l4 4 5-7 5 7 4-4-2 11H5z',
-  mic: 'M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3',
-  micoff: 'M3 3l18 18M9 9v3a3 3 0 005.1 2.1M15 9.3V6a3 3 0 00-5.9-.8M17 16.9A7 7 0 015 11M19 11a7 7 0 01-.6 2.9M12 18v3',
-  cam: 'M3 7h12v10H3zM15 10l6-3v10l-6-3',
-  camoff: 'M3 3l18 18M15 11V7H7M3 7v10h12v-2M15 10l6-3v10l-6-3',
-  screen: 'M3 4h18v12H3zM8 20h8M12 16v4',
-  hand: 'M8 13V5.5a1.5 1.5 0 013 0V12M11 11V4.5a1.5 1.5 0 013 0V11M14 11V5.5a1.5 1.5 0 013 0V14a7 7 0 01-7 7 6 6 0 01-5-3l-2.5-4.5a1.5 1.5 0 012.6-1.5L8 15',
-  smile: 'M12 21a9 9 0 100-18 9 9 0 000 18zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01',
-  board: 'M3 4h18v13H3zM8 21l4-4 4 4',
-  rec: 'M12 17a5 5 0 100-10 5 5 0 000 10z',
-  leave: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
-  people: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 3a4 4 0 010 8M22 21a7 7 0 00-5-6.7',
-  file: 'M6 3h8l4 4v14H6zM14 3v4h4',
-  poll: 'M5 20V10M12 20V4M19 20v-7',
-  more: 'M5 12h.01M12 12h.01M19 12h.01',
-  search: 'M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-5-5',
-  lock: 'M6 11h12v10H6zM8 11V7a4 4 0 018 0v4',
-  globe: 'M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18',
-  send: 'M4 12l16-8-6 16-2-7z',
-  attach: 'M20 11l-8.5 8.5a5 5 0 01-7-7L13 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L14 7',
-  x: 'M6 6l12 12M18 6L6 18',
-  check: 'M5 12l5 5 9-10',
-  phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z',
-  link: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1',
-  chart: 'M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3',
-  flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
-  download: 'M12 4v12M7 11l5 5 5-5M5 20h14',
-  pause: 'M8 5v14M16 5v14',
-  play: 'M7 4l13 8-13 8z',
-  stop: 'M6 6h12v12H6z',
-  sun: 'M12 17a5 5 0 100-10 5 5 0 000 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',
-  moon: 'M21 13A9 9 0 1111 3a7 7 0 0010 10z',
-  wifi: 'M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0M12 20h.01',
-  menu: 'M4 7h16M4 12h16M4 17h16',
-  back: 'M15 18l-6-6 6-6',
-  logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
-  copy: 'M8 8h12v12H8zM4 16V4h12',
-  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
-  star: 'M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z',
+  home: 'dashboard', compass: 'explore', plus: 'add', chat: 'chat', bell: 'notifications', user: 'person', gear: 'settings',
+  shield: 'shield', crown: 'workspace_premium', mic: 'mic', micoff: 'mic_off', cam: 'videocam', camoff: 'videocam_off',
+  screen: 'present_to_all', hand: 'back_hand', smile: 'add_reaction', board: 'draw', rec: 'radio_button_checked',
+  leave: 'call_end', people: 'group', file: 'description', poll: 'bar_chart', more: 'more_horiz', search: 'search',
+  lock: 'lock', globe: 'public', send: 'send', attach: 'attach_file', x: 'close', check: 'check', phone: 'call',
+  link: 'link', chart: 'analytics', flag: 'flag', download: 'download', pause: 'pause', play: 'play_arrow', stop: 'stop',
+  sun: 'light_mode', moon: 'dark_mode', wifi: 'wifi', menu: 'menu', back: 'arrow_back', logout: 'logout',
+  copy: 'content_copy', trash: 'delete', star: 'star', image: 'image', pdf: 'picture_as_pdf', folder: 'folder_open',
+  videocall: 'video_call', sound: 'volume_up', upload: 'upload', invite: 'person_add', groups: 'groups', school: 'school',
 };
-export function ic(name, cls = '') { return `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[name] || ''}"/></svg>`; }
+export function ic(name, cls = '') { return `<span class="ic material-symbols-outlined ${cls}" aria-hidden="true">${IC[name] || name}</span>`; }
 
 // ---- toast / modal
 export function toast(msg, kind = '', ms = 4000, action) {

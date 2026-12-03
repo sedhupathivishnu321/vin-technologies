@@ -87,8 +87,30 @@
     }
 
     /* ---- step 2: theory, fetched from the notes chapter, one lesson at a time ---- */
-    var lessons = null;
-    function theory() {
+    var lessons = null, BOOK = $$('#cbook .bstep').map(function (x) { return { t: x.getAttribute('data-t'), h: x.innerHTML }; });
+    function tabs(on) { return BOOK.length ? '<div class="vtabs ttabs"><button type="button" class="vt' + (on === 'g' ? ' on' : '') + '" data-m="g">📘 Step-by-step guide (' + (st.bk || []).length + '/' + BOOK.length + ')</button><button type="button" class="vt' + (on === 'n' ? ' on' : '') + '" data-m="n">📖 Chapter lessons from the notes (deeper reading)</button></div>' : ''; }
+    function wireTabs() { $$('.ttabs .vt', stage).forEach(function (b) { b.onclick = function () { st.thMode = b.dataset.m; save(); theory(); }; }); }
+    function theory() { if (BOOK.length && st.thMode !== 'n') guide(); else notesTheory(); }
+    /* the module's own book-style guide: one numbered step per page */
+    function guide() {
+      st.bk = st.bk || []; var i = Math.min(st.bkAt || 0, BOOK.length - 1);
+      function show(fin) {
+        if (fin) {
+          stage.innerHTML = tabs('g') + '<div class="bdone"><h2>Guide complete ✓</h2><p>You have worked through all ' + BOOK.length + ' steps of this topic. Next, make the ideas concrete with the interactive model. For more depth and extra solved examples, open the chapter lessons from the notes (optional).</p><div class="cnav"><a class="btn btn-p" href="#viz">Continue to step 3: Visualize →</a><button class="btn" id="bNotes">Read the chapter lessons (optional)</button><button class="btn" id="bAgain">Review the guide again</button></div></div>';
+          wireTabs(); $('#bNotes').onclick = function () { st.thMode = 'n'; save(); theory(); }; $('#bAgain').onclick = function () { i = 0; st.bkAt = 0; save(); show(); }; return;
+        }
+        stage.innerHTML = tabs('g') + '<div class="lessons"><aside class="lnav"><b>Guide steps (' + st.bk.length + '/' + BOOK.length + ' done)</b><ol>' + BOOK.map(function (l, k) { return '<li class="' + (k === i ? 'on ' : '') + (st.bk.indexOf(k) >= 0 ? 'ok' : '') + '"><a href="#theory" data-k="' + k + '">' + esc(l.t) + '</a></li>'; }).join('') + '</ol></aside><article class="lesson book"><div class="lhead">Step ' + (i + 1) + ' of ' + BOOK.length + '</div><h2>' + esc(BOOK[i].t) + '</h2>' + BOOK[i].h + '<div class="cnav">' + (i > 0 ? '<button class="btn" id="lPrev">← Previous step</button>' : '') + '<button class="btn btn-p" id="lOk">' + (i < BOOK.length - 1 ? 'Got it, next step →' : 'Got it, finish the guide ✓') + '</button></div></article></div>';
+        wireTabs();
+        $$('.lnav a[data-k]', stage).forEach(function (a) { a.onclick = function (e) { e.preventDefault(); i = +a.dataset.k; st.bkAt = i; save(); show(); top(); }; });
+        if ($('#lPrev')) $('#lPrev').onclick = function () { i--; st.bkAt = i; save(); show(); top(); };
+        $('#lOk').onclick = function () { if (st.bk.indexOf(i) < 0) st.bk.push(i); if (i < BOOK.length - 1) { i++; st.bkAt = i; save(); show(); top(); } else { save(); done('theory'); show(true); top(); } };
+        $$('.bx.ex .exa', stage).forEach(function (a) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn reveal'; b.textContent = 'Try it first, then show the solution'; a.style.display = 'none'; a.parentNode.insertBefore(b, a); b.onclick = function () { a.style.display = ''; b.remove(); }; });
+        math(stage, true);
+      }
+      function top() { var a = $('.lesson') || $('.bdone'); if (a) scrollToEl(a); }
+      show();
+    }
+    function notesTheory() {
       stage.innerHTML = '<p class="muted">Loading the lessons…</p>';
       var p = lessons ? Promise.resolve(lessons) : fetch(CM.notes).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
         var doc = new DOMParser().parseFromString(t, 'text/html'), main = doc.querySelector('main.nt') || doc.body, base = CM.notes.replace(/[^/]*$/, '');
@@ -106,8 +128,9 @@
         var i = Math.min(st.thAt || 0, L.length - 1);
         function show() {
           var read = st.th.length;
-          stage.innerHTML = '<div class="lessons"><aside class="lnav"><b>Lessons (' + read + '/' + L.length + ' understood)</b><ol>' + L.map(function (l, k) { return '<li class="' + (k === i ? 'on ' : '') + (st.th.indexOf(k) >= 0 ? 'ok' : '') + '"><a href="#theory" data-k="' + k + '">' + esc(l.t) + '</a></li>'; }).join('') + '</ol><a class="small" href="' + CM.notes + '" target="_blank" rel="noopener">Open the full chapter in notes ↗</a></aside><article class="lesson"><div class="lhead">Lesson ' + (i + 1) + ' of ' + L.length + '</div><h2>' + esc(L[i].t) + '</h2>' + L[i].h + '<div class="cnav">' + (i > 0 ? '<button class="btn" id="lPrev">← Previous lesson</button>' : '') + '<button class="btn btn-p" id="lOk">' + (i < L.length - 1 ? 'Understood, next lesson →' : 'Understood, finish theory ✓') + '</button></div></article></div>';
+          stage.innerHTML = tabs('n') + '<div class="lessons"><aside class="lnav"><b>Lessons (' + read + '/' + L.length + ' understood)</b><ol>' + L.map(function (l, k) { return '<li class="' + (k === i ? 'on ' : '') + (st.th.indexOf(k) >= 0 ? 'ok' : '') + '"><a href="#theory" data-k="' + k + '">' + esc(l.t) + '</a></li>'; }).join('') + '</ol><a class="small" href="' + CM.notes + '" target="_blank" rel="noopener">Open the full chapter in notes ↗</a></aside><article class="lesson"><div class="lhead">Lesson ' + (i + 1) + ' of ' + L.length + '</div><h2>' + esc(L[i].t) + '</h2>' + L[i].h + '<div class="cnav">' + (i > 0 ? '<button class="btn" id="lPrev">← Previous lesson</button>' : '') + '<button class="btn btn-p" id="lOk">' + (i < L.length - 1 ? 'Understood, next lesson →' : 'Understood, finish theory ✓') + '</button></div></article></div>';
           $$('.ans', stage).forEach(function (a) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn reveal'; b.textContent = 'Try it yourself first, then show the answer'; a.style.display = 'none'; a.parentNode.insertBefore(b, a); b.onclick = function () { a.style.display = ''; b.remove(); }; });
+          wireTabs();
           $$('.lnav a[data-k]', stage).forEach(function (a) { a.onclick = function (e) { e.preventDefault(); i = +a.dataset.k; st.thAt = i; save(); show(); top(); }; });
           if ($('#lPrev')) $('#lPrev').onclick = function () { i--; st.thAt = i; save(); show(); top(); };
           $('#lOk').onclick = function () { if (st.th.indexOf(i) < 0) st.th.push(i); if (i < L.length - 1) { i++; st.thAt = i; save(); show(); top(); } else { save(); done('theory'); location.hash = 'viz'; } if (st.th.length >= L.length) done('theory'); };

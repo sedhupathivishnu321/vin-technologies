@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Continuous-Time Fourier Transform · GATE ECE Course Module 19 | Networks, Signals and Systems | VIN Technologies</title>
+<meta name="description" content="GATE ECE Continuous-Time Fourier Transform: step-by-step module with theory, interactive visualization, worked examples, practice with instant feedback and a graded test. Standard transform pairs, properties (shift, scaling, modulation, duality, differentiation), Parseval/energy, bandwidth ">
+<link rel="canonical" href="https://vintechnologies.co.in/gate/course/networks-signals-systems/m19.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Continuous-Time Fourier Transform · GATE ECE Course Module 19 | Networks, Signals and Systems | VIN Technologies"><meta property="og:description" content="GATE ECE Continuous-Time Fourier Transform: step-by-step module with theory, interactive visualization, worked examples, practice with instant feedback and a graded test. Standard transform pairs, properties (shift, scaling, modulation, duality, differentiation), Parseval/energy, bandwidth "><meta property="og:url" content="https://vintechnologies.co.in/gate/course/networks-signals-systems/m19.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<link rel="stylesheet" href="/gate/course/course.css?v=1">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+<script>window.CM={"s": "nss", "n": 19, "title": "Continuous-Time Fourier Transform", "notes": "/gate/networks-signals-systems/ch19.html", "bank": "/gate/mock-tests/data/nss/ch19.js", "viz": ["ctft"], "next": "m20.html", "nextTitle": "Frequency Response"};</script>
+</head>
+<body class="notes-page course-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/gate/course/" aria-current="page">Course</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/lab/">Circuits</a><a href="/lab/network/">Networks</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/gate/course/">GATE Course</a> &rsaquo; <a href="./">Networks, Signals and Systems</a> &rsaquo; Module 19</div>
+<div class="chlabel">Module 19 of 27 · IX. Fourier Transform</div>
+<h1>Continuous-Time Fourier Transform</h1>
+<p class="lead">Standard transform pairs, properties (shift, scaling, modulation, duality, differentiation), Parseval/energy, bandwidth of rect/sinc, and the effect of time-domain operations on the spectrum.</p>
+<nav class="steps" id="steps" aria-label="Module steps"></nav>
+<section id="stage">
+<div class="goal-grid">
+<div class="gcard"><h2>After this module you will be able to solve</h2><ul><li>Time shift, scaling and modulation <small class="muted">(16 practice questions)</small></li><li>FT of a rectangular pulse <small class="muted">(16 practice questions)</small></li><li>FT of exponentials <small class="muted">(16 practice questions)</small></li><li>Standard FT pairs <small class="muted">(16 practice questions)</small></li><li>Inverse Fourier transform <small class="muted">(16 practice questions)</small></li><li>Differentiation and integration properties <small class="muted">(16 practice questions)</small></li><li>Bandwidth of products and convolutions <small class="muted">(16 practice questions)</small></li><li>Parseval&#x27;s relation (energy) <small class="muted">(16 practice questions)</small></li><li>Energy spectral density <small class="muted">(15 practice questions)</small></li><li>FT properties and symmetry <small class="muted">(7 practice questions)</small></li></ul></div>
+<div class="gcard"><h2>Lessons in this module</h2><ol><li>19.1 Fourier transform definition</li><li>19.2 Fourier transform pair and existence</li><li>19.3 Important transform pairs</li><li>19.4 Fourier-transform properties</li><li>19.5 Duality, Parseval’s relation, ESD and PSD</li></ol></div>
+</div>
+<div class="gcard" style="margin-top:16px"><h2>How to work through it (about 3 h 10 min)</h2>
+<ol class="flow"><li><b>Goals</b>: read this page and note the concepts above.</li><li><b>Theory</b>: 5 short lessons; mark each one understood. Answers to in-text examples stay hidden until you try.</li><li><b>Visualize</b>: 1 interactive model with guided “try this” tasks.</li><li><b>Worked examples</b>: 4 GATE-style problems with solutions revealed one step at a time.</li><li><b>Practice</b>: concept-wise questions from a bank of 150, with instant feedback and mastery tracking.</li><li><b>Module test</b>: 15 timed questions with GATE negative marking, grade and full solutions. 60% completes the module.</li></ol></div>
+<div class="goal-grid" style="margin-top:16px">
+<div class="gcard"><h3>Interactive models in this module</h3><ul><li>Fourier transform pairs: narrow in time ⇔ wide in frequency</li></ul></div>
+<div class="gcard"><h3>Before you start</h3><p>Finish <a href="m18.html">Module 18: Fourier Series</a> first; this module builds on it.</p><p class="small">Networks, Signals and Systems typically carries about 15–20 marks (networks + signals) in GATE ECE. Your progress is saved in this browser.</p></div>
+</div>
+</section>
+<div class="pager bottom"><a class="pn" href="m18.html">← Module 18</a><a class="pn mid" href="./">All Networks, Signals and Systems modules</a><a class="pn" href="m20.html">Module 20 →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/gate/course/">GATE Course</a><a href="/gate/">GATE Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script src="/gate/course/viz/core.js?v=1"></script><script src="/gate/course/viz/nss.js?v=1"></script>
+<script src="/gate/course/course.js?v=1"></script>
+</body></html>

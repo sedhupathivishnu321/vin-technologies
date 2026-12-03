@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BJT Small-Signal Model · GATE ECE Course Module 8 | Analog Circuits | VIN Technologies</title>
+<meta name="description" content="GATE ECE BJT Small-Signal Model: step-by-step module with theory, interactive visualization, worked examples, practice with instant feedback and a graded test. ">
+<link rel="canonical" href="https://vintechnologies.co.in/gate/course/analog-circuits/m08.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="BJT Small-Signal Model · GATE ECE Course Module 8 | Analog Circuits | VIN Technologies"><meta property="og:description" content="GATE ECE BJT Small-Signal Model: step-by-step module with theory, interactive visualization, worked examples, practice with instant feedback and a graded test. "><meta property="og:url" content="https://vintechnologies.co.in/gate/course/analog-circuits/m08.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<link rel="stylesheet" href="/gate/course/course.css?v=1">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+<script>window.CM={"s": "analog", "n": 8, "title": "BJT Small-Signal Model", "notes": "/gate/analog-circuits/ch08.html", "bank": "/gate/mock-tests/data/analog/ch08.js", "viz": ["amp"], "next": "m09.html", "nextTitle": "BJT Amplifier Configurations"};</script>
+</head>
+<body class="notes-page course-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/gate/course/" aria-current="page">Course</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/lab/">Circuits</a><a href="/lab/network/">Networks</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/gate/course/">GATE Course</a> &rsaquo; <a href="./">Analog Circuits</a> &rsaquo; Module 8</div>
+<div class="chlabel">Module 8 of 28 · BJT Amplifiers</div>
+<h1>BJT Small-Signal Model</h1>
+<p class="lead">Module 8 of 28 in Analog Circuits. It covers concept of small-signal operation, hybrid-\(\pi\) model, transconductance, input resistance and output resistance.</p>
+<nav class="steps" id="steps" aria-label="Module steps"></nav>
+<section id="stage">
+<div class="goal-grid">
+<div class="gcard"><h2>After this module you will be able to solve</h2><ul><li>gm, rπ, re from the bias current <small class="muted">(31 practice questions)</small></li><li>Hybrid-π equivalent circuit <small class="muted">(30 practice questions)</small></li><li>T-model and h-parameters <small class="muted">(30 practice questions)</small></li><li>Small-signal gain of the basic CE amplifier <small class="muted">(27 practice questions)</small></li><li>Intrinsic gain and ro <small class="muted">(25 practice questions)</small></li><li>Small-signal concepts <small class="muted">(7 practice questions)</small></li></ul></div>
+<div class="gcard"><h2>Lessons in this module</h2><ol><li>8.1 Concept of small-signal operation</li><li>8.2 Hybrid-\(\pi\) model</li><li>8.3 Transconductance</li><li>8.4 Input resistance</li><li>8.5 Output resistance</li><li>8.6 \(r_\pi\), \(g_m\), \(r_o\) relationships</li><li>8.7 T-model</li><li>8.8 Conversion between models</li><li>8.9 Small-signal voltage gain</li><li>8.10 Current gain</li><li>8.11 Input and output impedance</li><li>8.12 GATE problem-solving methods</li></ol></div>
+</div>
+<div class="gcard" style="margin-top:16px"><h2>How to work through it (about 4 h 55 min)</h2>
+<ol class="flow"><li><b>Goals</b>: read this page and note the concepts above.</li><li><b>Theory</b>: 12 short lessons; mark each one understood. Answers to in-text examples stay hidden until you try.</li><li><b>Visualize</b>: 1 interactive model with guided “try this” tasks.</li><li><b>Worked examples</b>: 4 GATE-style problems with solutions revealed one step at a time.</li><li><b>Practice</b>: concept-wise questions from a bank of 150, with instant feedback and mastery tracking.</li><li><b>Module test</b>: 15 timed questions with GATE negative marking, grade and full solutions. 60% completes the module.</li></ol></div>
+<div class="goal-grid" style="margin-top:16px">
+<div class="gcard"><h3>Interactive models in this module</h3><ul><li>Single-transistor amplifier: small-signal gain, R_in and R_out</li></ul></div>
+<div class="gcard"><h3>Before you start</h3><p>Finish <a href="m07.html">Module 7: BJT Biasing</a> first; this module builds on it.</p><p class="small">Analog Circuits typically carries about 10 marks in GATE ECE. Your progress is saved in this browser.</p></div>
+</div>
+</section>
+<div class="pager bottom"><a class="pn" href="m07.html">← Module 7</a><a class="pn mid" href="./">All Analog Circuits modules</a><a class="pn" href="m09.html">Module 9 →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/gate/course/">GATE Course</a><a href="/gate/">GATE Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script src="/gate/course/viz/core.js?v=1"></script><script src="/gate/course/viz/elec.js?v=1"></script>
+<script src="/gate/course/course.js?v=1"></script>
+</body></html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finite State Machines: Mealy, Moore and State Minimization · GATE ECE Course Module 9 | Digital Circuits | VIN Technologies</title>
+<meta name="description" content="GATE ECE Finite State Machines: Mealy, Moore and State Minimization: step-by-step module with theory, interactive visualization, worked examples, practice with instant feedback and a graded test. Reading a state diagram, difference between Mealy and Moore outputs, counting states for sequence detectors, state minim">
+<link rel="canonical" href="https://vintechnologies.co.in/gate/course/digital-circuits/m09.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Finite State Machines: Mealy, Moore and State Minimization · GATE ECE Course Module 9 | Digital Circuits | VIN Technologies"><meta property="og:description" content="GATE ECE Finite State Machines: Mealy, Moore and State Minimization: step-by-step module with theory, interactive visualization, worked examples, practice with instant feedback and a graded test. Reading a state diagram, difference between Mealy and Moore outputs, counting states for sequence detectors, state minim"><meta property="og:url" content="https://vintechnologies.co.in/gate/course/digital-circuits/m09.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<link rel="stylesheet" href="/gate/course/course.css?v=1">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+<script>window.CM={"s": "digital", "n": 9, "title": "Finite State Machines: Mealy, Moore and State Minimization", "notes": "/gate/digital-circuits/ch09.html", "bank": "/gate/mock-tests/data/digital/ch09.js", "viz": ["fsm"], "next": "m10.html", "nextTitle": "Logic Families and Static CMOS Implementations"};</script>
+</head>
+<body class="notes-page course-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/gate/course/" aria-current="page">Course</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/lab/">Circuits</a><a href="/lab/network/">Networks</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/gate/course/">GATE Course</a> &rsaquo; <a href="./">Digital Circuits</a> &rsaquo; Module 9</div>
+<div class="chlabel">Module 9 of 14 · Digital Circuits</div>
+<h1>Finite State Machines: Mealy, Moore and State Minimization</h1>
+<p class="lead">Reading a state diagram, difference between Mealy and Moore outputs, counting states for sequence detectors, state minimization by partitioning, state assignment and finding the next-state equations.</p>
+<nav class="steps" id="steps" aria-label="Module steps"></nav>
+<section id="stage">
+<div class="goal-grid">
+<div class="gcard"><h2>After this module you will be able to solve</h2><ul><li>Serial adder and parity FSM <small class="muted">(32 practice questions)</small></li><li>Mealy / Moore output sequence from a state table <small class="muted">(32 practice questions)</small></li><li>Sequence detector: number of states <small class="muted">(32 practice questions)</small></li><li>Counting sequences with an FSM <small class="muted">(32 practice questions)</small></li><li>State minimisation <small class="muted">(14 practice questions)</small></li><li>Moore vs Mealy properties <small class="muted">(8 practice questions)</small></li></ul></div>
+<div class="gcard"><h2>Lessons in this module</h2><ol><li>9.1 Structure of a synchronous FSM</li><li>9.2 State diagrams and tables</li><li>9.3 State minimization</li><li>9.4 Timing of the FSM</li><li>9.5 Design checklist</li><li>9.6 GATE problems</li></ol></div>
+</div>
+<div class="gcard" style="margin-top:16px"><h2>How to work through it (about 3 h 25 min)</h2>
+<ol class="flow"><li><b>Goals</b>: read this page and note the concepts above.</li><li><b>Theory</b>: 6 short lessons; mark each one understood. Answers to in-text examples stay hidden until you try.</li><li><b>Visualize</b>: 1 interactive model with guided “try this” tasks.</li><li><b>Worked examples</b>: 4 GATE-style problems with solutions revealed one step at a time.</li><li><b>Practice</b>: concept-wise questions from a bank of 150, with instant feedback and mastery tracking.</li><li><b>Module test</b>: 15 timed questions with GATE negative marking, grade and full solutions. 60% completes the module.</li></ol></div>
+<div class="goal-grid" style="margin-top:16px">
+<div class="gcard"><h3>Interactive models in this module</h3><ul><li>Sequence-detector FSM (Mealy, overlapping) built from the pattern</li></ul></div>
+<div class="gcard"><h3>Before you start</h3><p>Finish <a href="m08.html">Module 8: Counters and Shift Registers</a> first; this module builds on it.</p><p class="small">Digital Circuits typically carries about 8–10 marks in GATE ECE. Your progress is saved in this browser.</p></div>
+</div>
+</section>
+<div class="pager bottom"><a class="pn" href="m08.html">← Module 8</a><a class="pn mid" href="./">All Digital Circuits modules</a><a class="pn" href="m10.html">Module 10 →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/gate/course/">GATE Course</a><a href="/gate/">GATE Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script src="/gate/course/viz/core.js?v=1"></script><script src="/gate/course/viz/digital.js?v=1"></script>
+<script src="/gate/course/course.js?v=1"></script>
+</body></html>

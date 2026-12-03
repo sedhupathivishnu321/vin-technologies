@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nyquist Stability Criterion · GATE ECE Course Module 16 | Control Systems | VIN Technologies</title>
+<meta name="description" content="GATE ECE Nyquist Stability Criterion: step-by-step module with theory, interactive visualization, worked examples, practice with instant feedback and a graded test. Sketch the polar plot from ω=0 to ∞; count encirclements of -1+j0; use Z=P+N; read GM and PM; handle poles at the origin">
+<link rel="canonical" href="https://vintechnologies.co.in/gate/course/control-systems/m16.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Nyquist Stability Criterion · GATE ECE Course Module 16 | Control Systems | VIN Technologies"><meta property="og:description" content="GATE ECE Nyquist Stability Criterion: step-by-step module with theory, interactive visualization, worked examples, practice with instant feedback and a graded test. Sketch the polar plot from ω=0 to ∞; count encirclements of -1+j0; use Z=P+N; read GM and PM; handle poles at the origin"><meta property="og:url" content="https://vintechnologies.co.in/gate/course/control-systems/m16.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<link rel="stylesheet" href="/gate/course/course.css?v=1">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+<script>window.CM={"s": "control", "n": 16, "title": "Nyquist Stability Criterion", "notes": "/gate/control-systems/ch16.html", "bank": "/gate/mock-tests/data/control/ch16.js", "viz": ["nyquist"], "next": "m17.html", "nextTitle": "Controllers"};</script>
+</head>
+<body class="notes-page course-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/gate/course/" aria-current="page">Course</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/lab/">Circuits</a><a href="/lab/network/">Networks</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/gate/course/">GATE Course</a> &rsaquo; <a href="./">Control Systems</a> &rsaquo; Module 16</div>
+<div class="chlabel">Module 16 of 21 · Frequency-Domain Methods</div>
+<h1>Nyquist Stability Criterion</h1>
+<p class="lead">Sketch the polar plot from ω=0 to ∞; count encirclements of -1+j0; use Z=P+N; read GM and PM; handle poles at the origin. One 2-mark question in most papers.</p>
+<nav class="steps" id="steps" aria-label="Module steps"></nav>
+<section id="stage">
+<div class="goal-grid">
+<div class="gcard"><h2>After this module you will be able to solve</h2><ul><li>Nyquist plot and stability of a given system <small class="muted">(38 practice questions)</small></li><li>Magnitude/phase point for plot reading <small class="muted">(37 practice questions)</small></li><li>Gain margin and phase margin from the plot <small class="muted">(32 practice questions)</small></li><li>Z = N + P (closed-loop RHP poles) <small class="muted">(15 practice questions)</small></li><li>Unity-gain scaling <small class="muted">(14 practice questions)</small></li><li>Nyquist contour facts <small class="muted">(6 practice questions)</small></li><li>Nyquist concepts <small class="muted">(4 practice questions)</small></li><li>Required encirclements for stability <small class="muted">(4 practice questions)</small></li></ul></div>
+<div class="gcard"><h2>Lessons in this module</h2><ol><li>16.1 Core concept</li><li>16.2 Nyquist contour and the principle of the argument</li><li>16.3 Shape of the polar plot near \(\omega=0\) and \(\infty\)</li><li>16.4 Worked examples</li><li>16.5 Nyquist vs Routh</li><li>16.6 Physical interpretation</li></ol></div>
+</div>
+<div class="gcard" style="margin-top:16px"><h2>How to work through it (about 3 h 25 min)</h2>
+<ol class="flow"><li><b>Goals</b>: read this page and note the concepts above.</li><li><b>Theory</b>: 6 short lessons; mark each one understood. Answers to in-text examples stay hidden until you try.</li><li><b>Visualize</b>: 1 interactive model with guided “try this” tasks.</li><li><b>Worked examples</b>: 4 GATE-style problems with solutions revealed one step at a time.</li><li><b>Practice</b>: concept-wise questions from a bank of 150, with instant feedback and mastery tracking.</li><li><b>Module test</b>: 15 timed questions with GATE negative marking, grade and full solutions. 60% completes the module.</li></ol></div>
+<div class="goal-grid" style="margin-top:16px">
+<div class="gcard"><h3>Interactive models in this module</h3><ul><li>Nyquist plot of G(s) = K / [sᴺ (1 + sT₁)(1 + sT₂)]</li></ul></div>
+<div class="gcard"><h3>Before you start</h3><p>Finish <a href="m15.html">Module 15: Root-Locus Analysis</a> first; this module builds on it.</p><p class="small">Control Systems typically carries about 8–10 marks in GATE ECE. Your progress is saved in this browser.</p></div>
+</div>
+</section>
+<div class="pager bottom"><a class="pn" href="m15.html">← Module 15</a><a class="pn mid" href="./">All Control Systems modules</a><a class="pn" href="m17.html">Module 17 →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/gate/course/">GATE Course</a><a href="/gate/">GATE Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script src="/gate/course/viz/core.js?v=1"></script><script src="/gate/course/viz/control.js?v=1"></script>
+<script src="/gate/course/course.js?v=1"></script>
+</body></html>

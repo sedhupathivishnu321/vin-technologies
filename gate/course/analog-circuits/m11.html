@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frequency Response of BJT Amplifiers · GATE ECE Course Module 11 | Analog Circuits | VIN Technologies</title>
+<meta name="description" content="GATE ECE Frequency Response of BJT Amplifiers: step-by-step module with theory, interactive visualization, worked examples, practice with instant feedback and a graded test. ">
+<link rel="canonical" href="https://vintechnologies.co.in/gate/course/analog-circuits/m11.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Frequency Response of BJT Amplifiers · GATE ECE Course Module 11 | Analog Circuits | VIN Technologies"><meta property="og:description" content="GATE ECE Frequency Response of BJT Amplifiers: step-by-step module with theory, interactive visualization, worked examples, practice with instant feedback and a graded test. "><meta property="og:url" content="https://vintechnologies.co.in/gate/course/analog-circuits/m11.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<link rel="stylesheet" href="/gate/course/course.css?v=1">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+<script>window.CM={"s": "analog", "n": 11, "title": "Frequency Response of BJT Amplifiers", "notes": "/gate/analog-circuits/ch11.html", "bank": "/gate/mock-tests/data/analog/ch11.js", "viz": ["bode", "miller"], "next": "m12.html", "nextTitle": "MOSFET Fundamentals"};</script>
+</head>
+<body class="notes-page course-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/gate/course/" aria-current="page">Course</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/lab/">Circuits</a><a href="/lab/network/">Networks</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/gate/course/">GATE Course</a> &rsaquo; <a href="./">Analog Circuits</a> &rsaquo; Module 11</div>
+<div class="chlabel">Module 11 of 28 · BJT Amplifiers</div>
+<h1>Frequency Response of BJT Amplifiers</h1>
+<p class="lead">Module 11 of 28 in Analog Circuits. It covers frequency-response concept, low-frequency response, coupling-capacitor effects, bypass-capacitor effects and high-frequency response.</p>
+<nav class="steps" id="steps" aria-label="Module steps"></nav>
+<section id="stage">
+<div class="goal-grid">
+<div class="gcard"><h2>After this module you will be able to solve</h2><ul><li>Gain-bandwidth product <small class="muted">(29 practice questions)</small></li><li>Transition frequency and unity-gain frequency <small class="muted">(29 practice questions)</small></li><li>Miller effect in the CE amplifier <small class="muted">(29 practice questions)</small></li><li>Low-frequency response: emitter bypass pole <small class="muted">(28 practice questions)</small></li><li>Bode plot reading <small class="muted">(28 practice questions)</small></li><li>Frequency response concepts <small class="muted">(7 practice questions)</small></li></ul></div>
+<div class="gcard"><h2>Lessons in this module</h2><ol><li>11.1 Frequency-response concept</li><li>11.2 Low-frequency response</li><li>11.3 Coupling-capacitor effects</li><li>11.4 Bypass-capacitor effects</li><li>11.5 High-frequency response</li><li>11.6 Internal transistor capacitances</li><li>11.7 Miller effect</li><li>11.8 Hybrid-\(\pi\) high-frequency model</li><li>11.9 Lower and upper cutoff frequencies</li><li>11.10 Bandwidth</li><li>11.11 Gain-bandwidth relationship</li><li>11.12 Bode plots</li><li>11.13 GATE frequency-response problems</li></ol></div>
+</div>
+<div class="gcard" style="margin-top:16px"><h2>How to work through it (about 5 h 30 min)</h2>
+<ol class="flow"><li><b>Goals</b>: read this page and note the concepts above.</li><li><b>Theory</b>: 13 short lessons; mark each one understood. Answers to in-text examples stay hidden until you try.</li><li><b>Visualize</b>: 2 interactive models with guided “try this” tasks.</li><li><b>Worked examples</b>: 4 GATE-style problems with solutions revealed one step at a time.</li><li><b>Practice</b>: concept-wise questions from a bank of 150, with instant feedback and mastery tracking.</li><li><b>Module test</b>: 15 timed questions with GATE negative marking, grade and full solutions. 60% completes the module.</li></ol></div>
+<div class="goal-grid" style="margin-top:16px">
+<div class="gcard"><h3>Interactive models in this module</h3><ul><li>Bode plot: G(s) = K (1 + s/z) / [sᴺ (1 + s/p₁)(1 + s/p₂)]</li><li>Miller effect: why C_µ dominates the high-frequency response</li></ul></div>
+<div class="gcard"><h3>Before you start</h3><p>Finish <a href="m10.html">Module 10: AC Coupling and Multistage Amplifiers</a> first; this module builds on it.</p><p class="small">Analog Circuits typically carries about 10 marks in GATE ECE. Your progress is saved in this browser.</p></div>
+</div>
+</section>
+<div class="pager bottom"><a class="pn" href="m10.html">← Module 10</a><a class="pn mid" href="./">All Analog Circuits modules</a><a class="pn" href="m12.html">Module 12 →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/gate/course/">GATE Course</a><a href="/gate/">GATE Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script src="/gate/course/viz/core.js?v=1"></script><script src="/gate/course/viz/nss.js?v=1"></script><script src="/gate/course/viz/elec.js?v=1"></script>
+<script src="/gate/course/course.js?v=1"></script>
+</body></html>

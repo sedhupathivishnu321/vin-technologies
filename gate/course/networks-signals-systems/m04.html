@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google-adsense-account" content="ca-pub-5507647400600607">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Network Theorems · GATE ECE Course Module 4 | Networks, Signals and Systems | VIN Technologies</title>
+<meta name="description" content="GATE ECE Network Theorems: step-by-step module with theory, interactive visualization, worked examples, practice with instant feedback and a graded test. Thevenin/Norton with dependent sources, maximum power transfer (DC and AC), superposition with mixed sources, and recipr">
+<link rel="canonical" href="https://vintechnologies.co.in/gate/course/networks-signals-systems/m04.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="VIN Technologies"><meta property="og:title" content="Network Theorems · GATE ECE Course Module 4 | Networks, Signals and Systems | VIN Technologies"><meta property="og:description" content="GATE ECE Network Theorems: step-by-step module with theory, interactive visualization, worked examples, practice with instant feedback and a graded test. Thevenin/Norton with dependent sources, maximum power transfer (DC and AC), superposition with mixed sources, and recipr"><meta property="og:url" content="https://vintechnologies.co.in/gate/course/networks-signals-systems/m04.html"><meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
+<link rel="stylesheet" href="/gate/notes.css?v=4">
+<link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
+<link rel="stylesheet" href="/gate/course/course.css?v=1">
+<script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
+<script>window.CM={"s": "nss", "n": 4, "title": "Network Theorems", "notes": "/gate/networks-signals-systems/ch04.html", "bank": "/gate/mock-tests/data/nss/ch04.js", "viz": ["thevenin"], "next": "m05.html", "nextTitle": "Circuit Transformations"};</script>
+</head>
+<body class="notes-page course-page">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="logo" href="/"><img src="/assets/vin-mark.png" alt="VIN Technologies logo" width="44" height="44"><b>VIN <span>TECHNOLOGIES</span></b></a><nav class="nn" aria-label="Main"><a href="/gate/course/" aria-current="page">Course</a><a href="/gate/">Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/lab/">Circuits</a><a href="/lab/network/">Networks</a><a href="/labs/">Labs</a><a href="/contact/">Contact</a></nav>
+</div></header>
+<main id="main" class="nt"><div class="crumbs"><a href="/gate/course/">GATE Course</a> &rsaquo; <a href="./">Networks, Signals and Systems</a> &rsaquo; Module 4</div>
+<div class="chlabel">Module 4 of 27 · I. Circuit Analysis</div>
+<h1>Network Theorems</h1>
+<p class="lead">Thevenin/Norton with dependent sources, maximum power transfer (DC and AC), superposition with mixed sources, and reciprocity. At least one 2-mark question per paper comes from this chapter.</p>
+<nav class="steps" id="steps" aria-label="Module steps"></nav>
+<section id="stage">
+<div class="goal-grid">
+<div class="gcard"><h2>After this module you will be able to solve</h2><ul><li>Thevenin from measurements <small class="muted">(13 practice questions)</small></li><li>Thevenin voltage <small class="muted">(13 practice questions)</small></li><li>Thevenin with a dependent source <small class="muted">(13 practice questions)</small></li><li>Thevenin resistance <small class="muted">(13 practice questions)</small></li><li>Maximum power transfer <small class="muted">(13 practice questions)</small></li><li>Linearity and superposition (numeric) <small class="muted">(13 practice questions)</small></li><li>Norton current <small class="muted">(13 practice questions)</small></li><li>Superposition <small class="muted">(13 practice questions)</small></li><li>Load current using Thevenin <small class="muted">(13 practice questions)</small></li><li>Reciprocity <small class="muted">(13 practice questions)</small></li><li>Maximum power: efficiency and loss <small class="muted">(12 practice questions)</small></li><li>Conceptual: theorems and conditions <small class="muted">(8 practice questions)</small></li></ul></div>
+<div class="gcard"><h2>Lessons in this module</h2><ol><li>4.1 Linearity and linear networks</li><li>4.2 Superposition theorem</li><li>4.3 Thevenin’s theorem</li><li>4.4 Norton’s theorem</li><li>4.5 Relationship between Thevenin and Norton equivalents</li><li>4.6 Maximum power transfer theorem</li><li>4.7 Reciprocity theorem</li><li>4.8 Conditions for reciprocity</li><li>4.9 Dependent sources and network theorems</li><li>4.10 Thevenin/Norton resistance with dependent sources</li><li>4.11 AC-network applications</li><li>4.12 Common GATE traps and problem classification</li></ol></div>
+</div>
+<div class="gcard" style="margin-top:16px"><h2>How to work through it (about 4 h 55 min)</h2>
+<ol class="flow"><li><b>Goals</b>: read this page and note the concepts above.</li><li><b>Theory</b>: 12 short lessons; mark each one understood. Answers to in-text examples stay hidden until you try.</li><li><b>Visualize</b>: 1 interactive model with guided “try this” tasks.</li><li><b>Worked examples</b>: 4 GATE-style problems with solutions revealed one step at a time.</li><li><b>Practice</b>: concept-wise questions from a bank of 150, with instant feedback and mastery tracking.</li><li><b>Module test</b>: 15 timed questions with GATE negative marking, grade and full solutions. 60% completes the module.</li></ol></div>
+<div class="goal-grid" style="margin-top:16px">
+<div class="gcard"><h3>Interactive models in this module</h3><ul><li>Thevenin equivalent and maximum power transfer</li></ul></div>
+<div class="gcard"><h3>Before you start</h3><p>Finish <a href="m03.html">Module 3: Mesh-Current Analysis</a> first; this module builds on it.</p><p class="small">Networks, Signals and Systems typically carries about 15–20 marks (networks + signals) in GATE ECE. Your progress is saved in this browser.</p></div>
+</div>
+</section>
+<div class="pager bottom"><a class="pn" href="m03.html">← Module 3</a><a class="pn mid" href="./">All Networks, Signals and Systems modules</a><a class="pn" href="m05.html">Module 5 →</a></div>
+</main>
+<footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
+<div><a href="/gate/course/">GATE Course</a><a href="/gate/">GATE Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
+<script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
+<script src="/gate/course/viz/core.js?v=1"></script><script src="/gate/course/viz/nss.js?v=1"></script>
+<script src="/gate/course/course.js?v=1"></script>
+</body></html>

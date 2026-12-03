@@ -1,0 +1,40 @@
+{
+ "policy": {
+  "version": 1796276033868,
+  "maxCapacity": 8,
+  "allowPublicRooms": true,
+  "verifiedHostsOnly": false,
+  "allowFileSharing": true,
+  "maxFileMB": 100,
+  "allowRecording": true,
+  "allowScreenShare": true,
+  "wordFilter": [],
+  "announcement": "",
+  "banned": [],
+  "suspended": {},
+  "verifiedHosts": [],
+  "globalMods": [],
+  "officialGroups": [
+   {
+    "id": "og-gate-ece",
+    "name": "GATE ECE study hall",
+    "subject": "GATE ECE",
+    "desc": "Open room for GATE Electronics aspirants: doubts, problem solving, revision."
+   },
+   {
+    "id": "og-ugc-net",
+    "name": "UGC NET Electronic Science",
+    "subject": "UGC NET",
+    "desc": "Paper 1 + Paper 2 discussion and mock-test review."
+   },
+   {
+    "id": "og-general",
+    "name": "Silent study room",
+    "subject": "General study",
+    "desc": "Cameras on, mics off: study together quietly (Pomodoro friendly)."
+   }
+  ],
+  "closedRooms": []
+ },
+ "sig": "ijFfafDuqJWPQphModMs8orS6a_mqYaT62KApAMWGCvbhulX2LLzuOrFXfsYj2hcnNKcfuE9Syc0QXJhVVd0Ng"
+}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VIN Study Room</title>
+<meta name="description" content="Free group study rooms for students: video and voice calls, screen sharing, chat, whiteboard, polls and file sharing, peer-to-peer with no server.">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://vintechnologies.co.in/study-room/">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css?v=1">
+<script>
+  // apply the saved theme before first paint
+  (function(){try{var s=JSON.parse(localStorage.getItem('vsr:session')||sessionStorage.getItem('vsr:session')||'null');var t='auto';if(s){var x=JSON.parse(localStorage.getItem('vsr:'+s.uid+':settings')||'{}');t=x.theme||'auto'}var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();
+</script>
+</head>
+<body>
+<div id="app" class="booting"><div class="boot"><div class="spinner"></div><p>Loading Study Room…</p></div></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="modal-root"></div>
+<noscript><p style="padding:24px">Study Room needs JavaScript.</p></noscript>
+<script type="module" src="js/main.js"></script>
+<script nomodule>document.getElementById('app').innerHTML='<p style="padding:24px">Please open Study Room in a recent version of Chrome, Edge, Firefox or Safari.</p>'</script>
+</body>
+</html>

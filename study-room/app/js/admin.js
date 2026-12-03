@@ -184,10 +184,10 @@ export function adminPage(v) {
   };
   const groupDialog = (i) => {
     const g = i != null ? pol.officialGroups[i] : { id: 'og-' + C.randId(6), name: '', subject: '', desc: '' };
-    modal(`<h2>${i != null ? 'Edit' : 'Add'} official group</h2><label class="fld"><span>Name</span><input id="gn" value="${esc(g.name)}" maxlength="60"></label><label class="fld"><span>Subject</span><input id="gs" value="${esc(g.subject)}" maxlength="40"></label><label class="fld"><span>Description</span><input id="gd" value="${esc(g.desc)}" maxlength="200"></label>
+    modal(`<h2>${i != null ? 'Edit' : 'Add'} official group</h2><label class="fld"><span>Name</span><input id="gn" value="${esc(g.name)}" maxlength="60"></label><label class="fld"><span>Subject</span><input id="gs" value="${esc(g.subject)}" maxlength="40"></label><label class="fld"><span>Description</span><input id="gd" value="${esc(g.desc)}" maxlength="200"></label><label class="chk"><input type="checkbox" id="gl" ${g.large === false ? '' : 'checked'}> Large meeting (up to 200; presenter first, picked cameras, speakers only)</label>
       <div class="row end"><button class="btn" data-close>Cancel</button><button class="btn primary" id="gok">Save</button></div>`, {
       onMount: (el, close) => $('#gok', el).onclick = () => {
-        const ng = { id: g.id, name: $('#gn', el).value.trim(), subject: $('#gs', el).value.trim(), desc: $('#gd', el).value.trim() };
+        const ng = { id: g.id, name: $('#gn', el).value.trim(), subject: $('#gs', el).value.trim(), desc: $('#gd', el).value.trim(), large: $('#gl', el).checked };
         if (!ng.name) return;
         pol.officialGroups = i != null ? pol.officialGroups.map((x, j) => (j === i ? ng : x)) : [...pol.officialGroups, ng];
         close(); draw(); toast('Saved. Publish the policy to apply it.', '', 3000);

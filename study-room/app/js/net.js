@@ -95,8 +95,11 @@ export class Net extends EventTarget {
       out.push(l);
     }
     for (const g of this.policy.officialGroups || []) {
-      if (!out.find((l) => l.id === g.id)) out.push({ ...g, official: true, count: 0, cap: this.policy.maxCapacity, ts: 0 });
-      else out.find((l) => l.id === g.id).official = true;
+      const large = g.large !== false && this.policy.allowLargeRooms !== false;
+      const cap = large ? Math.min(this.policy.maxLargeCapacity || 200, 200) : this.policy.maxCapacity;
+      const live = out.find((l) => l.id === g.id);
+      if (!live) out.push({ ...g, official: true, large, count: 0, cap, ts: 0 });
+      else live.official = true;
     }
     return out.sort((a, b) => (b.official ? 1 : 0) - (a.official ? 1 : 0) || (b.count || 0) - (a.count || 0));
   }

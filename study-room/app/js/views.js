@@ -156,6 +156,7 @@ export function create(v, r) {
   const maxSmall = Math.min(pol.maxCapacity, HARD_MAX_PARTICIPANTS);
   const maxLarge = Math.min(pol.maxLargeCapacity || 200, 200);
   const isLarge = !!st.large;
+  const liveNow = !!(ex && app.room && app.room.id === ex.id && app.room.phase === 'in');
   const maxCap = isLarge ? maxLarge : maxSmall;
   const canPublic = pol.allowPublicRooms && (!pol.verifiedHostsOnly || pol.verifiedHosts.includes(app.id.uid));
   v.innerHTML = `<div class="page narrow">
@@ -163,8 +164,8 @@ export function create(v, r) {
     <form id="cf" class="card form">
       <label class="fld"><span>Room name</span><input name="name" required maxlength="60" value="${esc(st.name || '')}" placeholder="e.g. Network Theory – doubt clearing" autofocus></label>
       <fieldset class="seg"><legend>Meeting size</legend>
-        <label><input type="radio" name="size" value="small" ${isLarge ? '' : 'checked'} ${ex ? 'disabled' : ''}><span>${ic('people')} <b>Small group</b><small>Up to ${maxSmall}. Everyone sees and hears everyone.</small></span></label>
-        <label><input type="radio" name="size" value="large" ${isLarge ? 'checked' : ''} ${ex || pol.allowLargeRooms === false ? 'disabled' : ''}><span>${ic('screen')} <b>Large meeting</b><small>Up to ${maxLarge}. Presenter first; each person picks 4–8 cameras to watch; only allowed speakers talk.</small></span></label>
+        <label><input type="radio" name="size" value="small" ${isLarge ? '' : 'checked'} ${liveNow ? 'disabled' : ''}><span>${ic('people')} <b>Small group</b><small>Up to ${maxSmall}. Everyone sees and hears everyone.</small></span></label>
+        <label><input type="radio" name="size" value="large" ${isLarge ? 'checked' : ''} ${liveNow || pol.allowLargeRooms === false ? 'disabled' : ''}><span>${ic('screen')} <b>Large meeting</b><small>Up to ${maxLarge}. Presenter first; each person picks 4–8 cameras to watch; only allowed speakers talk.</small></span></label>
       </fieldset>
       <div class="two"><label class="fld"><span>Subject</span><input name="subject" list="subj" maxlength="40" value="${esc(st.subject || '')}" placeholder="Choose or type"><datalist id="subj">${SUBJECTS.map((s) => `<option>${esc(s)}</option>`).join('')}</datalist></label>
         <label class="fld"><span id="cap-l">Max participants (limit ${maxCap})</span><input name="cap" type="number" min="2" max="${maxCap}" value="${Math.min(st.cap || Math.min(6, maxCap), maxCap)}"></label></div>
@@ -195,7 +196,7 @@ export function create(v, r) {
   $('#cf', v).onsubmit = (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
-    const large = ex ? isLarge : f.get('size') === 'large';
+    const large = liveNow ? isLarge : f.get('size') === 'large';
     const lim = large ? maxLarge : maxSmall;
     const id = ex ? ex.id : C.randId(10);
     const state = {

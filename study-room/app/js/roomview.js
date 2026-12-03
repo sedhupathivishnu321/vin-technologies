@@ -40,8 +40,9 @@ export async function prejoin(v, r) {
       hostUid: (saved && saved.state.hostUid) || q.get('h') || (listing && listing.hostUid) || '',
       visibility: saved ? saved.state.visibility : (listing || official ? 'public' : 'private'),
       subject: (listing && listing.subject) || (official && official.subject) || '', desc: (official && official.desc) || '',
-      cap: (listing && listing.cap) || undefined, inviteOnly: listing ? listing.inviteOnly : undefined,
-      large: !!((saved && saved.state.large) || (listing && listing.large) || q.get('L') === '1'),
+      cap: (listing && listing.cap) || (official && official.large !== false ? 200 : undefined) || undefined, inviteOnly: listing ? listing.inviteOnly : undefined,
+      large: !!((saved && saved.state.large) || (listing && listing.large) || q.get('L') === '1' ||
+        (official && official.large !== false && app.net.policy.allowLargeRooms !== false && !(saved && saved.state.large === false))),
     };
     const room = new HybridRoom({ net: app.net, identity: app.id, info, settings: store.settings(), media: app.media });
     app.room = room;

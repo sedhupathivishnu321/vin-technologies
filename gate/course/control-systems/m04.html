@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
 <link rel="stylesheet" href="/gate/notes.css?v=4">
 <link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
-<link rel="stylesheet" href="/gate/course/course.css?v=1">
+<link rel="stylesheet" href="/gate/course/course.css?v=2">
 <script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
 <script>window.CM={"s": "control", "n": 4, "title": "Feedback Principle", "notes": "/gate/control-systems/ch04.html", "bank": "/gate/mock-tests/data/control/ch04.js", "viz": ["feedback"], "next": "m05.html", "nextTitle": "Block Diagram Representation"};</script>
 </head>
@@ -31,18 +31,20 @@
 <div class="gcard"><h2>After this module you will be able to solve</h2><ul><li>Closed-loop transfer function <small class="muted">(32 practice questions)</small></li><li>Block-diagram feedback with a non-unity H <small class="muted">(31 practice questions)</small></li><li>Gain margin from feedback change <small class="muted">(31 practice questions)</small></li><li>Characteristic equation and stability range <small class="muted">(24 practice questions)</small></li><li>Steady-state error of a feedback loop (unity) <small class="muted">(15 practice questions)</small></li><li>Sensitivity function <small class="muted">(11 practice questions)</small></li><li>Feedback concepts <small class="muted">(6 practice questions)</small></li></ul></div>
 <div class="gcard"><h2>Lessons in this module</h2><ol><li>4.1 Core concept</li><li>4.2 Sensitivity</li><li>4.3 Effects of negative feedback</li><li>4.4 Disturbance rejection</li></ol></div>
 </div>
-<div class="gcard" style="margin-top:16px"><h2>How to work through it (about 2 h 55 min)</h2>
-<ol class="flow"><li><b>Goals</b>: read this page and note the concepts above.</li><li><b>Theory</b>: 4 short lessons; mark each one understood. Answers to in-text examples stay hidden until you try.</li><li><b>Visualize</b>: 1 interactive model with guided “try this” tasks.</li><li><b>Worked examples</b>: 4 GATE-style problems with solutions revealed one step at a time.</li><li><b>Practice</b>: concept-wise questions from a bank of 150, with instant feedback and mastery tracking.</li><li><b>Module test</b>: 15 timed questions with GATE negative marking, grade and full solutions. 60% completes the module.</li></ol></div>
+<div class="gcard" style="margin-top:16px"><h2>Step-by-step guide (2 steps)</h2><ol class="gsteps"><li>Step 1: What feedback buys</li><li>Step 2: Disturbances</li></ol></div>
+<div class="gcard" style="margin-top:16px"><h2>How to work through it (about 3 h 11 min)</h2>
+<ol class="flow"><li><b>Goals</b>: read this page and note the concepts above.</li><li><b>Theory</b>: a 2-step guide written like a book, with analogies, key data tables, traps and memory aids; then (optional) 4 deeper chapter lessons.</li><li><b>Visualize</b>: 1 interactive model with guided “try this” tasks.</li><li><b>Worked examples</b>: 4 GATE-style problems with solutions revealed one step at a time.</li><li><b>Practice</b>: concept-wise questions from a bank of 150, with instant feedback and mastery tracking.</li><li><b>Module test</b>: 15 timed questions with GATE negative marking, grade and full solutions. 60% completes the module.</li></ol></div>
 <div class="goal-grid" style="margin-top:16px">
 <div class="gcard"><h3>Interactive models in this module</h3><ul><li>Why feedback? Open loop vs closed loop for G(s) = K/(s + a)</li></ul></div>
 <div class="gcard"><h3>Before you start</h3><p>Finish <a href="m03.html">Module 3: Transfer Function</a> first; this module builds on it.</p><p class="small">Control Systems typically carries about 8–10 marks in GATE ECE. Your progress is saved in this browser.</p></div>
 </div>
 </section>
+<div id="cbook" hidden><section class="bstep" data-t="Step 1: What feedback buys"><p>For \(G=\frac{K}{\tau s+1}\) with unity feedback: closed loop \(\frac{K/(1+K)}{\frac{\tau}{1+K}s+1}\). The time constant is divided by \(1+K\) (faster) and so is the gain (less).</p><div class="bx an"><b>Analogy: A cruise control</b><p>Without feedback, a hill slows the car in proportion to its steepness. With cruise control the car notices it is slowing and adds throttle, so the speed barely changes — disturbance rejection.</p></div><div class="bx dt"><b>Important data: Effects of negative feedback</b><table><tr><th>Property</th><th>Effect</th></tr><tr><td>Overall gain</td><td>reduced by \(1+GH\)</td></tr><tr><td>Sensitivity to \(G\)</td><td>reduced by \(1+GH\)</td></tr><tr><td>Bandwidth / speed</td><td>increased</td></tr><tr><td>Disturbance (at output)</td><td>reduced by \(1+GH\)</td></tr><tr><td>Noise from the sensor</td><td><b>not</b> reduced</td></tr><tr><td>Stability</td><td>may worsen (oscillation)</td></tr></table></div></section><section class="bstep" data-t="Step 2: Disturbances"><p>For a disturbance \(D\) entering at the plant output: \(Y_D=\frac{D}{1+GH}\). For one entering at the plant input: \(Y_D=\frac{G_2D}{1+G_1G_2H}\). High controller gain before the disturbance point helps.</p><div class="bx tr"><b>Common trap: Sensor errors pass straight through</b><p>Feedback cannot correct an error in the measurement itself; \(S_H^T\approx-1\).</p></div></section></div>
 <div class="pager bottom"><a class="pn" href="m03.html">← Module 3</a><a class="pn mid" href="./">All Control Systems modules</a><a class="pn" href="m05.html">Module 5 →</a></div>
 </main>
 <footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
 <div><a href="/gate/course/">GATE Course</a><a href="/gate/">GATE Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
 <script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
-<script src="/gate/course/viz/core.js?v=1"></script><script src="/gate/course/viz/control.js?v=1"></script>
-<script src="/gate/course/course.js?v=1"></script>
+<script src="/gate/course/viz/core.js?v=2"></script><script src="/gate/course/viz/control.js?v=2"></script>
+<script src="/gate/course/course.js?v=2"></script>
 </body></html>

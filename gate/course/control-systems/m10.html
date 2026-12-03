@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
 <link rel="stylesheet" href="/gate/notes.css?v=4">
 <link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
-<link rel="stylesheet" href="/gate/course/course.css?v=1">
+<link rel="stylesheet" href="/gate/course/course.css?v=2">
 <script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
 <script>window.CM={"s": "control", "n": 10, "title": "Steady-State Analysis and System Type", "notes": "/gate/control-systems/ch10.html", "bank": "/gate/mock-tests/data/control/ch10.js", "viz": ["ess"], "next": "m11.html", "nextTitle": "Stability of Control Systems"};</script>
 </head>
@@ -31,18 +31,20 @@
 <div class="gcard"><h2>After this module you will be able to solve</h2><ul><li>Steady-state error to standard inputs <small class="muted">(24 practice questions)</small></li><li>System type <small class="muted">(24 practice questions)</small></li><li>Disturbance and error <small class="muted">(24 practice questions)</small></li><li>Required gain for a given error <small class="muted">(24 practice questions)</small></li><li>Non-unity feedback <small class="muted">(24 practice questions)</small></li><li>Error constants <small class="muted">(24 practice questions)</small></li><li>Steady-state concepts <small class="muted">(6 practice questions)</small></li></ul></div>
 <div class="gcard"><h2>Lessons in this module</h2><ol><li>10.1 Core concept</li><li>10.2 System type</li><li>10.3 Static error constants</li><li>10.4 Superposition of inputs</li><li>10.5 Effect of a disturbance</li><li>10.6 Solved examples</li><li>10.7 Physical interpretation</li></ol></div>
 </div>
-<div class="gcard" style="margin-top:16px"><h2>How to work through it (about 3 h 40 min)</h2>
-<ol class="flow"><li><b>Goals</b>: read this page and note the concepts above.</li><li><b>Theory</b>: 7 short lessons; mark each one understood. Answers to in-text examples stay hidden until you try.</li><li><b>Visualize</b>: 1 interactive model with guided “try this” tasks.</li><li><b>Worked examples</b>: 4 GATE-style problems with solutions revealed one step at a time.</li><li><b>Practice</b>: concept-wise questions from a bank of 150, with instant feedback and mastery tracking.</li><li><b>Module test</b>: 15 timed questions with GATE negative marking, grade and full solutions. 60% completes the module.</li></ol></div>
+<div class="gcard" style="margin-top:16px"><h2>Step-by-step guide (1 steps)</h2><ol class="gsteps"><li>Step 1: Steady-state error</li></ol></div>
+<div class="gcard" style="margin-top:16px"><h2>How to work through it (about 3 h 48 min)</h2>
+<ol class="flow"><li><b>Goals</b>: read this page and note the concepts above.</li><li><b>Theory</b>: a 1-step guide written like a book, with analogies, key data tables, traps and memory aids; then (optional) 7 deeper chapter lessons.</li><li><b>Visualize</b>: 1 interactive model with guided “try this” tasks.</li><li><b>Worked examples</b>: 4 GATE-style problems with solutions revealed one step at a time.</li><li><b>Practice</b>: concept-wise questions from a bank of 150, with instant feedback and mastery tracking.</li><li><b>Module test</b>: 15 timed questions with GATE negative marking, grade and full solutions. 60% completes the module.</li></ol></div>
 <div class="goal-grid" style="margin-top:16px">
 <div class="gcard"><h3>Interactive models in this module</h3><ul><li>Steady-state error, system type and error constants (unity feedback)</li></ul></div>
 <div class="gcard"><h3>Before you start</h3><p>Finish <a href="m09.html">Module 9: Second-Order Systems</a> first; this module builds on it.</p><p class="small">Control Systems typically carries about 8–10 marks in GATE ECE. Your progress is saved in this browser.</p></div>
 </div>
 </section>
+<div id="cbook" hidden><section class="bstep" data-t="Step 1: Steady-state error"><p>For unity feedback: \(E(s)=\frac{R(s)}{1+G(s)}\), \(e_{ss}=\lim_{s\to0}sE(s)\) (closed loop must be stable).</p><div class="bx dt"><b>Important data: Error constants and errors</b><table><tr><th>Input</th><th>Error constant</th><th>\(e_{ss}\)</th><th>Type 0</th><th>Type 1</th><th>Type 2</th></tr><tr><td>Step \(A/s\)</td><td>\(K_p=\lim G(s)\)</td><td>\(\frac{A}{1+K_p}\)</td><td>finite</td><td>0</td><td>0</td></tr><tr><td>Ramp \(A/s^2\)</td><td>\(K_v=\lim sG(s)\)</td><td>\(\frac{A}{K_v}\)</td><td>∞</td><td>finite</td><td>0</td></tr><tr><td>Parabola \(A/s^3\)</td><td>\(K_a=\lim s^2G(s)\)</td><td>\(\frac{A}{K_a}\)</td><td>∞</td><td>∞</td><td>finite</td></tr></table></div><div class="bx an"><b>Analogy: Following a moving target</b><p>A type-0 system is like a dog on a spring leash: it lags even a stationary target slightly. Type 1 catches a stationary target exactly but lags a steadily moving one. Type 2 keeps pace with a steadily moving target and lags only an accelerating one.</p></div><div class="bx tr"><b>Common trap: Non-unity feedback</b><p>With feedback \(H(s)\ne1\), convert to an equivalent unity-feedback system \(G_{eq}=\frac{G}{1+G(H-1)}\) before using error constants.</p></div><div class="bx mem"><b>Memory aid: "Type must exceed input order for zero error."</b></div></section></div>
 <div class="pager bottom"><a class="pn" href="m09.html">← Module 9</a><a class="pn mid" href="./">All Control Systems modules</a><a class="pn" href="m11.html">Module 11 →</a></div>
 </main>
 <footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
 <div><a href="/gate/course/">GATE Course</a><a href="/gate/">GATE Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
 <script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
-<script src="/gate/course/viz/core.js?v=1"></script><script src="/gate/course/viz/control.js?v=1"></script>
-<script src="/gate/course/course.js?v=1"></script>
+<script src="/gate/course/viz/core.js?v=2"></script><script src="/gate/course/viz/control.js?v=2"></script>
+<script src="/gate/course/course.js?v=2"></script>
 </body></html>

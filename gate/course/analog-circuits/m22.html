@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
 <link rel="stylesheet" href="/gate/notes.css?v=4">
 <link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
-<link rel="stylesheet" href="/gate/course/course.css?v=1">
+<link rel="stylesheet" href="/gate/course/course.css?v=2">
 <script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
 <script>window.CM={"s": "analog", "n": 22, "title": "Op-Amp Comparators", "notes": "/gate/analog-circuits/ch22.html", "bank": "/gate/mock-tests/data/analog/ch22.js", "viz": ["schmitt"], "next": "m23.html", "nextTitle": "Schmitt Triggers"};</script>
 </head>
@@ -31,18 +31,20 @@
 <div class="gcard"><h2>After this module you will be able to solve</h2><ul><li>Window comparator <small class="muted">(30 practice questions)</small></li><li>Level detector design <small class="muted">(30 practice questions)</small></li><li>Basic comparator output <small class="muted">(30 practice questions)</small></li><li>Zero-crossing detector and square-wave output <small class="muted">(29 practice questions)</small></li><li>Propagation delay and slew-limited comparator <small class="muted">(24 practice questions)</small></li><li>Comparator concepts and applications <small class="muted">(7 practice questions)</small></li></ul></div>
 <div class="gcard"><h2>Lessons in this module</h2><ol><li>22.1 Comparator principle</li><li>22.2 Zero-crossing detector</li><li>22.3 Inverting comparator</li><li>22.4 Non-inverting comparator</li><li>22.5 Reference-voltage comparator</li><li>22.6 Window comparator</li><li>22.7 Output saturation</li><li>22.8 GATE waveform problems</li></ol></div>
 </div>
-<div class="gcard" style="margin-top:16px"><h2>How to work through it (about 3 h 55 min)</h2>
-<ol class="flow"><li><b>Goals</b>: read this page and note the concepts above.</li><li><b>Theory</b>: 8 short lessons; mark each one understood. Answers to in-text examples stay hidden until you try.</li><li><b>Visualize</b>: 1 interactive model with guided “try this” tasks.</li><li><b>Worked examples</b>: 4 GATE-style problems with solutions revealed one step at a time.</li><li><b>Practice</b>: concept-wise questions from a bank of 150, with instant feedback and mastery tracking.</li><li><b>Module test</b>: 15 timed questions with GATE negative marking, grade and full solutions. 60% completes the module.</li></ol></div>
+<div class="gcard" style="margin-top:16px"><h2>Step-by-step guide (3 steps)</h2><ol class="gsteps"><li>Step 1: Open-loop comparison</li><li>Step 2: Applications</li><li>Step 3: Practical issues</li></ol></div>
+<div class="gcard" style="margin-top:16px"><h2>How to work through it (about 4 h 19 min)</h2>
+<ol class="flow"><li><b>Goals</b>: read this page and note the concepts above.</li><li><b>Theory</b>: a 3-step guide written like a book, with analogies, key data tables, traps and memory aids; then (optional) 8 deeper chapter lessons.</li><li><b>Visualize</b>: 1 interactive model with guided “try this” tasks.</li><li><b>Worked examples</b>: 4 GATE-style problems with solutions revealed one step at a time.</li><li><b>Practice</b>: concept-wise questions from a bank of 150, with instant feedback and mastery tracking.</li><li><b>Module test</b>: 15 timed questions with GATE negative marking, grade and full solutions. 60% completes the module.</li></ol></div>
 <div class="goal-grid" style="margin-top:16px">
 <div class="gcard"><h3>Interactive models in this module</h3><ul><li>Comparator vs Schmitt trigger with a noisy input</li></ul></div>
 <div class="gcard"><h3>Before you start</h3><p>Finish <a href="m21.html">Module 21: Active Filters</a> first; this module builds on it.</p><p class="small">Analog Circuits typically carries about 10 marks in GATE ECE. Your progress is saved in this browser.</p></div>
 </div>
 </section>
+<div id="cbook" hidden><section class="bstep" data-t="Step 1: Open-loop comparison"><p>Without feedback the op-amp output swings to \(+V_{sat}\) when \(v_+&gt;v_-\) and to \(-V_{sat}\) otherwise. A comparator detects which input is larger.</p><div class="bx an"><b>Analogy: A light switch with a dimmer knob</b><p>The comparator ignores how far the knob is turned — once past the set point the light is fully on, otherwise fully off.</p></div></section><section class="bstep" data-t="Step 2: Applications"><div class="bx dt"><b>Important data: Comparator circuits</b><table><tr><th>Circuit</th><th>Function</th></tr><tr><td>Zero-crossing detector</td><td>sine in → square out</td></tr><tr><td>Level detector</td><td>output changes when input crosses \(V_{ref}\)</td></tr><tr><td>Window comparator</td><td>output high only when \(V_L&lt;v_i&lt;V_H\)</td></tr><tr><td>PWM generator</td><td>compare a triangle with a control voltage</td></tr><tr><td>Duty cycle of a sine compared with \(V_{ref}\)</td><td>\(D=\frac12-\frac1\pi\sin^{-1}\frac{V_{ref}}{V_m}\)</td></tr></table></div></section><section class="bstep" data-t="Step 3: Practical issues"><p>Slow input + noise → multiple false transitions near the threshold. Remedy: hysteresis (Schmitt trigger). Dedicated comparator ICs switch faster than op-amps and have open-collector outputs.</p><div class="bx tr"><b>Common trap: No virtual short</b><p>Never set \(v_+=v_-\) in a comparator: the inputs are deliberately unequal.</p></div></section></div>
 <div class="pager bottom"><a class="pn" href="m21.html">← Module 21</a><a class="pn mid" href="./">All Analog Circuits modules</a><a class="pn" href="m23.html">Module 23 →</a></div>
 </main>
 <footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
 <div><a href="/gate/course/">GATE Course</a><a href="/gate/">GATE Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
 <script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
-<script src="/gate/course/viz/core.js?v=1"></script><script src="/gate/course/viz/elec.js?v=1"></script>
-<script src="/gate/course/course.js?v=1"></script>
+<script src="/gate/course/viz/core.js?v=2"></script><script src="/gate/course/viz/elec.js?v=2"></script>
+<script src="/gate/course/course.js?v=2"></script>
 </body></html>

@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
 <link rel="stylesheet" href="/gate/notes.css?v=4">
 <link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
-<link rel="stylesheet" href="/gate/course/course.css?v=1">
+<link rel="stylesheet" href="/gate/course/course.css?v=2">
 <script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
 <script>window.CM={"s": "control", "n": 7, "title": "Standard Test Signals", "notes": "/gate/control-systems/ch07.html", "bank": "/gate/mock-tests/data/control/ch07.js", "viz": ["testsig"], "next": "m08.html", "nextTitle": "First-Order Systems"};</script>
 </head>
@@ -31,18 +31,20 @@
 <div class="gcard"><h2>After this module you will be able to solve</h2><ul><li>Response to a combination of signals <small class="muted">(39 practice questions)</small></li><li>Transform of combined and delayed signals <small class="muted">(28 practice questions)</small></li><li>Signal description from the plot <small class="muted">(28 practice questions)</small></li><li>Laplace transforms of test signals <small class="muted">(25 practice questions)</small></li><li>Inverse transform of test signals <small class="muted">(18 practice questions)</small></li><li>Relations among test signals <small class="muted">(8 practice questions)</small></li><li>Test-signal concepts <small class="muted">(4 practice questions)</small></li></ul></div>
 <div class="gcard"><h2>Lessons in this module</h2><ol><li>7.1 Core concept</li><li>7.2 Relationships</li><li>7.3 Choosing a test signal</li></ol></div>
 </div>
-<div class="gcard" style="margin-top:16px"><h2>How to work through it (about 2 h 40 min)</h2>
-<ol class="flow"><li><b>Goals</b>: read this page and note the concepts above.</li><li><b>Theory</b>: 3 short lessons; mark each one understood. Answers to in-text examples stay hidden until you try.</li><li><b>Visualize</b>: 1 interactive model with guided “try this” tasks.</li><li><b>Worked examples</b>: 4 GATE-style problems with solutions revealed one step at a time.</li><li><b>Practice</b>: concept-wise questions from a bank of 150, with instant feedback and mastery tracking.</li><li><b>Module test</b>: 15 timed questions with GATE negative marking, grade and full solutions. 60% completes the module.</li></ol></div>
+<div class="gcard" style="margin-top:16px"><h2>Step-by-step guide (1 steps)</h2><ol class="gsteps"><li>Step 1: Why standard inputs</li></ol></div>
+<div class="gcard" style="margin-top:16px"><h2>How to work through it (about 2 h 48 min)</h2>
+<ol class="flow"><li><b>Goals</b>: read this page and note the concepts above.</li><li><b>Theory</b>: a 1-step guide written like a book, with analogies, key data tables, traps and memory aids; then (optional) 3 deeper chapter lessons.</li><li><b>Visualize</b>: 1 interactive model with guided “try this” tasks.</li><li><b>Worked examples</b>: 4 GATE-style problems with solutions revealed one step at a time.</li><li><b>Practice</b>: concept-wise questions from a bank of 150, with instant feedback and mastery tracking.</li><li><b>Module test</b>: 15 timed questions with GATE negative marking, grade and full solutions. 60% completes the module.</li></ol></div>
 <div class="goal-grid" style="margin-top:16px">
 <div class="gcard"><h3>Interactive models in this module</h3><ul><li>Standard test inputs and a first-order system’s response, G = 1/(τs + 1)</li></ul></div>
 <div class="gcard"><h3>Before you start</h3><p>Finish <a href="m06.html">Module 6: Signal Flow Graphs</a> first; this module builds on it.</p><p class="small">Control Systems typically carries about 8–10 marks in GATE ECE. Your progress is saved in this browser.</p></div>
 </div>
 </section>
+<div id="cbook" hidden><section class="bstep" data-t="Step 1: Why standard inputs"><p>Real inputs are unknown, so systems are compared using simple, analysable test signals that represent sudden changes, steady motion and acceleration.</p><div class="bx dt"><b>Important data: Test signals</b><table><tr><th>Signal</th><th>\(r(t)\)</th><th>\(R(s)\)</th><th>Represents</th></tr><tr><td>Impulse</td><td>\(\delta(t)\)</td><td>1</td><td>a sudden shock</td></tr><tr><td>Step</td><td>\(Au(t)\)</td><td>\(A/s\)</td><td>a sudden change of set point</td></tr><tr><td>Ramp</td><td>\(At\,u(t)\)</td><td>\(A/s^2\)</td><td>constant-velocity tracking</td></tr><tr><td>Parabolic</td><td>\(\frac{A}{2}t^2u(t)\)</td><td>\(A/s^3\)</td><td>constant acceleration</td></tr><tr><td>Sinusoid</td><td>\(\sin\omega t\)</td><td>\(\frac{\omega}{s^2+\omega^2}\)</td><td>frequency response</td></tr></table></div><div class="bx an"><b>Analogy: Testing a car</b><p>Slam the accelerator (step), cruise at increasing speed (ramp), accelerate steadily (parabola), hit a pothole (impulse). Each test reveals a different aspect of the car's behaviour.</p></div><div class="bx key"><b>Key points: Responses are related</b><p>Impulse response = derivative of the step response; ramp response = integral of the step response. Know one, get the others.</p></div></section></div>
 <div class="pager bottom"><a class="pn" href="m06.html">← Module 6</a><a class="pn mid" href="./">All Control Systems modules</a><a class="pn" href="m08.html">Module 8 →</a></div>
 </main>
 <footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
 <div><a href="/gate/course/">GATE Course</a><a href="/gate/">GATE Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
 <script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
-<script src="/gate/course/viz/core.js?v=1"></script><script src="/gate/course/viz/control.js?v=1"></script>
-<script src="/gate/course/course.js?v=1"></script>
+<script src="/gate/course/viz/core.js?v=2"></script><script src="/gate/course/viz/control.js?v=2"></script>
+<script src="/gate/course/course.js?v=2"></script>
 </body></html>

@@ -141,3 +141,17 @@ span.pq{display:inline-block;width:18px;height:14px;padding:0;vertical-align:mid
 #stage{padding:0;border-top:0;background:none}
 main.nt .gcard h2,main.nt .res h2,main.nt .tstart h2,main.nt .rhead h2,main.nt .lesson h2{border-top:0;padding-top:0}
 main.nt .gcard h2{margin:4px 0 8px;font-size:1.15rem}main.nt .tstart h2,main.nt .lesson h2{margin-top:6px}main.nt .rhead h2{margin:0}
+
+/* book-style guide */
+.ttabs{margin:0 0 14px}
+.lesson.book p{line-height:1.7}
+.bx{border:1px solid var(--line);border-left:5px solid var(--bxc,#64748b);border-radius:var(--r);background:var(--bxb,var(--card));padding:10px 16px;margin:16px 0}
+.bx>b:first-child{display:block;font-size:.86rem;letter-spacing:.02em;color:var(--bxc,#334155);margin-bottom:4px}
+.bx p{margin:6px 0}.bx ul{margin:6px 0;padding-left:20px}
+.bx.an{--bxc:#0e7490;--bxb:#ecfeff}.bx.key{--bxc:#15803d;--bxb:#f0fdf4}.bx.tr{--bxc:#b91c1c;--bxb:#fef2f2}.bx.mem{--bxc:#6d28d9;--bxb:#f5f3ff}.bx.dt{--bxc:#a16207;--bxb:#fffbeb}.bx.ex{--bxc:#b45309;--bxb:#fff7ed}
+.bx table{border-collapse:collapse;width:100%;font-size:.92rem;margin:6px 0}.bx td,.bx th{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}.bx th{background:rgba(0,0,0,.04)}
+.bx .exa{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line-2)}
+.bdone{border:1px solid #86efac;background:#f0fdf4;border-radius:var(--r-lg);padding:16px 20px}
+main.nt .bdone h2{border-top:0;padding-top:0;margin-top:0}
+.gsteps{columns:2 280px;margin:6px 0}
+.lesson.book table{border-collapse:collapse;margin:10px 0;font-size:.93rem;max-width:100%}.lesson.book table th,.lesson.book table td{border:1px solid var(--line);padding:5px 10px;text-align:left;vertical-align:top}.lesson.book table th{background:var(--soft-2)}

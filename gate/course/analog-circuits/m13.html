@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/protect.css?v=1"><script src="/protect.js?v=1"></script>
 <link rel="stylesheet" href="/gate/notes.css?v=4">
 <link rel="stylesheet" href="/gate/mock-tests/katex/katex.min.css">
-<link rel="stylesheet" href="/gate/course/course.css?v=1">
+<link rel="stylesheet" href="/gate/course/course.css?v=2">
 <script>window.LL_NOGATE=true;if(window.top!==window.self){document.documentElement.className+=' emb'}else{var ad=document.createElement('script');ad.async=true;ad.crossOrigin='anonymous';ad.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607';document.head.appendChild(ad)}</script>
 <script>window.CM={"s": "analog", "n": 13, "title": "MOSFET Biasing", "notes": "/gate/analog-circuits/ch13.html", "bank": "/gate/mock-tests/data/analog/ch13.js", "viz": ["mosfet"], "next": "m14.html", "nextTitle": "MOSFET Small-Signal Analysis"};</script>
 </head>
@@ -31,18 +31,20 @@
 <div class="gcard"><h2>After this module you will be able to solve</h2><ul><li>Source-resistor (self) bias <small class="muted">(37 practice questions)</small></li><li>Voltage-divider bias of an enhancement NMOS <small class="muted">(36 practice questions)</small></li><li>Drain-feedback bias <small class="muted">(36 practice questions)</small></li><li>Constant-current source bias <small class="muted">(36 practice questions)</small></li><li>MOSFET biasing concepts <small class="muted">(5 practice questions)</small></li></ul></div>
 <div class="gcard"><h2>Lessons in this module</h2><ol><li>13.1 Fixed-gate bias</li><li>13.2 Self-bias</li><li>13.3 Voltage-divider bias</li><li>13.4 Drain-feedback bias</li><li>13.5 Q-point analysis</li><li>13.6 Bias stability</li><li>13.7 DC load-line analysis</li><li>13.8 Common GATE traps</li></ol></div>
 </div>
-<div class="gcard" style="margin-top:16px"><h2>How to work through it (about 3 h 55 min)</h2>
-<ol class="flow"><li><b>Goals</b>: read this page and note the concepts above.</li><li><b>Theory</b>: 8 short lessons; mark each one understood. Answers to in-text examples stay hidden until you try.</li><li><b>Visualize</b>: 1 interactive model with guided “try this” tasks.</li><li><b>Worked examples</b>: 4 GATE-style problems with solutions revealed one step at a time.</li><li><b>Practice</b>: concept-wise questions from a bank of 150, with instant feedback and mastery tracking.</li><li><b>Module test</b>: 15 timed questions with GATE negative marking, grade and full solutions. 60% completes the module.</li></ol></div>
+<div class="gcard" style="margin-top:16px"><h2>Step-by-step guide (2 steps)</h2><ol class="gsteps"><li>Step 1: Bias schemes</li><li>Step 2: Solving the quadratic</li></ol></div>
+<div class="gcard" style="margin-top:16px"><h2>How to work through it (about 4 h 11 min)</h2>
+<ol class="flow"><li><b>Goals</b>: read this page and note the concepts above.</li><li><b>Theory</b>: a 2-step guide written like a book, with analogies, key data tables, traps and memory aids; then (optional) 8 deeper chapter lessons.</li><li><b>Visualize</b>: 1 interactive model with guided “try this” tasks.</li><li><b>Worked examples</b>: 4 GATE-style problems with solutions revealed one step at a time.</li><li><b>Practice</b>: concept-wise questions from a bank of 150, with instant feedback and mastery tracking.</li><li><b>Module test</b>: 15 timed questions with GATE negative marking, grade and full solutions. 60% completes the module.</li></ol></div>
 <div class="goal-grid" style="margin-top:16px">
 <div class="gcard"><h3>Interactive models in this module</h3><ul><li>MOSFET characteristics (square law) and the common-source load line</li></ul></div>
 <div class="gcard"><h3>Before you start</h3><p>Finish <a href="m12.html">Module 12: MOSFET Fundamentals</a> first; this module builds on it.</p><p class="small">Analog Circuits typically carries about 10 marks in GATE ECE. Your progress is saved in this browser.</p></div>
 </div>
 </section>
+<div id="cbook" hidden><section class="bstep" data-t="Step 1: Bias schemes"><div class="bx dt"><b>Important data: Common schemes</b><table><tr><th>Scheme</th><th>Equations</th></tr><tr><td>Fixed gate voltage</td><td>\(V_G=V_{DD}\frac{R_2}{R_1+R_2}\); \(I_D=\frac12k_n(V_G-V_t)^2\) (sensitive to \(V_t\), \(k_n\))</td></tr><tr><td>Source degeneration</td><td>\(V_G=V_{GS}+I_DR_S\) with \(I_D=\frac12k_n(V_{GS}-V_t)^2\) → quadratic</td></tr><tr><td>Drain-to-gate feedback</td><td>\(V_{GS}=V_{DS}=V_{DD}-I_DR_D\)</td></tr><tr><td>Current-source bias</td><td>\(I_D\) set directly; \(V_{GS}\) adjusts</td></tr></table></div></section><section class="bstep" data-t="Step 2: Solving the quadratic"><p>With \(R_S\): substitute \(V_{GS}=V_G-I_DR_S\) into the square law, solve the quadratic and <b>reject the root with \(V_{GS}&lt;V_t\)</b> (it corresponds to a non-physical solution).</p><div class="bx an"><b>Analogy: A self-adjusting seesaw</b><p>With a source resistor, more current raises the source voltage, which reduces \(V_{GS}\) and pulls current back down — the same negative feedback idea as an emitter resistor.</p></div><div class="bx tr"><b>Common trap: Check saturation at the end</b><p>After solving, verify \(V_{DS}\ge V_{GS}-V_t\). If not, redo the calculation with the triode equation.</p></div><div class="bx mem"><b>Memory aid: "Pick the root where the transistor is on"</b></div></section></div>
 <div class="pager bottom"><a class="pn" href="m12.html">← Module 12</a><a class="pn mid" href="./">All Analog Circuits modules</a><a class="pn" href="m14.html">Module 14 →</a></div>
 </main>
 <footer><div class="wrap foot"><div>© <span id="year"></span> VIN Technologies · Made in India · GSTIN 33CGLPV9377E1ZQ</div>
 <div><a href="/gate/course/">GATE Course</a><a href="/gate/">GATE Notes</a><a href="/gate/mock-tests/">Mock Tests</a><a href="/lab/">Circuit Simulator</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></div></footer>
 <script src="/gate/mock-tests/katex/katex.min.js"></script><script src="/gate/mock-tests/katex/auto-render.min.js"></script>
-<script src="/gate/course/viz/core.js?v=1"></script><script src="/gate/course/viz/elec.js?v=1"></script>
-<script src="/gate/course/course.js?v=1"></script>
+<script src="/gate/course/viz/core.js?v=2"></script><script src="/gate/course/viz/elec.js?v=2"></script>
+<script src="/gate/course/course.js?v=2"></script>
 </body></html>

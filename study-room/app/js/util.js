@@ -1,6 +1,18 @@
 import * as store from './store.js';
 
 export const $ = (s, r = document) => r.querySelector(s);
+// Phone layout? True on narrow screens and on phones forced out of "Desktop site" mode (html.m).
+export function isPhone(px = 900) {
+  const d = document.documentElement;
+  if (d.classList.contains('dz')) return true;
+  return matchMedia('(max-width: ' + px + 'px)').matches;
+}
+// Sets innerHTML only when it changed. Rebuilding a button between mouse-down and mouse-up makes the
+// browser drop the click, and room events redraw the controls many times a minute.
+export function setHtml(el, html) {
+  if (!el || (el._html === html && el.childNodes.length)) return false;
+  el._html = html; el.innerHTML = html; return true;
+}
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -54,7 +66,7 @@ const IC = {
   link: 'link', chart: 'analytics', flag: 'flag', download: 'download', pause: 'pause', play: 'play_arrow', stop: 'stop',
   sun: 'light_mode', moon: 'dark_mode', wifi: 'wifi', menu: 'menu', back: 'arrow_back', logout: 'logout',
   copy: 'content_copy', trash: 'delete', star: 'star', image: 'image', pdf: 'picture_as_pdf', folder: 'folder_open',
-  videocall: 'video_call', pin: 'push_pin', flip: 'cameraswitch', sound: 'volume_up', upload: 'upload', invite: 'person_add', groups: 'groups', school: 'school',
+  videocall: 'video_call', pin: 'push_pin', flip: 'cameraswitch', apps: 'apps', sound: 'volume_up', upload: 'upload', invite: 'person_add', groups: 'groups', school: 'school', live: 'live_tv',
 };
 export function ic(name, cls = '') { return `<span class="ic material-symbols-outlined ${cls}" aria-hidden="true">${IC[name] || name}</span>`; }
 

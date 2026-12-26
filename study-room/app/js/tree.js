@@ -66,13 +66,13 @@ export class TreePlanner {
   }
   // No free slot, but v can relay: take the slot of a shallow node that cannot relay (X) and
   // hang X under v instead. Returns { parent, displaced } or null.
-  insertion(v) {
+  insertion(v, exclude = new Set()) {
     const cost = COST[this.kind];
     if (this.spare(v) + 1e-9 < cost) return null;
     const desc = this.descendants(v);
     let best = null, bd = Infinity;
     for (const [x, n] of this.nodes) {
-      if (x === v || desc.has(x) || !n.parent || n.kids.size || !this.attached(x)) continue;
+      if (x === v || desc.has(x) || !n.parent || exclude.has(n.parent) || n.kids.size || !this.attached(x)) continue;
       if (this.spare(x) + 1e-9 >= cost) continue; // x could relay itself; leave it
       const d = this.depth(x);
       if (d < bd) { best = { parent: n.parent, displaced: x }; bd = d; }

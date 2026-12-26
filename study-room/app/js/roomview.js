@@ -3,9 +3,10 @@ import { Media } from './media.js';
 import { HybridRoom } from './large.js';
 import { Whiteboard } from './whiteboard.js';
 import { Recorder } from './recorder.js';
+import { liveDialog } from './live.js';
 import { app, refreshChrome, route, joinLink } from './main.js';
 import { msgBubble, inviteToRoom, inviteUrl, reportDialog, shortcutsHelp } from './views.js';
-import { $, $$, esc, ic, avatar, ago, clock, dur, bytes, toast, modal, notify, beep, confirmBox, promptBox, downloadText, richText } from './util.js';
+import { $, $$, setHtml, isPhone, esc, ic, avatar, ago, clock, dur, bytes, toast, modal, notify, beep, confirmBox, promptBox, downloadText, richText } from './util.js';
 
 const EMOJI = ['👍', '👏', '😂', '❤️', '🎉', '😮', '🤔', '🙏', '💯', '✅'];
 const ui = { panel: 'chat', stage: 'grid', pin: null, unread: 0, to: '' };
@@ -24,33 +25,38 @@ export async function prejoin(v, r) {
   const auto = q.get('auto') === '1';
   const s = store.settings();
   let micOn = !s.joinMuted, camOn = !s.joinCamOff && !s.audioOnly && q.get('audio') !== '1';
-  let pjFacing = 'user';
-  const mobileCam = /Android|iPhone|iPad|Mobi/i.test(navigator.userAgent || '') || (app.media && app.media.camCount > 1);
+  let gone = false, joining = null;
 
   if (app.room && app.room.phase !== 'left') {
-    if (!(await confirmBox('Switch rooms?', 'You will leave “' + app.room.state.name + '”.', 'Leave and switch'))) { history.back(); return; }
-    await app.room.leave();
-  }
+    if (!(await confirmBox('Switch rooms?', 'You will leave “' + app.room.state.name + '”.', 'Leave and switch'))) { if (location.hash.includes(id)) history.back(); return; }
+    if (app.room) await app.room.leave();
+  } else if (app.room) await app.room.leave(); // still closing: wait for it
+  if (route().parts[1] !== id) return; // went elsewhere meanwhile
+  // The preview uses the same Media object as the call, so there is only ever one camera to switch off.
+  if (!app.media) app.media = new Media(s);
+  const media = app.media; media.s = s; media.stopAll(); media.facing = 'user';
+  let stopPreview = () => {};
   const doJoin = async (pw) => {
+    if (joining) return;
+    joining = true; stopPreview();
     v.innerHTML = `<div class="page narrow"><div class="card connecting"><div class="spinner"></div><h2 id="cj-t">Connecting to “${esc(name)}”…</h2><p class="muted" id="cj-s">Finding the people in this room</p><button class="btn" id="cj-x">Cancel</button></div></div>`;
-    if (!app.media) app.media = new Media(store.settings());
-    app.media.s = store.settings();
-    if (!app.media.cam) app.media.facing = pjFacing;
-    if (!app.media.audio && !app.media.cam) await app.media.init({ mic: micOn, cam: camOn });
-    else { await app.media.setMic(micOn); await app.media.setCam(camOn); }
+    let cancelled = false;
+    $('#cj-x', v).onclick = () => { cancelled = true; location.hash = '#/'; };
+    await Promise.all([media.setMic(micOn), media.setCam(camOn)]);
+    if (cancelled || gone) { media.stopAll(); return; }
     const info = {
       id, name, password: pw || '', verifier: listing ? listing.pw : '',
       hostUid: (saved && saved.state.hostUid) || q.get('h') || (listing && listing.hostUid) || '',
       visibility: saved ? saved.state.visibility : (listing || official ? 'public' : 'private'),
       subject: (listing && listing.subject) || (official && official.subject) || '', desc: (official && official.desc) || '',
       cap: (listing && listing.cap) || (official && official.large !== false ? 200 : undefined) || undefined, inviteOnly: listing ? listing.inviteOnly : undefined,
+      forceLarge: !!(official && official.large !== false && app.net.policy.allowLargeRooms !== false),
       large: !!((saved && saved.state.large) || (listing && listing.large) || q.get('L') === '1' ||
         (official && official.large !== false && app.net.policy.allowLargeRooms !== false && !(saved && saved.state.large === false))),
     };
-    const room = new HybridRoom({ net: app.net, identity: app.id, info, settings: store.settings(), media: app.media });
-    app.room = room;
+    const room = new HybridRoom({ net: app.net, identity: app.id, info, settings: s, media });
+    app.room = room; joining = room;
     wireRoomGlobal(room, q.get('calling'));
-    $('#cj-x', v).onclick = () => { room.leave(true); location.hash = '#/'; };
     room.addEventListener('phase', (e) => {
       const ph = e.detail;
       if (ph === 'in') { location.hash = '#/room/' + id; return; }
@@ -61,56 +67,72 @@ export async function prejoin(v, r) {
     });
     try { await room.join(); }
     catch (err) {
-      app.room = null;
+      joining = null;
+      await room.leave(true, 'aborted');
+      if (gone || err.message === 'cancelled') return;
       if (err.message === 'bad-password') { toast('Wrong room password.', 'bad'); prejoinForm(true); }
       else { v.innerHTML = `<div class="page narrow"><div class="card connecting"><h2>Could not connect</h2><p class="muted">The rendezvous network is unreachable. Check your internet connection and try again.</p><button class="btn primary" onclick="location.reload()">Retry</button></div></div>`; }
     }
   };
   const prejoinForm = (askPw) => {
     v.innerHTML = `<div class="page prejoin">
-      <div class="pj-media card"><div class="pj-video">${avatar({ uid: app.id.uid, ...app.profile }, 96)}<video id="pjv" autoplay muted playsinline class="${s.mirror && pjFacing !== 'environment' ? 'mirror' : ''}"></video></div>
-        <div class="row center"><button class="ctl ${micOn ? '' : 'off'}" id="pj-mic" aria-pressed="${micOn}">${ic(micOn ? 'mic' : 'micoff')}</button><button class="ctl ${camOn ? '' : 'off'}" id="pj-cam" aria-pressed="${camOn}" aria-label="Camera">${ic(camOn ? 'cam' : 'camoff')}</button>${camOn && mobileCam ? `<button class="ctl" id="pj-flip" aria-label="Switch front or back camera">${ic('flip')}</button>` : ''}</div>
+      <div class="pj-media card"><div class="pj-video">${avatar({ uid: app.id.uid, ...app.profile }, 96)}<video id="pjv" autoplay muted playsinline ></video></div>
+        <div class="row center"><button class="ctl ${micOn ? '' : 'off'}" id="pj-mic" aria-pressed="${micOn}">${ic(micOn ? 'mic' : 'micoff')}</button><button class="ctl ${camOn ? '' : 'off'}" id="pj-cam" aria-pressed="${camOn}" aria-label="Camera">${ic(camOn ? 'cam' : 'camoff')}</button><button class="ctl" id="pj-flip" hidden aria-label="Switch front or back camera">${ic('flip')}</button></div>
         <div class="meter"><i id="pjl"></i></div><p class="fine center" id="pj-err"></p></div>
       <div class="pj-info"><span class="subj">${esc((listing && listing.subject) || (official && official.subject) || (saved && saved.state.subject) || 'Study room')}</span><h1>${esc(name)}</h1>
         <p class="muted">${listing ? `${listing.count}/${listing.cap} inside${listing.people && listing.people.length ? ': ' + esc(listing.people.join(', ')) : ''}` : saved ? 'Your room. It opens when you join.' : 'Private room'}</p>
         ${askPw || needPw ? `<label class="fld"><span>Room password</span><input id="pj-pw" type="password" autofocus></label>` : ''}
         <p class="fine">Joining as <b>${esc(app.profile.name)}</b>. Video and audio go directly between participants (encrypted), not through any server.</p>
         <div class="row"><button class="btn primary big" id="pj-go">Join now</button><a class="btn" href="#/">Cancel</a></div></div></div>`;
-    let st;
-    const preview = async () => {
-      st && st.getTracks().forEach((t) => t.stop()); st = null;
-      const pv = $('#pjv', v); if (!pv) return;
-      try {
-        const vid = !camOn ? false : pjFacing === 'environment' ? { facingMode: { exact: 'environment' } } : { deviceId: s.cam || undefined };
-        if (camOn || micOn) st = await navigator.mediaDevices.getUserMedia({ video: vid, audio: micOn ? { deviceId: s.mic || undefined } : false });
-        pv.srcObject = st && camOn ? st : null; pv.style.opacity = camOn ? 1 : 0;
-        if (st && micOn) meter(st);
-      } catch (e) { $('#pj-err', v).textContent = 'Camera/mic not available (' + (e.name || e) + '). You can still join and chat.'; }
+    const $p = (q) => $(q, v);
+    const draw = () => {
+      if (gone || joining || !$p('#pjv')) return;
+      micOn = media.micWant; camOn = media.camWant;
+      const btn = (el, on, a, b2) => { el.classList.toggle('off', !on); el.setAttribute('aria-pressed', on); setHtml(el, ic(on ? a : b2)); };
+      btn($p('#pj-mic'), micOn, 'mic', 'micoff'); btn($p('#pj-cam'), camOn, 'cam', 'camoff');
+      $p('#pj-flip').hidden = !(camOn && media.canFlip());
+      const pv = $p('#pjv'), has = media.camOn && media.cam;
+      const cur = pv.srcObject && pv.srcObject.getVideoTracks()[0];
+      if (has ? cur !== media.cam : pv.srcObject) pv.srcObject = has ? new MediaStream([media.cam]) : null;
+      pv.style.opacity = has ? 1 : 0;
+      pv.classList.toggle('mirror', !!s.mirror && media.mirrored);
+      $p('#pj-err').textContent = media.error ? media.error + '. You can still join and chat.' : '';
+      meter(media.micOn ? media.mic : null);
     };
-    let raf, ac;
-    const meter = (stream) => {
+    let raf, ac, metered = null;
+    const meter = (track) => {
+      if (track === metered) return;
+      metered = track; cancelAnimationFrame(raf);
+      const bar = $p('#pjl'); if (bar) bar.style.width = '0';
+      if (!track) return;
       try {
-        ac = ac || new AudioContext(); const an = ac.createAnalyser(); ac.createMediaStreamSource(stream).connect(an);
+        ac = ac || new AudioContext(); const an = ac.createAnalyser(); ac.createMediaStreamSource(new MediaStream([track])).connect(an);
         const b = new Uint8Array(an.fftSize);
-        const tick = () => { an.getByteTimeDomainData(b); let m = 0; for (const x of b) m = Math.max(m, Math.abs(x - 128)); const el = $('#pjl', v); if (!el) return; el.style.width = Math.min(100, m * 1.6) + '%'; raf = requestAnimationFrame(tick); };
-        cancelAnimationFrame(raf); tick();
+        const tick = () => { an.getByteTimeDomainData(b); let m = 0; for (const x of b) m = Math.max(m, Math.abs(x - 128)); if (!bar.isConnected) return; bar.style.width = Math.min(100, m * 1.6) + '%'; raf = requestAnimationFrame(tick); };
+        tick();
       } catch (e) {}
     };
-    $('#pj-mic', v).onclick = () => { micOn = !micOn; prejoinForm(askPw); };
-    $('#pj-cam', v).onclick = () => { camOn = !camOn; prejoinForm(askPw); };
-    const fl = $('#pj-flip', v); if (fl) fl.onclick = () => { pjFacing = pjFacing === 'environment' ? 'user' : 'environment'; prejoinForm(askPw); };
-    preview();
-    $('#pj-go', v).onclick = () => {
-      cancelAnimationFrame(raf); st && st.getTracks().forEach((t) => t.stop()); ac && ac.close();
-      const pwEl = $('#pj-pw', v);
-      doJoin(pwEl ? pwEl.value : (q.get('k') || (saved && saved.password) || ''));
-    };
-    const pwEl = $('#pj-pw', v); if (pwEl) pwEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#pj-go', v).click(); });
-    prejoin.stop = () => { cancelAnimationFrame(raf); st && st.getTracks().forEach((t) => t.stop()); ac && ac.close().catch(() => {}); };
+    media.addEventListener('change', draw);
+    stopPreview = () => { media.removeEventListener('change', draw); cancelAnimationFrame(raf); if (ac) { ac.close().catch(() => {}); ac = null; } stopPreview = () => {}; };
+    $p('#pj-mic').onclick = () => { media.error = ''; media.setMic(!media.micWant); };
+    $p('#pj-cam').onclick = () => { media.error = ''; media.setCam(!media.camWant); };
+    $p('#pj-flip').onclick = () => media.flipCamera();
+    if (micOn || camOn) {
+      media.micWant = micOn;
+      (async () => { if (camOn) media.setCam(true); if (micOn) await media.setMic(true); })();
+    }
+    draw();
+    $p('#pj-go').onclick = () => { const pwEl = $p('#pj-pw'); doJoin(pwEl ? pwEl.value : (q.get('k') || (saved && saved.password) || '')); };
+    const pwEl = $p('#pj-pw'); if (pwEl) pwEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') $p('#pj-go').click(); });
   };
   if (auto && !needPw) doJoin(q.get('k') || (saved && saved.password) || '');
   else prejoinForm(false);
-  return () => { if (prejoin.stop) prejoin.stop(); prejoin.stop = null; };
+  return () => {
+    gone = true; stopPreview();
+    // Leaving this page before being let in cancels the join; once inside, the call keeps running.
+    if (joining && joining.phase === 'in') return;
+    if (joining && joining.leave) joining.leave(true, 'aborted'); else media.stopAll();
+  };
 }
 
 // Handlers that must live as long as the room (independent of which page is visible).
@@ -138,32 +160,46 @@ function wireRoomGlobal(room, calling) {
     }
   });
   room.addEventListener('poll-new', (e) => { if (ui.panel !== 'polls') toast('New poll: ' + e.detail.q, '', 8000, { label: 'Vote', run: () => { location.hash = '#/room/' + room.id; setPanel('polls'); } }); });
-  room.addEventListener('rec-request', (e) => consentDialog(room, e.detail.by));
+  room.addEventListener('rec-request', (e) => consentDialog(room, e.detail));
+  room.addEventListener('rec-notice', (e) => toast(e.detail.by + ' is recording this session. Your video, voice and name are included.', 'warn', 12000));
+  room.addEventListener('presenter', (e) => {
+    const { uid, was } = e.detail, m = room.members.get(uid);
+    if (uid === room.me) toast('You are the whiteboard presenter now. Open Board to draw; everyone sees it.', 'ok', 8000);
+    else if (was === room.me || room.wbShow.on) toast((m ? m.prof.name : 'Someone else') + ' is the whiteboard presenter now.', '');
+  });
+  let myRole = null; room.addEventListener('phase', () => { if (room.phase !== 'in') myRole = null; });
+  room.addEventListener('update', () => {
+    if (room.phase !== 'in') { myRole = null; return; }
+    const r = room.role(room.me); if (r === myRole) return;
+    if (myRole === null) { myRole = r; return; }
+    const up = r === 'host' || (r === 'mod' && myRole === 'student'); myRole = r;
+    toast(r === 'host' ? 'You are the host now.' : r === 'mod' ? (up ? 'You are a co-host now.' : 'You are a co-host now. ' + (room.members.get(room.state.hostUid)?.prof.name || 'Someone else') + ' is the host.') : 'You are a regular participant now.', 'ok', 7000);
+  });
+  room.addEventListener('leaving', () => { if (app.live && app.live.room === room) app.live.stop(); if (app.recorder) { app.recorder.stop(); app.recorder = null; } });
   room.addEventListener('warn', (e) => {
     beep('alert');
     modal(`<h2>${ic('flag')} Warning from ${esc(e.detail.by)}</h2><p>${esc(e.detail.text || 'Please follow the room rules.')}</p><div class="row end"><button class="btn primary" data-close>OK</button></div>`);
   });
   room.addEventListener('ask-unmute', (e) => toast(e.detail.by + ' is asking you to unmute.', '', 15000, { label: 'Unmute', run: () => app.media.setMic(true) }));
   room.addEventListener('kicked', (e) => {
-    modal(`<h2>You were ${e.detail.ban ? 'banned from' : 'removed from'} the room</h2><p>${esc(e.detail.reason || 'A host or moderator removed you.')}</p><div class="row end"><button class="btn primary" data-close>OK</button></div>`);
+    modal(`<h2>You were ${e.detail.ban ? 'banned from' : 'removed from'} the room</h2><p>${esc(e.detail.reason || 'A host removed you.')}</p><div class="row end"><button class="btn primary" data-close>OK</button></div>`);
   });
   room.addEventListener('ended', (e) => toast(e.detail + ' ended the room for everyone.', 'warn', 6000));
   room.addEventListener('session', (e) => {
     const s = e.detail;
     toast(s === 'paused' ? 'The host paused the session. Audio is muted for everyone except hosts.' : s === 'live' ? 'Session is live.' : 'Session ' + s, s === 'paused' ? 'warn' : 'ok');
   });
-  room.addEventListener('autoplay-blocked', () => toast('Click anywhere to enable call audio.', 'warn', 8000, { label: 'Enable audio', run: () => { for (const p of room.peers.values()) p.audioEl && p.audioEl.play(); } }));
+  room.addEventListener('autoplay-blocked', () => toast('Click anywhere to enable call audio.', 'warn', 8000, { label: 'Enable audio', run: () => room.resumeAudio() }));
   room.addEventListener('file-ready', (e) => {
     const f = e.detail;
     if (f.wanted) saveBlob(f);
   });
   room.addEventListener('closed', (e) => {
-    if (app.recorder) { app.recorder.stop(); app.recorder = null; }
     if (app.room === room) app.room = null;
     const why = e.detail;
+    if (why === 'aborted') { callbar(); refreshChrome(); return; }
     const msgs = { denied: '', banned: 'You are banned from this room.', removed: 'You were removed from the room.', ended: 'The room has ended.' };
     if (msgs[why]) toast(msgs[why], 'warn', 6000);
-    if (app.media && !app.room) { app.media.stopAll(); }
     callbar();
     const rt = route();
     if ((rt.parts[0] === 'room' || rt.parts[0] === 'join') && rt.parts[1] === room.id) location.hash = '#/';
@@ -194,15 +230,20 @@ function saveBlob(f) {
   a.href = URL.createObjectURL(f.blob); a.download = f.name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
-function consentDialog(room, by) {
+function consentDialog(room, { by, kind }) {
   beep('alert');
-  modal(`<h2>${ic('rec', 'red')} Recording request</h2><p><b>${esc(by)}</b> wants to record this session. The recording is saved on their computer.</p>
-    <p class="muted">If you decline, you stay in the room but your video and voice are left out of the recording.</p>
-    <div class="row end"><button class="btn" id="cn-no">Don't record me</button><button class="btn primary" id="cn-ok">I agree</button></div>`, {
+  const live = kind === 'live';
+  modal(`<h2>${ic(live ? 'live' : 'rec', 'red')} ${live ? 'YouTube live request' : 'Recording request'}</h2><p><b>${esc(by)}</b> ${live ? 'wants to broadcast this session live on YouTube. People outside this room may watch it, and YouTube keeps a copy.' : 'wants to include you.'}</p>
+    <p class="muted">If you decline, you stay in the room but your video and voice are left out${live ? ' of the broadcast' : ' of the recording'}.</p>
+    <div class="row end"><button class="btn" id="cn-no">${live ? 'Leave me out' : "Don't record me"}</button><button class="btn primary" id="cn-ok">I agree</button></div>`, {
     dismiss: false,
     onMount: (el, close) => {
-      $('#cn-ok', el).onclick = () => { room.setConsent(true); close(); };
-      $('#cn-no', el).onclick = () => { room.setConsent(false); close(); };
+      const over = () => { off(); close(); };
+      const evs = ['rec-off', 'rec-request', 'closed'];
+      const off = () => evs.forEach((n) => room.removeEventListener(n, over));
+      evs.forEach((n) => room.addEventListener(n, over)); // stopped, replaced or left: nothing to answer any more
+      $('#cn-ok', el).onclick = () => { over(); room.setConsent(true); };
+      $('#cn-no', el).onclick = () => { over(); room.setConsent(false); };
     },
   });
 }
@@ -212,11 +253,24 @@ export function callbar() {
   const el = $('#callbar'); if (!el) return;
   const room = app.room;
   if (!room || room.phase !== 'in' || route().parts[0] === 'room') { el.innerHTML = ''; return; }
-  el.innerHTML = `<div class="callbar"><span class="live-dot"></span><b>${esc(room.state.name)}</b><span class="muted">${room.members.size} inside${ui.unread ? ' · ' + ui.unread + ' new messages' : ''}</span><span class="grow"></span>
+  if (!setHtml(el, `<div class="callbar"><span class="live-dot"></span><b>${esc(room.state.name)}</b><span class="muted">${room.members.size} inside${ui.unread ? ' · ' + ui.unread + ' new messages' : ''}</span><span class="grow"></span>
     <button class="ctl sm ${app.media.micOn ? '' : 'off'}" id="cb-mic" aria-label="Toggle microphone">${ic(app.media.micOn ? 'mic' : 'micoff')}</button>
-    <a class="btn sm primary" href="#/room/${esc(room.id)}">Return to room</a><button class="btn sm danger" id="cb-leave">Leave</button></div>`;
+    <button class="ctl sm ${app.media.camWant ? '' : 'off'}" id="cb-cam" aria-label="Toggle camera">${ic(app.media.camWant ? 'cam' : 'camoff')}</button>
+    <a class="btn sm primary" href="#/room/${esc(room.id)}">Return to room</a><button class="btn sm danger" id="cb-leave">Leave</button></div>`)) return;
   $('#cb-mic', el).onclick = () => { app.media.setMic(!app.media.micOn).then(callbar); };
+  $('#cb-cam', el).onclick = () => { toggleCam(room).then(callbar); };
   $('#cb-leave', el).onclick = () => room.leave();
+}
+
+// One place that decides about the camera button (room page, call bar, keyboard).
+async function toggleCam(room) {
+  const md = app.media;
+  if (md.camWant) return md.setCam(false); // off is always allowed, also while the camera is still starting
+  if (room.state.videoOff[room.me]) { toast('A host has turned off your camera.', 'warn'); return false; }
+  if (room.s.audioOnly) { toast('Audio-only mode is on (Settings).', 'warn'); return false; }
+  const ok = await md.setCam(true);
+  if (!ok) toast(md.error || 'Camera unavailable.', 'bad');
+  return ok;
 }
 
 // ================================================================ room page
@@ -242,27 +296,41 @@ export function roomPage(v, r) {
       </aside>
     </div>
     <footer class="controls" id="controls"></footer>
+    <div class="fs-scrim" id="fscrim" hidden></div>
+    <div class="fsheet" id="fsheet" role="dialog" aria-label="Features" aria-hidden="true">
+      <button class="fs-handle" id="fshandle" aria-label="Close features"></button>
+      <div class="fs-emo" id="fsemo">${EMOJI.slice(0, 8).map((e) => `<button data-emoji="${e}" aria-label="React ${e}">${e}</button>`).join('')}</div>
+      <div class="fs-grid" id="fsgrid"></div>
+    </div>
   </div>`;
   const tiles = new Map();
   let wb = null;
 
   // ---------------------------------------------------------- header
+  let gone = false; // set when this page is closed; late events must not touch it
   const drawTop = () => {
+    if (gone) return;
     const st = room.state;
     const live = st.session === 'live' || st.session === 'paused';
-    $('#rm-top', v).innerHTML = `<a class="icon-btn only-m" href="#/" aria-label="Back to dashboard (call keeps running)">${ic('back')}</a><div class="rt-l"><h1>${esc(st.name)}</h1><span class="muted">${esc(st.subject || '')}</span></div>
+    if (!setHtml($('#rm-top', v), `<a class="icon-btn only-m" href="#/" aria-label="Back to dashboard (call keeps running)">${ic('back')}</a><div class="rt-l"><h1>${esc(st.name)}</h1><span class="muted">${esc(st.subject || '')}</span></div>
       <div class="rt-badges">
         ${st.visibility === 'public' ? `<span class="tag">${ic('globe')} Public</span>` : `<span class="tag">${ic('lock')} Private</span>`}
         ${st.large ? '<span class="tag">Large meeting</span>' : ''}${st.locked ? '<span class="tag bad">Locked</span>' : ''}${st.inviteOnly ? '<span class="tag">Waiting room</span>' : ''}
-        ${live ? `<span class="tag live" id="timer">${st.session === 'paused' ? 'Paused' : 'Live'} ${dur(Date.now() - st.sessionStart)}</span>` : ''}
-        ${st.recording ? '<span class="tag rec">● REC</span>' : ''}
+        ${live ? `<span class="tag live" id="timer"></span>` : ''}
+        ${st.recording ? `<span class="tag rec">● ${st.recording.kind === 'live' ? 'LIVE ON YOUTUBE' : 'REC'}</span>` : ''}
         <span class="tag">${ic('people')} ${room.members.size}/${st.cap}</span>
         <span class="q q-${room.quality || 'good'}" title="Connection quality">${ic('wifi')} ${esc(room.quality && room.quality !== 'good' ? room.quality : '')}</span>
       </div>
-      <div class="rt-r"><button class="btn sm" id="inv" aria-label="Invite">${ic('invite')}<span class="lbl">Invite</span></button><span class="role-chip">${esc({ host: 'Host', mod: 'Moderator', student: room.canModerate() ? 'Acting host' : 'Student' }[room.role(room.me)])}</span></div>`;
+      <div class="rt-r"><button class="btn sm" id="inv" aria-label="Invite">${ic('invite')}<span class="lbl">Invite</span></button><span class="role-chip">${esc({ host: 'Host', mod: 'Co-host', student: room.canModerate() ? 'Acting host' : 'Student' }[room.role(room.me)])}</span></div>`)) return;
+    tickTimer();
     $('#inv', v).onclick = () => inviteDialog(room);
   };
-  const timerIv = setInterval(() => { const t = $('#timer', v); if (t) t.textContent = (room.state.session === 'paused' ? 'Paused ' : 'Live ') + dur(Date.now() - room.state.sessionStart); }, 1000);
+  const tickTimer = () => {
+    const t = $('#timer', v); if (!t) return;
+    const st = room.state, paused = st.session === 'paused';
+    t.textContent = (paused ? 'Paused ' : 'Session ') + dur((paused && st.pausedAt ? st.pausedAt : Date.now()) - st.sessionStart);
+  };
+  const timerIv = setInterval(tickTimer, 1000);
 
   // ---------------------------------------------------------- video tiles
   const tileFor = (uid) => {
@@ -288,7 +356,7 @@ export function roomPage(v, r) {
   };
   const setVideo = (video, stream) => { if (video.srcObject !== stream) { video.srcObject = stream || null; if (stream) video.play().catch(() => {}); } };
   const syncTiles = () => {
-    const grid = $('#grid', v); if (!grid) return;
+    const grid = $('#grid', v); if (gone || !grid) return;
     const s = room.s;
     const order = [...room.members.values()].sort((a, b) => (a.uid === room.me ? -1 : b.uid === room.me ? 1 : a.joinedAt - b.joinedAt));
     const items = [];
@@ -319,7 +387,7 @@ export function roomPage(v, r) {
     grid.className = 'grid' + (useMain || ui.stage === 'wb' ? ' strip' : '');
     const n = useMain || ui.stage === 'wb' ? 1 : items.length;
     let cols = n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4;
-    if (matchMedia('(max-width: 640px)').matches) cols = Math.min(cols, n === 2 ? 1 : 2);
+    if (isPhone(640)) cols = Math.min(cols, n === 2 ? 1 : 2);
     grid.style.setProperty('--cols', cols);
     for (const it of items) {
       const t = tileFor(it.key);
@@ -344,10 +412,10 @@ export function roomPage(v, r) {
       const photo = m.prof.photo || (app.net.users.get(m.uid) || {}).photo || '';
       if (t.avKey !== photo + m.prof.name) { t.av.innerHTML = avatar({ uid: m.uid, ...m.prof, photo }, 72); t.avKey = photo + m.prof.name; }
       const role = room.role(m.uid);
-      t.name.innerHTML = (it.screen ? ic('screen') + ' ' + ((me ? app.media.screenAudio : m.sa) ? '🔊 ' : '') : '') + esc(me ? (it.screen ? 'Your screen' : 'You') : m.prof.name + (it.screen ? "'s screen" : '')) + (role !== 'student' && !it.screen ? ` <em class="rb ${role}">${role === 'host' ? 'Host' : 'Mod'}</em>` : '');
+      t.name.innerHTML = (it.screen ? ic('screen') + ' ' + ((me ? app.media.screenAudio : m.sa) ? '🔊 ' : '') : '') + '<b class="nm">' + esc(me ? (it.screen ? 'Your screen' : 'You') : m.prof.name + (it.screen ? "'s screen" : '')) + '</b>' + (role !== 'student' && !it.screen ? ` <em class="rb ${role}">${role === 'host' ? 'Host' : 'Co-host'}</em>` : '');
       const hm = room.state.hardMuted[m.uid];
       const micOn = me ? app.media.micOn : m.mic;
-      t.icons.innerHTML = it.screen ? '' : (micOn && !hm ? '' : `<span class="mi-off" title="${hm ? 'Muted by host' : 'Muted'}">${ic('micoff')}</span>`) + (room.state.recording && m.consent === false ? '<span title="Not recorded" class="nr">NR</span>' : '');
+      t.icons.innerHTML = it.screen ? '' : (micOn && !hm ? '' : `<span class="mi-off" title="${hm ? 'Muted by host' : 'Muted'}">${ic('micoff')}</span>`) + (room.state.recording && room.state.recording.kind === 'live' && m.consent === false ? '<span title="Not recorded" class="nr">NR</span>' : '');
       t.hand.hidden = !m.hand || it.screen;
       let pq = p && p.net ? p.net.q : '', title = p && p.net && p.net.rtt != null ? `RTT ${p.net.rtt} ms · loss ${p.net.loss}%${p.net.relay ? ' · via relay' : ''}` : pq;
       if (room.large && !me) {
@@ -370,26 +438,76 @@ export function roomPage(v, r) {
 
   // ---------------------------------------------------------- controls
   const drawControls = () => {
+    if (gone) return;
     const m = room.members.get(room.me) || {};
     const st = room.state;
     const priv = room.canModerate();
     const canShare = room.canShare(room.me);
-    $('#controls', v).innerHTML = `
-      <div class="c-l"><span class="clock" id="clk">${clock(Date.now())}</span></div>
+    const reactOpen = $('#emo', v) && !$('#emo', v).hidden;
+    const fresh = setHtml($('#controls', v), `
+      <div class="c-l"><span class="clock" id="clk"></span></div>
       <div class="c-m">
         ${room.large && !room.isSpeaker(room.me) ? `<button class="ctl off" data-c="ask" title="Only speakers can talk in a large meeting">${ic('micoff')}<span>Ask to speak</span></button>` : `<button class="ctl ${app.media.micOn ? '' : 'off'}" data-c="mic" title="Microphone (M)" aria-pressed="${app.media.micOn}">${ic(app.media.micOn ? 'mic' : 'micoff')}<span>${app.media.micOn ? 'Mute' : 'Unmute'}</span></button>`}
-        <button class="ctl ${app.media.camOn ? '' : 'off'}" data-c="cam" title="Camera (V)" aria-pressed="${app.media.camOn}">${ic(app.media.camOn ? 'cam' : 'camoff')}<span>Camera</span></button>
+        <button class="ctl ${app.media.camWant ? '' : 'off'}" data-c="cam" title="${app.media.camWant ? 'Turn camera off (V)' : 'Turn camera on (V)'}" aria-pressed="${app.media.camWant}">${ic(app.media.camWant ? 'cam' : 'camoff')}<span>${app.media.camWant ? 'Stop video' : 'Start video'}</span></button>
         ${app.media.camOn && app.media.canFlip() ? `<button class="ctl" data-c="flip" title="Switch front / back camera" aria-label="Switch front or back camera">${ic('flip')}<span>Flip</span></button>` : ''}
-        <button class="ctl ${app.media.screen ? 'act' : ''}" data-c="screen" title="${canShare ? 'Share screen (S)' : 'The host has limited screen sharing'}" ${canShare ? '' : 'disabled'}>${ic('screen')}<span>${app.media.screen ? 'Stop share' : 'Share'}</span></button>
-        <button class="ctl ${m.hand ? 'act' : ''}" data-c="hand" title="Raise hand (H)">${ic('hand')}<span>${m.hand ? 'Lower' : 'Hand'}</span></button>
-        <div class="pop-wrap"><button class="ctl" data-c="react" title="Reactions">${ic('smile')}<span>React</span></button><div class="pop" id="emo" hidden>${EMOJI.map((e) => `<button data-emoji="${e}">${e}</button>`).join('')}<button data-emoji="👏" class="wide">Applause 👏👏</button></div></div>
-        <button class="ctl ${ui.stage === 'wb' ? 'act' : ''}" data-c="wb" title="Whiteboard (W)">${ic('board')}<span>Board</span></button>
-        ${priv && app.net.policy.allowRecording ? `<button class="ctl ${app.recorder ? 'rec' : ''}" data-c="rec" title="Record with consent">${ic(app.recorder ? 'stop' : 'rec')}<span>${app.recorder ? 'Stop rec' : 'Record'}</span></button>` : ''}
-        <button class="ctl" data-c="more" title="More">${ic('more')}<span>More</span></button>
+        <button class="ctl m-extra ${app.media.screen ? 'act' : ''}" data-c="screen" title="${canShare ? 'Share screen (S)' : 'The host has limited screen sharing'}" ${canShare ? '' : 'disabled'}>${ic('screen')}<span>${app.media.screen ? 'Stop share' : 'Share'}</span></button>
+        <button class="ctl m-extra ${m.hand ? 'act' : ''}" data-c="hand" title="Raise hand (H)">${ic('hand')}<span>${m.hand ? 'Lower' : 'Hand'}</span></button>
+        <div class="pop-wrap m-extra"><button class="ctl" data-c="react" title="Reactions">${ic('smile')}<span>React</span></button><div class="pop" id="emo" hidden>${EMOJI.map((e) => `<button data-emoji="${e}">${e}</button>`).join('')}<button data-emoji="👏" class="wide">Applause 👏👏</button></div></div>
+        <button class="ctl m-extra ${ui.stage === 'wb' ? 'act' : ''}" data-c="wb" title="Whiteboard (W)">${ic('board')}<span>Board</span></button>
+        ${priv && app.net.policy.allowRecording ? `<button class="ctl m-extra ${app.recorder ? 'rec' : ''}" data-c="rec" title="Record this session to your computer">${ic(app.recorder ? 'stop' : 'rec')}<span>${app.recorder ? 'Stop rec' : 'Record'}</span></button>
+        <button class="ctl m-extra ${app.live ? 'rec' : ''}" data-c="live" title="Broadcast this room on YouTube">${ic('live')}<span>${app.live ? 'On air' : 'YouTube'}</span></button>` : ''}
+        <button class="ctl m-extra" data-c="more" title="More">${ic('more')}<span>More</span></button>
+        <button class="ctl m-only" data-c="features" aria-label="Features" aria-expanded="${sheetOpen()}">${ic('apps')}<span>Features</span>${ui.unread ? `<em class="badge">${ui.unread}</em>` : ''}</button>
         <button class="ctl leave" data-c="leave" title="Leave">${ic('leave')}<span>Leave</span></button>
       </div>
-      <div class="c-r">${['chat', 'people'].map((k) => `<button class="icon-btn ${ui.panel === k && !$('#panel', v).classList.contains('hide') ? 'on' : ''}" data-panel="${k}" aria-label="${k}">${ic(k === 'chat' ? 'chat' : 'people')}</button>`).join('')}</div>`;
+      <div class="c-r m-extra">${['chat', 'people'].map((k) => `<button class="icon-btn ${ui.panel === k && !$('#panel', v).classList.contains('hide') ? 'on' : ''}" data-panel="${k}" aria-label="${k}">${ic(k === 'chat' ? 'chat' : 'people')}</button>`).join('')}</div>`);
+    if (fresh) { $('#clk', v).textContent = clock(Date.now()); if (reactOpen) $('#emo', v).hidden = false; }
+    if (sheetOpen()) drawSheet();
   };
+  // ---------------------------------------------------------- phones: slide-up features sheet
+  const sheet = () => $('#fsheet', v);
+  const sheetOpen = () => !!(sheet() && sheet().classList.contains('open'));
+  const drawSheet = () => {
+    const g = $('#fsgrid', v); if (!g) return;
+    const m = room.members.get(room.me) || {}, priv = room.canModerate(), canShare = room.canShare(room.me);
+    const it = (attr, key, icon, label, on, extra = '') => `<button class="fs-it ${on ? 'on' : ''}" ${attr}="${key}" ${extra}>${ic(icon)}<span>${label}</span></button>`;
+    g.innerHTML = [
+      it('data-fp', 'chat', 'chat', 'Chat' + (ui.unread ? ` (${ui.unread})` : ''), false),
+      it('data-fp', 'people', 'people', 'People', false),
+      it('data-fp', 'files', 'file', 'Files', false),
+      it('data-fp', 'polls', 'poll', 'Polls', false),
+      priv ? it('data-fp', 'host', 'crown', 'Host', false) : '',
+      it('data-fc', 'screen', 'screen', app.media.screen ? 'Stop share' : 'Share screen', !!app.media.screen, canShare ? '' : 'disabled'),
+      it('data-fc', 'hand', 'hand', m.hand ? 'Lower hand' : 'Raise hand', !!m.hand),
+      it('data-fc', 'wb', 'board', 'Whiteboard', ui.stage === 'wb'),
+      priv && app.net.policy.allowRecording ? it('data-fc', 'rec', app.recorder ? 'stop' : 'rec', app.recorder ? 'Stop rec' : 'Record', !!app.recorder) + it('data-fc', 'live', 'live', app.live ? 'On air' : 'YouTube live', !!app.live) : '',
+      it('data-fc', 'invite', 'invite', 'Invite', false),
+      it('data-fc', 'more', 'gear', 'Settings', false),
+    ].join('');
+  };
+  const openSheet = () => { drawSheet(); sheet().classList.add('open'); sheet().setAttribute('aria-hidden', 'false'); $('#fscrim', v).hidden = false; const b = $('#controls [data-c="features"]', v); if (b) b.setAttribute('aria-expanded', 'true'); };
+  const closeSheet = () => { if (!sheet()) return; sheet().classList.remove('open'); sheet().style.transform = ''; sheet().setAttribute('aria-hidden', 'true'); $('#fscrim', v).hidden = true; const b = $('#controls [data-c="features"]', v); if (b) b.setAttribute('aria-expanded', 'false'); };
+  $('#fscrim', v).addEventListener('click', closeSheet);
+  $('#fshandle', v).addEventListener('click', closeSheet);
+  sheet().addEventListener('click', async (e) => {
+    const fp = e.target.closest('[data-fp]'), fc = e.target.closest('[data-fc]'), em = e.target.closest('[data-emoji]');
+    if (em) { room.react(em.dataset.emoji); closeSheet(); return; }
+    if (fp) { closeSheet(); setPanel(fp.dataset.fp); return; }
+    if (fc) {
+      closeSheet();
+      if (fc.dataset.fc === 'invite') { inviteDialog(room); return; }
+      const hidden = $(`#controls [data-c="${fc.dataset.fc}"]`, v);
+      if (hidden) hidden.click();
+    }
+  });
+  // swipe up on the call bar opens the sheet; swipe the sheet down to close it
+  let y0 = null;
+  $('#controls', v).addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; }, { passive: true });
+  $('#controls', v).addEventListener('touchend', (e) => { if (y0 != null && y0 - e.changedTouches[0].clientY > 40 && isPhone()) openSheet(); y0 = null; });
+  let sy = null;
+  sheet().addEventListener('touchstart', (e) => { sy = e.touches[0].clientY; }, { passive: true });
+  sheet().addEventListener('touchmove', (e) => { if (sy == null) return; const dy = Math.max(0, e.touches[0].clientY - sy); sheet().style.transform = dy ? `translateY(${dy}px)` : ''; }, { passive: true });
+  sheet().addEventListener('touchend', (e) => { if (sy == null) return; const dy = e.changedTouches[0].clientY - sy; sy = null; sheet().style.transform = ''; if (dy > 60) closeSheet(); });
   const clkIv = setInterval(() => { const c = $('#clk', v); if (c) c.textContent = clock(Date.now()); }, 10000);
   $('#controls', v).addEventListener('click', async (e) => {
     const pb = e.target.closest('[data-panel]');
@@ -407,30 +525,31 @@ export function roomPage(v, r) {
       if (app.media.error && !app.media.audio) toast(app.media.error, 'bad');
     }
     if (c === 'cam') {
-      if (!app.media.camOn && room.state.videoOff[room.me]) { toast('A host has turned off your camera.', 'warn'); return; }
-      if (!app.media.camOn && room.s.audioOnly) { toast('Audio-only mode is on (Settings).', 'warn'); return; }
-      const ok = await app.media.setCam(!app.media.camOn);
-      if (!ok) toast(app.media.error, 'bad');
+      await toggleCam(room);
     }
     if (c === 'flip') {
       b.disabled = true;
       const ok = await app.media.flipCamera();
+      b.disabled = false; // the button may still be the same element
       toast(ok ? (app.media.facing === 'environment' ? 'Back camera on.' : 'Front camera on.') : 'Could not switch camera on this device.', ok ? '' : 'warn', 2000);
     }
     if (c === 'screen') {
       if (app.media.screen) app.media.stopScreen();
       else {
         const r = await app.media.startScreen();
+        if (!r.ok && r.cancelled) return;
         if (!r.ok) toast('Screen sharing was cancelled or is not supported here.', 'warn');
         else if (r.audio) toast('Sharing your screen with sound. Others hear the video and your microphone.', 'ok', 6000);
-        else toast(window.vinDesktop ? 'Sharing without sound. To share a video\'s sound, stop and share again with "Share computer sound" ticked.' : 'Sharing without sound. To share a video\'s sound, stop and share again: choose a Chrome/Edge tab and tick "Share tab audio" (or "Share system audio" for the entire screen).', 'warn', 9000);
+        else toast(window.vinDesktop ? 'Sharing without sound. To share a video\'s sound, stop and share again: choose "Entire screen" and switch on "Also share system audio".' : 'Sharing without sound. To share a video\'s sound, stop and share again: choose a Chrome/Edge tab and tick "Share tab audio" (or "Share system audio" for the entire screen).', 'warn', 9000);
       }
     }
     if (c === 'hand') room.setHand(!(room.members.get(room.me) || {}).hand);
+    if (c === 'features') { if (sheetOpen()) closeSheet(); else openSheet(); return; }
     if (c === 'ask') { room.setHand(true); toast('Hand raised. The host can allow you to speak.', 'ok'); }
     if (c === 'react') { const p = $('#emo', v); p.hidden = !p.hidden; return; }
-    if (c === 'wb') setStage(ui.stage === 'wb' ? 'grid' : 'wb');
+    if (c === 'wb') { const on = ui.stage !== 'wb'; setStage(on ? 'wb' : 'grid'); room.wbOpenAll(on); } // the presenter opens / closes it for everyone
     if (c === 'rec') await toggleRecording(room);
+    if (c === 'live') { if (app.recorder) toast('Stop the recording first. YouTube keeps its own copy of a broadcast.', 'warn'); else liveDialog(app, room); }
     if (c === 'more') moreMenu(room);
     if (c === 'leave') leaveDialog(room);
     drawControls();
@@ -448,7 +567,7 @@ export function roomPage(v, r) {
   const setPanel = (k) => {
     if (k === 'host' && !room.canModerate()) k = 'chat';
     const panel = $('#panel', v);
-    if (ui.panel === k && !panel.classList.contains('hide') && window.innerWidth < 900) panel.classList.add('hide');
+    if (ui.panel === k && !panel.classList.contains('hide') && isPhone()) panel.classList.add('hide');
     else panel.classList.remove('hide');
     ui.panel = k;
     if (k === 'chat') ui.unread = 0;
@@ -458,6 +577,7 @@ export function roomPage(v, r) {
   setPanel.ext = true;
   roomPage.setPanel = setPanel;
   const drawPanel = () => {
+    if (gone) return;
     const pb = $('#pbody', v); if (!pb) return;
     $$('.mod-only', v).forEach((x) => { x.hidden = !room.canModerate(); });
     const bd = $('.ptabs [data-panel="chat"] .badge', v); if (bd) { bd.hidden = !ui.unread || ui.panel === 'chat'; bd.textContent = ui.unread; }
@@ -465,7 +585,13 @@ export function roomPage(v, r) {
     if (ui.panel === 'chat') return drawChat(pb);
     if (ui.panel === 'people') return drawPeople(pb);
     if (ui.panel === 'files') return drawFiles(pb);
-    if (ui.panel === 'polls') return drawPolls(pb);
+    if (ui.panel === 'polls') { // keep an answer that is picked but not sent yet when others vote
+      const picked = $$('.poll input:checked', pb).map((x) => x.name + '=' + x.value);
+      drawPolls(pb);
+      const names = new Set(picked.map((x) => x.split('=')[0]));
+      for (const x of $$('.poll input:not(:disabled)', pb)) if (names.has(x.name)) x.checked = picked.includes(x.name + '=' + x.value);
+      return;
+    }
     if (ui.panel === 'host') return drawHost(pb);
   };
   // chat
@@ -473,7 +599,9 @@ export function roomPage(v, r) {
   const drawChat = (pb) => {
     const why = room.chatBlocked();
     const others = [...room.members.values()].filter((m) => m.uid !== room.me);
+    const first = !pb.querySelector('.chat');
     if (!pb.querySelector('.chat')) {
+      pb._html = null;
       pb.innerHTML = `<div class="chat"><div class="chat-tools"><input id="csearch" type="search" placeholder="Search chat" aria-label="Search chat"></div><div class="msg-scroll" id="cmsgs" aria-live="polite"></div><div class="typing" id="ctyp"></div>
         <div class="chat-note" id="cnote"></div>
         <form class="composer" id="ccmp"><select id="cto" aria-label="Send to"></select><label class="icon-btn" title="Share a file">${ic('attach')}<input type="file" hidden id="cfile"></label>
@@ -494,19 +622,20 @@ export function roomPage(v, r) {
       $('#cmsgs', pb).addEventListener('click', onMsgAction);
     }
     const sel = $('#cto', pb);
-    sel.innerHTML = `<option value="">Everyone</option>` + others.map((m) => `<option value="${esc(m.uid)}" ${ui.to === m.uid ? 'selected' : ''}>${esc(m.prof.name)} (private)</option>`).join('');
     if (ui.to && !room.members.has(ui.to)) ui.to = '';
+    setHtml(sel, `<option value="">Everyone</option>` + others.map((m) => `<option value="${esc(m.uid)}" ${ui.to === m.uid ? 'selected' : ''}>${esc(m.prof.name)} (private)</option>`).join(''));
+    sel.value = ui.to;
     const blocked = store.u.get('blocked', []);
     const list = room.chat.filter((m) => !blocked.includes(m.from) && (!chatFilter || (m.text || '').toLowerCase().includes(chatFilter) || (m.name || '').toLowerCase().includes(chatFilter) || (m.file && m.file.name.toLowerCase().includes(chatFilter))));
     const box = $('#cmsgs', pb);
     const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
     const priv = room.canModerate();
-    box.innerHTML = list.length ? list.map((m) => {
+    const newMsgs = setHtml(box, list.length ? list.map((m) => {
       const mine = m.from === room.me;
       const acts = m.deleted ? '' : `<span class="macts">${mine || priv ? `<button data-del="${esc(m.id)}" title="Delete">${ic('trash')}</button>` : ''}${!mine ? `<button data-pm="${esc(m.from)}" title="Reply privately">${ic('chat')}</button><button data-rep="${esc(m.from)}" data-mid2="${esc(m.id)}" title="Report">${ic('flag')}</button>` : ''}</span>`;
       return msgBubble(m, mine, { actions: acts });
-    }).join('') : `<div class="empty">${ic('chat')}<p>${chatFilter ? 'No matching messages.' : 'No messages yet. Say hello!'}</p></div>`;
-    if (atBottom || !chatFilter) box.scrollTop = box.scrollHeight;
+    }).join('') : `<div class="empty">${ic('chat')}<p>${chatFilter ? 'No matching messages.' : 'No messages yet. Say hello!'}</p></div>`);
+    if (newMsgs && (atBottom || first)) box.scrollTop = box.scrollHeight;
     $('#cnote', pb).textContent = why && why !== 'empty' ? why : room.state.slowMode ? 'Slow mode: one message every ' + room.state.slowMode + ' s' : '';
     $('#cin', pb).disabled = !room.state.chatEnabled && !room.canModerate();
   };
@@ -529,7 +658,7 @@ export function roomPage(v, r) {
     const hands = members.filter((m) => m.hand).sort((a, b) => a.handAt - b.handAt);
     const roleOrder = { host: 0, mod: 1, student: 2 };
     members.sort((a, b) => roleOrder[room.role(a.uid)] - roleOrder[room.role(b.uid)] || a.prof.name.localeCompare(b.prof.name));
-    pb.innerHTML = `<div class="people">
+    setHtml(pb, `<div class="people">
       ${priv && room.knocks.size ? `<section><h3>Waiting to join (${room.knocks.size})</h3>${[...room.knocks.values()].map((k) => `<div class="prow">${avatar({ uid: k.uid, ...k.prof }, 32)}<b>${esc(k.prof.name)}</b><span class="grow"></span><button class="btn sm primary" data-admit="${esc(k.uid)}">Admit</button><button class="btn sm" data-reject="${esc(k.uid)}">Reject</button></div>`).join('')}
         ${room.knocks.size > 1 ? `<button class="btn sm block" data-admit-all>Admit all</button>` : ''}</section>` : ''}
       ${hands.length ? `<section><h3>Raised hands</h3>${hands.map((m, i) => `<div class="prow"><span class="num">${i + 1}</span>${avatar({ uid: m.uid, ...m.prof }, 28)}<b>${esc(m.prof.name)}</b><span class="grow"></span>${L && priv && !room.isSpeaker(m.uid) ? `<button class="btn sm primary" data-speak="${esc(m.uid)}">Allow to speak</button>` : ''}${priv || m.uid === room.me ? `<button class="btn sm" data-lower="${esc(m.uid)}">Lower</button>` : ''}</div>`).join('')}</section>` : ''}
@@ -542,7 +671,7 @@ export function roomPage(v, r) {
           const st = me ? 'you' : L ? (room.isSpeaker(m.uid) ? 'speaker' : 'listener') : p ? (p.pc.connectionState === 'connected' ? (p.net.q || 'good') : p.pc.connectionState) : 'connecting';
           const watching = room.watch && room.watch.has(m.uid);
           return `<div class="prow" data-uid="${esc(m.uid)}">${avatar({ uid: m.uid, ...m.prof }, 32, me || (p && p.pc.connectionState === 'connected') ? 'on' : '')}
-            <span class="pn"><b>${esc(m.prof.name)}${me ? ' (you)' : ''}</b><small>${role !== 'student' ? `<em class="rb ${role}">${role === 'host' ? 'Host' : 'Moderator'}</em> ` : ''}${esc(st)}${hm ? ' · muted by host' : ''}${room.state.recording ? (m.consent === true ? ' · recorded' : m.consent === false ? ' · not recorded' : ' · consent pending') : ''}</small></span>
+            <span class="pn"><b>${esc(m.prof.name)}${me ? ' (you)' : ''}</b><small>${role !== 'student' ? `<em class="rb ${role}">${role === 'host' ? 'Host' : 'Co-host'}</em> ` : ''}${m.uid === room.presenterUid() && room.wbShow.on ? 'presenting board · ' : ''}${esc(st)}${hm ? ' · muted by host' : ''}${room.state.recording && room.state.recording.kind === 'live' ? (m.consent === true ? ' · in the broadcast' : m.consent === false ? ' · not in the broadcast' : ' · consent pending') : ''}</small></span>
             <span class="pi">${(me ? app.media.micOn : m.mic) && !hm ? ic('mic') : ic('micoff', 'dim')}${(me ? app.media.camOn : m.cam) ? ic('cam') : ic('camoff', 'dim')}${m.hand ? '✋' : ''}</span>
             ${L && !me && m.cam ? `<button class="btn sm ${watching ? 'primary' : 'ghost'}" data-watch="${esc(m.uid)}" aria-pressed="${watching}">${watching ? 'Watching' : 'Watch'}</button>` : ''}
             ${me ? '' : `<button class="icon-btn sm" data-pmenu="${esc(m.uid)}" aria-label="Actions for ${esc(m.prof.name)}">${ic('more')}</button>`}</div>`;
@@ -551,16 +680,16 @@ export function roomPage(v, r) {
       </section>
       <div class="row wrap"><button class="btn sm" data-inv>${ic('plus')} Invite students</button><button class="btn sm ghost" data-copy-link>${ic('link')} Copy invite link</button></div>
       ${priv ? `<div class="row wrap"><button class="btn sm" data-muteall>${ic('micoff')} Mute all</button><button class="btn sm ghost" data-unmuteall>Allow everyone to unmute</button></div>` : ''}
-    </div>`;
+    </div>`);
   };
   // files
   const drawFiles = (pb) => {
     const files = [...room.files.values()].sort((a, b) => b.ts - a.ts);
-    pb.innerHTML = `<div class="files"><label class="btn primary block">${ic('attach')} Share notes, PDF, image…<input type="file" hidden id="ffile" multiple></label>
+    setHtml(pb, `<div class="files"><label class="btn primary block">${ic('attach')} Share notes, PDF, image…<input type="file" hidden id="ffile" multiple></label>
       <p class="fine">Files go directly to each person who downloads them (up to ${app.net.policy.maxFileMB} MB). They are available while someone who has the file is in the room.</p>
       <input id="fsearch" type="search" placeholder="Search files" aria-label="Search files">
       <div id="flist">${files.length ? files.map((f) => `<div class="frow" data-f="${esc(f.id)}">${ic('file')}<span class="fn"><b>${esc(f.name)}</b><small>${bytes(f.size)} · ${esc(f.fromName || room.members.get(f.from)?.prof.name || '')} · ${ago(f.ts)}${f.progress != null ? ` · <b>${f.progress}%</b>` : f.blob ? ' · ready' : ''}</small>${f.progress != null ? `<progress max="100" value="${f.progress}"></progress>` : ''}</span>
-        <button class="icon-btn sm" data-dl="${esc(f.id)}" aria-label="Download">${ic('download')}</button>${f.from === room.me || room.canModerate() ? `<button class="icon-btn sm" data-fdel="${esc(f.id)}" aria-label="Remove">${ic('trash')}</button>` : ''}</div>`).join('') : `<div class="empty">${ic('file')}<p>No files shared yet.</p></div>`}</div></div>`;
+        <button class="icon-btn sm" data-dl="${esc(f.id)}" aria-label="Download">${ic('download')}</button>${f.from === room.me || room.canModerate() ? `<button class="icon-btn sm" data-fdel="${esc(f.id)}" aria-label="Remove">${ic('trash')}</button>` : ''}</div>`).join('') : `<div class="empty">${ic('file')}<p>No files shared yet.</p></div>`}</div></div>`);
     $('#ffile', pb).onchange = (e) => { for (const f of e.target.files) { const err = room.shareFile(f); if (err) { toast(err, 'warn'); break; } } };
     $('#fsearch', pb).oninput = (e) => { const q = e.target.value.toLowerCase(); $$('.frow', pb).forEach((r) => { r.hidden = !r.querySelector('b').textContent.toLowerCase().includes(q); }); };
   };
@@ -568,7 +697,7 @@ export function roomPage(v, r) {
   const drawPolls = (pb) => {
     const polls = [...room.polls.values()].sort((a, b) => b.ts - a.ts);
     const canCreate = room.state.polls === 'all' || room.canModerate();
-    pb.innerHTML = `<div class="polls">${canCreate ? `<button class="btn primary block" data-newpoll>${ic('poll')} New poll or quiz</button>` : '<p class="fine">Only hosts and moderators can create polls in this room.</p>'}
+    setHtml(pb, `<div class="polls">${canCreate ? `<button class="btn primary block" data-newpoll>${ic('poll')} New poll or quiz</button>` : '<p class="fine">Only the host and co-hosts can create polls in this room.</p>'}
       ${polls.length ? polls.map((pl) => {
         const votes = Object.entries(pl.votes); const total = votes.length;
         const counts = pl.options.map((_, i) => votes.filter(([, c]) => c.includes(i)).length);
@@ -583,38 +712,50 @@ export function roomPage(v, r) {
           }).join('')}
           ${showRes && !pl.anon && canAdmin ? `<details><summary>Who voted</summary>${votes.map(([u, c]) => `<div class="fine">${esc(room.members.get(u)?.prof.name || u.slice(0, 6))}: ${c.map((i) => esc(pl.options[i])).join(', ')}</div>`).join('')}</details>` : ''}
           <div class="row">${pl.closed ? '' : `<button class="btn sm primary" data-vote="${esc(pl.id)}">${mine.length ? 'Change vote' : 'Vote'}</button>`}${canAdmin && !pl.closed ? `<button class="btn sm" data-pclose="${esc(pl.id)}">${pl.quiz ? 'Close and reveal answer' : 'Close poll'}</button>` : ''}${canAdmin ? `<button class="btn sm ghost" data-pdel="${esc(pl.id)}">Delete</button>` : ''}</div></article>`;
-      }).join('') : `<div class="empty">${ic('poll')}<p>No polls yet.</p></div>`}</div>`;
+      }).join('') : `<div class="empty">${ic('poll')}<p>No polls yet.</p></div>`}</div>`);
   };
   // host tab
   const drawHost = (pb) => {
-    if (!room.canModerate()) { pb.innerHTML = '<p class="pad muted">Host tools are for hosts and moderators.</p>'; return; }
+    if (!room.canModerate()) { pb._html = null; pb.innerHTML = '<p class="pad muted">Host tools are for the host and co-hosts.</p>'; return; }
     const st = room.state, isHost = room.isHost();
     const a = room.analytics();
-    pb.innerHTML = `<div class="hostp">
+    setHtml(pb, `<div class="hostp">
       <section><h3>Session</h3><div class="row wrap">
         ${st.session !== 'live' ? `<button class="btn sm primary" data-sess="live">${ic('play')} ${st.session === 'paused' ? 'Resume' : 'Start session'}</button>` : `<button class="btn sm" data-sess="paused">${ic('pause')} Pause</button>`}
         <button class="btn sm danger" data-endall>${ic('stop')} End for everyone</button></div>
-        <p class="fine">${st.session === 'idle' ? 'Starting a session begins the attendance timer.' : st.session === 'paused' ? 'Paused: only hosts and moderators can be heard.' : 'Live for ' + dur(Date.now() - st.sessionStart)}</p></section>
+        <p class="fine">${st.session === 'idle' ? 'Starting a session begins the attendance timer.' : st.session === 'paused' ? 'Paused: only the host and co-hosts can be heard.' : 'Live for ' + dur(Date.now() - st.sessionStart)}</p></section>
       <section><h3>Access</h3>
         <label class="sw"><input type="checkbox" data-st="locked" ${st.locked ? 'checked' : ''}><span>Lock room (no one new can join)</span></label>
         <label class="sw"><input type="checkbox" data-st="inviteOnly" ${st.inviteOnly ? 'checked' : ''} ${isHost ? '' : 'disabled'}><span>Waiting room: admit people one by one</span></label>
         ${isHost ? `<a class="btn sm ghost" href="#/create?edit=${esc(room.id)}">Edit name, subject, capacity…</a>` : ''}</section>
       ${st.large ? `<section><h3>Speakers (large meeting)</h3>
-        <p class="fine">Only the host, moderators and these people can talk or present. Others raise a hand.</p>
+        <p class="fine">Only the host, co-hosts and these people can talk or present. Others raise a hand.</p>
         ${st.speakers.length ? st.speakers.map((u) => `<div class="prow"><b>${esc(room.members.get(u)?.prof.name || u.slice(0, 8))}</b><span class="grow"></span><button class="btn sm" data-unspeak="${esc(u)}">Remove</button></div>`).join('') : '<p class="fine">No extra speakers yet.</p>'}
         ${st.spotlight ? `<div class="prow">${ic('star')}<b>Spotlight: ${esc(room.members.get(st.spotlight)?.prof.name || '')}</b><span class="grow"></span><button class="btn sm" data-unspot>Clear</button></div>` : '<p class="fine">Spotlight someone from People → ⋯ to show their camera big for everyone.</p>'}</section>` : ''}
       <section><h3>Chat</h3>
         <label class="sw"><input type="checkbox" data-st="chatEnabled" ${st.chatEnabled ? 'checked' : ''}><span>Students can chat</span></label>
         <label class="fld inline"><span>Slow mode</span><select data-st="slowMode">${[0, 5, 10, 30, 60].map((s) => `<option value="${s}" ${st.slowMode === s ? 'selected' : ''}>${s ? s + ' s' : 'Off'}</option>`).join('')}</select></label></section>
+      ${isHost ? `<section><h3>Host and co-hosts</h3>
+        ${[...room.members.values()].filter((m) => room.role(m.uid) === 'mod').map((m) => `<div class="prow"><b>${esc(m.prof.name)}${m.uid === room.me ? ' (you)' : ''}</b><em class="rb mod">Co-host</em><span class="grow"></span>${st.mods.includes(m.uid) && m.uid !== room.me ? `<button class="btn sm" data-unmod="${esc(m.uid)}">Remove</button>` : ''}</div>`).join('')}
+        ${people(room, (m) => m.uid !== room.me && m.uid !== st.hostUid).length ? `<label class="fld"><span>Choose a person</span><select data-pick="role">${people(room, (m) => m.uid !== room.me && m.uid !== st.hostUid).map((m) => `<option value="${esc(m.uid)}" ${ui.rolePick === m.uid ? 'selected' : ''}>${esc(m.prof.name)}</option>`).join('')}</select></label>
+        <div class="row wrap"><button class="btn sm primary" data-mkmod>${ic('shield')} Make co-host</button><button class="btn sm" data-mkhost>${ic('crown')} Make host</button></div>
+        <p class="fine">Co-hosts can admit, mute, remove and record. Only the host can choose co-hosts or a new host.</p>` : '<p class="fine">When others join, you can make them co-host or host here.</p>'}</section>` : ''}
+      <section><h3>Whiteboard</h3><label class="fld"><span>Presenter</span><select data-pick="presenter">${people(room).map((m) => `<option value="${esc(m.uid)}" ${m.uid === room.presenterUid() ? 'selected' : ''}>${esc(m.prof.name)}${m.uid === room.me ? ' (you)' : ''}</option>`).join('')}</select></label>
+        <p class="fine">Everyone sees the board. Only the presenter can draw on it.</p></section>
       <section><h3>Permissions</h3>
-        ${[['screenShare', 'Screen sharing'], ['whiteboard', 'Whiteboard drawing'], ['polls', 'Creating polls']].map(([k, l]) => `<label class="fld inline"><span>${l}</span><select data-st="${k}"><option value="all" ${st[k] === 'all' ? 'selected' : ''}>Everyone</option><option value="hosts" ${st[k] === 'hosts' ? 'selected' : ''}>Hosts &amp; moderators</option></select></label>`).join('')}
-        <div class="row wrap"><button class="btn sm" data-muteall>${ic('micoff')} Mute all</button><button class="btn sm ghost" data-unmuteall>Allow unmute</button><button class="btn sm ghost" data-wbopen>${ic('board')} Open board for all</button></div></section>
+        ${[['screenShare', 'Screen sharing'], ['polls', 'Creating polls']].map(([k, l]) => `<label class="fld inline"><span>${l}</span><select data-st="${k}"><option value="all" ${st[k] === 'all' ? 'selected' : ''}>Everyone</option><option value="hosts" ${st[k] === 'hosts' ? 'selected' : ''}>Host &amp; co-hosts</option></select></label>`).join('')}
+        <div class="row wrap"><button class="btn sm" data-muteall>${ic('micoff')} Mute all</button><button class="btn sm ghost" data-unmuteall>Allow unmute</button></div></section>
       <section><h3>Analytics</h3><div class="stats3"><div><b>${a.count}</b><small>now</small></div><div><b>${a.peak}</b><small>peak</small></div><div><b>${dur(a.duration)}</b><small>duration</small></div></div>
         <a class="btn sm ghost" href="#/host">Open host dashboard (attendance, CSV)</a></section>
       ${st.bans.length ? `<section><h3>Banned (${st.bans.length})</h3>${st.bans.map((u) => `<div class="prow"><code>${esc(u.slice(0, 10))}</code><span class="grow"></span><button class="btn sm" data-unban="${esc(u)}">Unban</button></div>`).join('')}</section>` : ''}
       ${room.reports && room.reports.length ? `<section><h3>Reports (${room.reports.length})</h3>${room.reports.slice().reverse().map((r) => `<div class="report"><b>${esc(r.name || r.uid)}</b> reported by ${esc(r.byName)}<p>${esc(r.reason)}</p><small>${ago(r.at)}</small>${room.members.has(r.uid) ? `<div class="row"><button class="btn sm" data-pmenu="${esc(r.uid)}">Take action</button></div>` : ''}</div>`).join('')}</section>` : ''}
-    </div>`;
+    </div>`);
   };
+  $('#panel', v).addEventListener('change', (e) => {
+    const k = e.target.dataset && e.target.dataset.pick;
+    if (k === 'role') ui.rolePick = e.target.value;
+    if (k === 'presenter') { room.setPresenter(e.target.value); toast((e.target.value === room.me ? 'You' : room.members.get(e.target.value)?.prof.name || '') + ' can draw on the whiteboard now.', 'ok'); }
+  });
   // panel actions (delegated)
   $('#panel', v).addEventListener('click', async (e) => {
     const t = (s) => e.target.closest(s);
@@ -634,7 +775,9 @@ export function roomPage(v, r) {
     else if (t('[data-copy-link]')) copyInvite(room);
     else if (t('[data-muteall]')) { room.muteAll(); toast('Everyone except hosts is muted.', 'ok'); }
     else if (t('[data-unmuteall]')) { room.unmuteAll(); toast('Everyone may unmute now.', 'ok'); }
-    else if (t('[data-wbopen]')) { room.wbOpenAll(true); setStage('wb'); }
+    else if ((b = t('[data-unmod]'))) room.setMod(b.dataset.unmod, false);
+    else if (t('[data-mkmod]')) { const u = $('[data-pick=role]', v).value; if (room.role(u) === 'mod') toast('Already a co-host.', ''); else { room.setMod(u, true); toast((room.members.get(u)?.prof.name || '') + ' is a co-host now.', 'ok'); } }
+    else if (t('[data-mkhost]')) makeHost(room, $('[data-pick=role]', v).value);
     else if ((b = t('[data-dl]'))) downloadFile(room, b.dataset.dl);
     else if ((b = t('[data-fdel]'))) room.deleteFile(b.dataset.fdel);
     else if (t('[data-newpoll]')) pollDialog(room);
@@ -683,7 +826,7 @@ export function roomPage(v, r) {
   const L = (type, fn) => { room.addEventListener(type, fn); offs.push(() => room.removeEventListener(type, fn)); };
   const ML = (fn) => { app.media.addEventListener('change', fn); offs.push(() => app.media.removeEventListener('change', fn)); };
   let pend = 0;
-  const refresh = () => { if (pend) return; pend = requestAnimationFrame(() => { pend = 0; drawTop(); syncTiles(); drawControls(); if (ui.panel !== 'chat') drawPanel(); else { const pb = $('#pbody', v); if (pb) drawChat(pb); } }); };
+  const refresh = () => { if (pend || gone) return; pend = requestAnimationFrame(() => { pend = 0; if (gone) return; drawTop(); syncTiles(); drawControls(); $$('.mod-only', v).forEach((x) => { x.hidden = !room.canModerate(); }); if (ui.panel !== 'chat') drawPanel(); else { const pb = $('#pbody', v); if (pb) drawChat(pb); } }); };
   L('update', refresh); L('media', () => syncTiles()); L('peer', () => { syncTiles(); if (ui.panel === 'people') drawPanel(); });
   L('stats', () => { drawTop(); syncTiles(); }); L('speaking', onSpeaking); L('react', onReact); L('typing', onTyping);
   L('chat', () => { if (ui.panel === 'chat' && !document.hidden) ui.unread = 0; drawPanel(); });
@@ -691,15 +834,17 @@ export function roomPage(v, r) {
   L('polls', () => { if (ui.panel === 'polls') drawPanel(); });
   L('files', () => { if (ui.panel === 'files') drawPanel(); }); L('file-progress', () => { if (ui.panel === 'files') drawPanel(); });
   L('reports', () => { if (ui.panel === 'host') drawPanel(); });
-  L('wb-open', (e) => { if (e.detail) setStage('wb'); });
+  L('wb-open', (e) => setStage(e.detail ? 'wb' : 'grid'));
   L('joined', refresh); L('left', refresh);
   ML(() => { syncTiles(); drawControls(); });
+  const onLive = () => drawControls(); window.addEventListener('vsr-live', onLive); offs.push(() => window.removeEventListener('vsr-live', onLive));
   drawTop(); syncTiles(); drawControls(); setPanel(ui.panel);
   // phones: start with the videos visible (panel closed) and teach double-tap once
-  if (matchMedia('(max-width: 900px)').matches) { $('#panel', v).classList.add('hide'); drawControls(); }
+  if (isPhone()) { $('#panel', v).classList.add('hide'); drawControls(); }
   if (matchMedia('(hover: none)').matches && !store.get('tipPin')) { store.set('tipPin', 1); setTimeout(() => toast('Tip: double-tap any video to pin it as your main video.', '', 5000), 1500); }
-  if (ui.stage === 'wb') setStage('wb');
+  if (ui.stage === 'wb' || room.wbShow.on) setStage('wb');
   return () => {
+    gone = true; cancelAnimationFrame(pend);
     offs.forEach((f) => f()); clearInterval(timerIv); clearInterval(clkIv); window.removeEventListener('resize', onResize);
     if (wb) wb.destroy();
     for (const t of tiles.values()) t.video.srcObject = null;
@@ -726,23 +871,24 @@ function downloadFile(room, id) {
   room.requestFile(id);
 }
 async function toggleRecording(room) {
+  if (app.live) { toast('Stop the YouTube broadcast first. YouTube keeps its own copy.', 'warn'); return; }
   if (app.recorder) {
     const res = await app.recorder.stop();
     app.recorder = null; room.setRecording(false);
     toast('Recording saved to your Downloads' + (res ? ' (' + bytes(res.size) + ', ' + dur(res.ms) + ')' : '') + '.', 'ok', 7000);
     return;
   }
-  if (!(await confirmBox('Record this session?', 'Everyone is asked for consent first. Anyone who declines is left out of the recording. The video is saved to your computer only.', 'Ask and start recording'))) return;
+  if (!(await confirmBox('Record this session?', 'Recording starts at once and includes everyone. They see a notice and a REC sign. The video is saved to your computer only.', 'Start recording'))) return;
   room.setRecording(true);
   app.recorder = new Recorder(room);
-  try { app.recorder.start(); toast('Recording started. Waiting for each participant\'s consent.', 'ok'); }
+  try { app.recorder.start(); toast('Recording started. Everyone has been told.', 'ok'); }
   catch (e) { app.recorder = null; room.setRecording(false); toast('Recording is not supported in this browser.', 'bad'); }
 }
 function leaveDialog(room) {
   const priv = room.canModerate();
   if (!priv) { room.leave(); return; }
   modal(`<h2>Leave “${esc(room.state.name)}”?</h2><p class="muted">${room.isHost() && room.members.size > 1 ? 'You can leave and let the room continue, hand over as host, or end it for everyone.' : 'The room stays open for others until the last person leaves.'}</p>
-    <div class="col">${room.isHost() && room.members.size > 1 ? `<label class="fld"><span>Hand over host to</span><select id="lv-to"><option value="">Keep me as host (the room continues with moderators / earliest member acting as host)</option>${[...room.members.values()].filter((m) => m.uid !== room.me).map((m) => `<option value="${esc(m.uid)}">${esc(m.prof.name)}</option>`).join('')}</select></label>` : ''}
+    <div class="col">${room.isHost() && room.members.size > 1 ? `<label class="fld"><span>Hand over host to</span><select id="lv-to"><option value="">Keep me as host (a co-host or the earliest member acts as host)</option>${[...room.members.values()].filter((m) => m.uid !== room.me).map((m) => `<option value="${esc(m.uid)}">${esc(m.prof.name)}</option>`).join('')}</select></label>` : ''}
     <div class="row end"><button class="btn" data-close>Cancel</button><button class="btn danger ghost" id="lv-end">End for everyone</button><button class="btn primary" id="lv-go">Leave</button></div></div>`, {
     onMount: (el, close) => {
       $('#lv-go', el).onclick = () => { const to = $('#lv-to', el); if (to && to.value) room.transferHost(to.value); close(); setTimeout(() => room.leave(), to && to.value ? 300 : 0); };
@@ -761,7 +907,7 @@ function moreMenu(room) {
     ${room.large ? `<div class="two"><label class="fld"><span>Cameras to watch</span><select id="mm-tiles">${[4, 5, 6, 7, 8].map((n) => `<option ${room.maxTiles() === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label class="fld"><span>Help relay video to others</span><select id="mm-relay"><option value="">Automatic</option><option value="leaf" ${s.relay === 'leaf' ? 'selected' : ''}>Don't relay (weak network / phone)</option><option value="normal" ${s.relay === 'normal' ? 'selected' : ''}>Normal (~2 Mbps upload)</option><option value="high" ${s.relay === 'high' ? 'selected' : ''}>High (~4 Mbps upload)</option></select></label></div>` : ''}
     ${app.media.screenAudio ? `<label class="fld"><span>Volume of the sound you are sharing (your mic is not affected)</span><input type="range" id="mm-sv" min="0" max="1.5" step="0.05" value="${s.screenAudioGain ?? 0.9}"></label>` : ''}
-    <div class="row wrap"><button class="btn sm" id="mm-fs">Full screen (F)</button><button class="btn sm" id="mm-net">Connection details</button><button class="btn sm" id="mm-keys">Shortcuts</button>${room.canModerate() ? '<a class="btn sm" href="#/mod">Moderator dashboard</a>' : ''}</div>
+    <div class="row wrap"><button class="btn sm" id="mm-fs">Full screen (F)</button><button class="btn sm" id="mm-net">Connection details</button><button class="btn sm" id="mm-keys">Shortcuts</button>${room.canModerate() ? '<a class="btn sm" href="#/mod">Moderation dashboard</a>' : ''}</div>
     <div class="row end"><button class="btn primary" data-close>Done</button></div></div>`, {
     onMount: async (el) => {
       const d = await Media.devices();
@@ -805,6 +951,11 @@ function moreMenu(room) {
   });
 }
 function toggleFullscreen() { const el = $('#room'); if (!el) return; if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen().catch(() => {}); }
+const people = (room, ok = () => true) => [...room.members.values()].filter(ok).sort((a, b) => a.prof.name.localeCompare(b.prof.name));
+async function makeHost(room, uid) {
+  const m = room.members.get(uid); if (!m) return;
+  if (await confirmBox('Make ' + m.prof.name + ' the host?', 'You become a co-host. Only the new host can give the host role back.', 'Make host')) room.transferHost(uid);
+}
 function memberMenu(room, uid, anchor) {
   const m = room.members.get(uid); if (!m) return;
   const priv = room.canModerate(), isHost = room.isHost();
@@ -815,21 +966,23 @@ function memberMenu(room, uid, anchor) {
   const p = room.peers.get(uid);
   const blocked = store.u.get('blocked', []).includes(uid);
   const lmuted = room.large ? room.localMuted.has(uid) : !!(p && p.localMute);
-  modal(`<div class="mm-head">${avatar({ uid, ...m.prof }, 48)}<div><h2>${esc(m.prof.name)}</h2><small class="muted">${esc(m.prof.course || '')} · ${role}</small></div></div>
+  modal(`<div class="mm-head">${avatar({ uid, ...m.prof }, 48)}<div><h2>${esc(m.prof.name)}</h2><small class="muted">${m.prof.course ? esc(m.prof.course) + ' · ' : ''}${{ host: 'Host', mod: 'Co-host', student: 'Participant' }[role]}</small></div></div>
     <div class="menu-list">
       <button data-a="pm">${ic('chat')} Private message in room</button>
       <a href="#/user/${esc(uid)}" data-close>${ic('user')} View profile</a>
       <button data-a="pin">${ic('pin')} ${ui.pin === uid ? 'Unpin main video' : 'Pin as my main video'}</button>
       <button data-a="lmute">${ic(lmuted ? 'mic' : 'micoff')} ${lmuted ? 'Unmute for me' : 'Mute for me only'}</button>
       ${room.large && m.cam ? `<button data-a="watch">${ic('cam')} ${room.watch.has(uid) ? 'Stop watching' : 'Watch camera'}</button>` : ''}
-      ${room.large && priv ? `<button data-a="speak">${ic('mic')} ${room.isSpeaker(uid) ? (room.state.speakers.includes(uid) ? 'Stop as speaker' : 'Is a speaker (host/mod)') : 'Allow to speak'}</button>
+      ${room.large && priv ? `<button data-a="speak">${ic('mic')} ${room.isSpeaker(uid) ? (room.state.speakers.includes(uid) ? 'Stop as speaker' : 'Is a speaker (host or co-host)') : 'Allow to speak'}</button>
       <button data-a="spot">${ic('star')} ${room.state.spotlight === uid ? 'Remove spotlight' : 'Spotlight for everyone'}</button>` : ''}
+      ${priv && uid !== room.presenterUid() ? `<button data-a="present">${ic('board')} Make whiteboard presenter</button>` : ''}
+      ${priv && uid === room.presenterUid() ? `<button data-a="unpresent">${ic('board')} Take the whiteboard back</button>` : ''}
       ${canAct ? `<hr>
       ${hm ? `<button data-a="unmute">${ic('mic')} Allow to unmute / ask to unmute</button>` : `<button data-a="mute">${ic('micoff')} Mute</button><button data-a="tmute">${ic('micoff')} Mute for 5 minutes</button>`}
       <button data-a="vid">${ic(room.state.videoOff[uid] ? 'cam' : 'camoff')} ${room.state.videoOff[uid] ? 'Allow camera' : 'Turn off camera'}</button>
       ${m.hand ? `<button data-a="lower">${ic('hand')} Lower hand</button>` : ''}
       <button data-a="warn">${ic('flag')} Send a warning</button>
-      ${isHost ? (role === 'mod' ? `<button data-a="unmod">${ic('shield')} Remove moderator</button>` : `<button data-a="mod">${ic('shield')} Make moderator</button>`) : ''}
+      ${isHost ? (role === 'mod' ? `<button data-a="unmod">${ic('shield')} Remove as co-host</button>` : `<button data-a="mod">${ic('shield')} Make co-host</button>`) : ''}
       ${isHost ? `<button data-a="host">${ic('crown')} Make host</button>` : ''}
       <button data-a="kick" class="danger">${ic('leave')} Remove from room</button>
       <button data-a="ban" class="danger">${ic('x')} Ban from room</button>` : ''}
@@ -854,7 +1007,9 @@ function memberMenu(room, uid, anchor) {
         if (a === 'warn') { const t = await promptBox('Warn ' + m.prof.name, 'Message', { value: 'Please follow the room rules.' }); if (t) { room.warn(uid, t); toast('Warning sent.', 'ok'); } }
         if (a === 'mod') room.setMod(uid, true);
         if (a === 'unmod') room.setMod(uid, false);
-        if (a === 'host') { if (await confirmBox('Make ' + m.prof.name + ' the host?', 'You will become a regular participant.', 'Make host')) room.transferHost(uid); }
+        if (a === 'present') { room.setPresenter(uid); toast(m.prof.name + ' can draw on the whiteboard now.', 'ok'); }
+        if (a === 'unpresent') room.setPresenter(room.me);
+        if (a === 'host') makeHost(room, uid);
         if (a === 'kick') { const r = await promptBox('Remove ' + m.prof.name + '?', 'Reason (shown to them)', { value: '', okLabel: 'Remove' }); if (r !== null) room.kick(uid, { reason: r }); }
         if (a === 'ban') { const r = await promptBox('Ban ' + m.prof.name + '?', 'Reason (shown to them). They cannot rejoin this room.', { okLabel: 'Ban' }); if (r !== null) room.kick(uid, { ban: true, reason: r }); }
         if (a === 'block') { const l = store.u.get('blocked', []); store.u.set('blocked', blocked ? l.filter((x) => x !== uid) : [...l, uid]); room.applyAudioRules(); room.emit('update'); }
@@ -975,9 +1130,9 @@ function exportCsv(name, rows) {
 export function modDashboard(v) {
   const room = app.room;
   if (!room || room.phase !== 'in' || !room.canModerate()) {
-    v.innerHTML = `<div class="page narrow"><h1>Moderator dashboard</h1><div class="card"><p>This dashboard works while you are a <b>host or moderator</b> inside a live room.</p>
+    v.innerHTML = `<div class="page narrow"><h1>Moderation dashboard</h1><div class="card"><p>This dashboard works while you are the <b>host or a co-host</b> inside a live room.</p>
       <ul class="list"><li>Monitor the room chat and remove inappropriate messages</li><li>Warn participants and mute them temporarily</li><li>Remove disruptive users and handle reports</li><li>Admit people from the waiting room</li></ul>
-      <p class="muted">Hosts make someone a moderator from the People panel (⋯ → Make moderator).</p><a class="btn primary" href="#/explore">Find a room</a></div></div>`;
+      <p class="muted">The host chooses co-hosts in the Host panel, or in People → ⋯ → Make co-host.</p><a class="btn primary" href="#/explore">Find a room</a></div></div>`;
     return;
   }
   const draw = () => {
@@ -1002,7 +1157,7 @@ export function modDashboard(v) {
     if ((b = t('[data-del]'))) room.deleteMessage(b.dataset.del);
     else if ((b = t('[data-warn]'))) { const x = await promptBox('Send a warning', 'Message', { value: 'Please follow the room rules.' }); if (x) { room.warn(b.dataset.warn, x); toast('Warning sent.', 'ok'); } }
     else if ((b = t('[data-tm]'))) { room.mute(b.dataset.tm, 5); toast('Muted for 5 minutes.', 'ok'); }
-    else if ((b = t('[data-kick]'))) { if (await confirmBox('Remove this user?', 'They are disconnected and cannot rejoin for 10 minutes.', 'Remove', true)) room.kick(b.dataset.kick, { reason: 'Removed by a moderator' }); }
+    else if ((b = t('[data-kick]'))) { if (await confirmBox('Remove this user?', 'They are disconnected and cannot rejoin for 10 minutes.', 'Remove', true)) room.kick(b.dataset.kick, { reason: 'Removed by a host' }); }
     else if ((b = t('[data-dismiss]'))) room.reports = (room.reports || []).filter((r) => String(r.at) !== b.dataset.dismiss);
     else if ((b = t('[data-admit]'))) room.admit(b.dataset.admit);
     else if ((b = t('[data-reject]'))) room.reject(b.dataset.reject);

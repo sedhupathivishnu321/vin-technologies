@@ -15,7 +15,7 @@ const SLOT_AUDIO = 0, SLOT_CAM = 1, SLOT_SCREEN = 2;
 export const DEFAULT_ROOM_STATE = {
   name: 'Study room', subject: '', desc: '', visibility: 'public', inviteOnly: false, cap: 8,
   hostUid: '', mods: [], bans: [], kicked: {}, invited: [], locked: false,
-  chatEnabled: true, slowMode: 0, screenShare: 'all', whiteboard: 'all', polls: 'all',
+  chatEnabled: true, slowMode: 0, screenShare: 'all', whiteboard: 'hosts', polls: 'all', presenter: '',
   session: 'idle', sessionStart: 0, pausedAt: 0, hardMuted: {}, videoOff: {}, recording: null,
   large: false, speakers: [], spotlight: '',
 };
@@ -32,6 +32,7 @@ export class Room extends EventTarget {
     this.state = { ...DEFAULT_ROOM_STATE };
     this.chat = []; this.polls = new Map(); this.wb = []; this.files = new Map();
     this.wbPages = [{ id: 'p1', name: 'Page 1' }]; this.wbPagesTs = 0;
+    this.wbShow = { on: false, pg: '' }; this.wbHeld = []; // what the presenter is showing; drawings that arrived before the news of a new presenter
     this.att = []; this.knocks = new Map(); this.pendingOffers = new Map(); this.iceStash = {};
     this.phase = 'init'; this.joinedAt = 0;
     this.lastChat = new Map(); this.transfers = new Map(); this.tx = 1;
@@ -57,6 +58,10 @@ export class Room extends EventTarget {
     if (mods.length) return mods[0];
     return pres.sort((a, b) => (this.members.get(a).joinedAt - this.members.get(b).joinedAt) || (a < b ? -1 : 1))[0];
   }
+  // The whiteboard: everybody sees it, only the presenter changes it. Until a host picks someone,
+  // and whenever that person is away, the (acting) host is the presenter.
+  presenterUid() { return this.state.presenter && this.members.has(this.state.presenter) ? this.state.presenter : this.actingHost(); }
+  setPresenter(uid) { if (this.canModerate() && this.members.has(uid)) this.patch({ presenter: uid }); }
   canModerate(uid = this.me) { return this.role(uid) !== 'student' || this.actingHost() === uid; }
   // The host, or whoever is acting host while the host is away.
   isHost(uid = this.me) { return uid === this.state.hostUid || (!this.members.has(this.state.hostUid) && this.actingHost() === uid); }
@@ -65,10 +70,12 @@ export class Room extends EventTarget {
   async join() {
     const k = await C.roomKey(this.id, this.info.password || '');
     if (this.info.verifier && this.info.verifier !== k.verifier) throw new Error('bad-password');
+    if (this.phase === 'left') throw new Error('cancelled');
     this.key = k.key; this.topic = k.topicId; this.verifier = k.verifier;
     const saved = store.u.get('room:' + this.id);
     this.state = { ...DEFAULT_ROOM_STATE, ...pick(this.info, ['name', 'subject', 'desc', 'visibility', 'inviteOnly', 'cap', 'hostUid', 'large']), ...(saved && saved.state) };
     if (!this.state.hostUid) this.state.hostUid = this.info.hostUid || '';
+    if (this.info.forceLarge) { this.state.large = true; this.state.cap = this.capLimit(); } // official halls
     this.state.cap = Math.min(this.state.cap || 8, this.capLimit());
     this.bus = new MultiBus(BROKERS, {
       will: { topic: T('rooms/' + this.id + '/' + this.me), payload: '', retain: true },
@@ -77,7 +84,8 @@ export class Room extends EventTarget {
     });
     this.bus.subscribe(T('r/' + this.topic + '/a'));
     this.bus.subscribe(T('r/' + this.topic + '/u/' + this.me));
-    await waitFor(() => this.bus.online(), 10000);
+    await waitFor(() => this.phase === 'left' || this.bus.online(), 10000);
+    if (this.phase === 'left') throw new Error('cancelled');
     if (!this.bus.online()) throw new Error('offline');
     this.joinedAt = Date.now();
     this.phase = 'knocking'; this.emit('phase', this.phase);
@@ -85,7 +93,7 @@ export class Room extends EventTarget {
     this.knock();
     this.founderTimer = setTimeout(() => this.maybeFound(), 6500);
     this.beatTimer = setInterval(() => this.beat(), this.beatMs || 12000);
-    this.statsTimer = setInterval(() => this.pollStats(), 3000);
+    this.statsTimer = setInterval(() => { this.pollStats(); this.checkTransfers(); }, 3000);
     this.levelTimer = setInterval(() => this.measureLevels(), 220);
   }
   capLimit() {
@@ -118,8 +126,10 @@ export class Room extends EventTarget {
   afterIn() {
     this.net.setRoom(this.state.visibility === 'public' ? { id: this.id, name: this.state.name } : { id: '', name: 'Private room' });
     this.publishListing();
+    clearInterval(this.listingTimer);
     this.listingTimer = setInterval(() => this.publishListing(), 30000);
     this.sendMe();
+    this.askConsent(); // a recording or broadcast may already be running
     this.emit('update');
   }
   addMember(uid, prof, joinedAt) {
@@ -140,6 +150,7 @@ export class Room extends EventTarget {
     this.members.delete(uid);
     const a = [...this.att].reverse().find((x) => x.uid === uid && !x.leave);
     if (a) a.leave = Date.now();
+    if (this.state.recording && this.state.recording.by === uid) this.state.recording = null;
     this.emit('left', { m, why });
     this.emit('update');
     this.publishListing();
@@ -224,7 +235,7 @@ export class Room extends EventTarget {
   }
   flushPendingOffer(uid) {
     const q = this.pendingOffers.get(uid);
-    if (q) { this.pendingOffers.delete(uid); this.onOffer(uid, q); }
+    if (q) { this.pendingOffers.delete(uid); this.onOffer(uid, q).catch((e) => console.warn('offer', e)); }
   }
   reject(uid) {
     this.knocks.delete(uid); this.emit('knocks');
@@ -233,6 +244,7 @@ export class Room extends EventTarget {
   }
   onAdmit(from, b) {
     if (this.phase !== 'knocking' && this.phase !== 'waiting') return;
+    if (this.leftGroup && this.leftGroup.until > Date.now() && this.leftGroup.who.includes(from)) return;
     clearInterval(this.knockTimer); clearTimeout(this.founderTimer);
     this.phase = 'in';
     Object.assign(this.state, b.state || {});
@@ -283,10 +295,16 @@ export class Room extends EventTarget {
     }
     // Split brain (two groups formed for the same room): the smaller group re-joins the bigger.
     const mine = this.members.size, mineActing = this.actingHost();
-    if (mine === 1 && (b.n > mine || (b.n === mine && b.acting < mineActing))) {
-      this.members.clear(); this.att = [];
+    // (b.acting unknown to me = really another group, not just a newcomer I have not heard of yet)
+    const other = mine === 1 || (typeof b.acting === 'string' && !!b.acting && !this.members.has(b.acting));
+    if (other && (b.n > mine || (b.n === mine && b.acting < mineActing))) {
+      this.leftGroup = { who: [...this.members.keys()], until: Date.now() + 25000 }; // do not let them pull me back in
+      for (const u of [...this.members.keys()]) if (u !== this.me) this.removeMember(u, 'lost');
+      this.members.clear(); this.att = []; this.synced = false;
       this.phase = 'knocking'; this.emit('phase', 'knocking');
+      clearInterval(this.knockTimer); clearTimeout(this.founderTimer);
       this.knockTimer = setInterval(() => this.knock(), 2500); this.knock();
+      this.founderTimer = setTimeout(() => this.maybeFound(), 9000); // the other group may be gone by now
     }
   }
 
@@ -329,16 +347,17 @@ export class Room extends EventTarget {
     if (slot === SLOT_CAM) return this.media.camOn && p.sendVideo && !this.state.videoOff[this.me] ? this.media.cam : null;
     return this.canShare(this.me) ? this.media.screen : null;
   }
-  async connect(uid) {
+  connect(uid) { return this._connect(uid).catch((e) => { if (this.phase === 'in') console.warn('connect', e); }); }
+  async _connect(uid) {
     if (this.peerUp(uid)) return;
     const p = this.newPeer(uid, C.randId(6), true);
     for (const slot of [SLOT_AUDIO, SLOT_CAM, SLOT_SCREEN]) {
       const tr = p.pc.addTransceiver(slot === SLOT_AUDIO ? 'audio' : 'video', { direction: 'sendrecv' });
-      const t = this.localTrack(slot, p);
-      if (t) await tr.sender.replaceTrack(t);
+      await syncSender(tr.sender, () => this.localTrack(slot, p));
     }
     const offer = await p.pc.createOffer();
     await p.pc.setLocalDescription(offer);
+    if (this.peers.get(uid) !== p) return;
     this.send({ t: 'offer', sdp: p.pc.localDescription.sdp, pc: p.pcid }, uid);
     // If the other side never answers (e.g. stale member), retry once.
     p.answerT = setTimeout(() => { if (this.peers.get(uid) === p && !p.pc.remoteDescription && this.members.has(uid)) this.connect(uid); }, 12000);
@@ -369,8 +388,7 @@ export class Room extends EventTarget {
       const trs = p.pc.getTransceivers();
       for (let i = 0; i < trs.length && i < 3; i++) {
         trs[i].direction = 'sendrecv';
-        const t = this.localTrack(i, p);
-        if (t) await trs[i].sender.replaceTrack(t);
+        await syncSender(trs[i].sender, () => this.localTrack(i, p));
       }
     }
     const ans = await p.pc.createAnswer();
@@ -435,16 +453,15 @@ export class Room extends EventTarget {
     // hard-mute: the host has muted me, so refuse to transmit audio
     const hm = this.state.hardMuted[this.me];
     if (this.media.micOn && hm && (hm < 0 || hm > Date.now())) { this.media.forceMicOff(); this.emit('toast', 'You are muted by the host.'); }
-    await this.updateSenders();
-    this.sendMe();
+    this.sendMe(); // others hide the picture at once instead of showing a frozen frame
     this.emit('update');
+    await this.updateSenders();
   }
   async updateSenders() {
     for (const p of this.peers.values()) {
       const trs = p.pc.getTransceivers();
       for (let i = 0; i < trs.length && i < 3; i++) {
-        const want = this.localTrack(i, p);
-        if (trs[i].sender.track !== want) { try { await trs[i].sender.replaceTrack(want); } catch (e) {} }
+        await syncSender(trs[i].sender, () => this.localTrack(i, p));
       }
     }
     this.applyBitrate();
@@ -527,6 +544,7 @@ export class Room extends EventTarget {
     for (const p of this.peers.values()) sources.push([p.uid, p.streams.audio && p.streams.audio.getAudioTracks()[0]]);
     return sources;
   }
+  resumeAudio() { for (const p of this.peers.values()) if (p.audioEl) p.audioEl.play().catch(() => {}); if (this.ac) this.ac.resume().catch(() => {}); }
   // Remote stream of a participant: kind 'cam' | 'screen' | 'audio'.
   streamOf(uid, kind) { const p = this.peers.get(uid); return p ? p.streams[kind] || null : null; }
 
@@ -551,7 +569,7 @@ export class Room extends EventTarget {
     const m = this.members.get(this.me) || {};
     return {
       t: 'me', prof: this.prof(), joinedAt: this.joinedAt, mic: this.media.micOn, cam: this.media.camOn && !this.state.videoOff[this.me],
-      screen: !!this.media.screen && this.canShare(this.me), sa: !!this.media.screenAudio && this.canShare(this.me), hand: !!m.hand, handAt: m.handAt || 0, consent: m.consent ?? null,
+      screen: !!this.media.screen && this.canShare(this.me), sa: !!this.media.screenAudio && this.canShare(this.me), hand: !!m.hand, handAt: m.handAt || 0, consent: m.consent ?? null, cid: m.cid || '',
     };
   }
   sendMe() {
@@ -563,7 +581,7 @@ export class Room extends EventTarget {
   syncMsg() {
     return {
       t: 'sync', state: this.publicState(), chat: this.chat.filter((c) => !c.to).slice(-200),
-      polls: [...this.polls.values()], wb: this.wb.slice(-4000), wbPages: this.wbPages, wbPagesTs: this.wbPagesTs,
+      polls: [...this.polls.values()], wb: this.wb.slice(-4000), wbPages: this.wbPages, wbPagesTs: this.wbPagesTs, wbShow: this.wbShow,
       files: [...this.files.values()].map(fileMeta), att: this.att,
     };
   }
@@ -572,10 +590,14 @@ export class Room extends EventTarget {
     if (!m) return;
     if (this.state.bans.includes(uid)) { this.closePeer(uid); return; }
     const priv = this.canModerate(uid);
+    if (typeof b.t === 'string' && b.t.startsWith('wb') && !this.canDraw(uid)) {
+      const now = Date.now(); this.wbHeld = this.wbHeld.filter((x) => now - x.at < 6000).slice(-200); this.wbHeld.push({ uid, b, at: now });
+      return;
+    }
     switch (b.t) {
       case 'me': {
         const wasHand = m.hand;
-        Object.assign(m, { prof: b.prof || m.prof, mic: !!b.mic, cam: !!b.cam, screen: !!b.screen, sa: !!b.sa, hand: !!b.hand, handAt: b.handAt || 0, consent: b.consent ?? m.consent });
+        Object.assign(m, { prof: b.prof || m.prof, mic: !!b.mic, cam: !!b.cam, screen: !!b.screen, sa: !!b.sa, hand: !!b.hand, handAt: b.handAt || 0, consent: b.consent ?? null, cid: String(b.cid || '').slice(0, 40) });
         if (b.joinedAt && !m.joinedAt) m.joinedAt = b.joinedAt;
         if (b.hand && !wasHand) this.emit('hand', m);
         this.emit('update'); this.emit('media', uid);
@@ -590,8 +612,9 @@ export class Room extends EventTarget {
         if (b.wb && b.wb.length) { const ids = new Set(this.wb.map((s) => s.id)); for (const s of b.wb) if (!ids.has(s.id) && okStroke(s)) this.wb.push(s); }
         if (Array.isArray(b.wbPages) && b.wbPages.length && (b.wbPagesTs || 0) >= this.wbPagesTs) { this.wbPages = cleanPages(b.wbPages); this.wbPagesTs = b.wbPagesTs || 0; this.emit('wb-pages'); }
         for (const f of b.files || []) if (!this.files.has(f.id)) this.files.set(f.id, { ...f, holders: f.holders || [f.from] });
+        if (b.wbShow && typeof b.wbShow === 'object') { this.wbShow = { on: !!b.wbShow.on, pg: String(b.wbShow.pg || '') }; if (this.wbShow.on) this.emit('wb-open', true); if (this.wbShow.pg) this.emit('wb-goto', this.wbShow.pg); }
         if (b.att && priv) mergeAtt(this.att, b.att);
-        this.applyAudioRules(); this.updateSenders();
+        this.applyAudioRules(); this.updateSenders(); this.askConsent();
         this.emit('chat'); this.emit('polls'); this.emit('wb-full'); this.emit('files'); this.emit('update');
         break;
       case 'sync-req': this.ctl(uid, this.syncMsg()); break;
@@ -613,19 +636,19 @@ export class Room extends EventTarget {
       case 'vote': { const pl = this.polls.get(b.id); if (pl && !pl.closed) { pl.votes[uid] = (b.choice || []).slice(0, 20); this.emit('polls'); } break; }
       case 'poll-close': { const pl = this.polls.get(b.id); if (pl && (pl.by === uid || priv)) { pl.closed = true; this.emit('polls'); } break; }
       case 'poll-del': { const pl = this.polls.get(b.id); if (pl && (pl.by === uid || priv)) { this.polls.delete(b.id); this.emit('polls'); } break; }
-      case 'wb': if ((this.state.whiteboard === 'all' || priv) && okStroke(b.s)) { const i = this.wb.findIndex((s) => s.id === b.s.id); b.s.by = uid; if (i >= 0) this.wb[i] = b.s; else this.wb.push(b.s); this.emit('wb', b.s); } break;
-      case 'wb-move': if (this.state.whiteboard === 'all' || priv) { const s = this.wb.find((x) => x.id === b.id); if (s && Array.isArray(b.pts) && b.pts.length === 4) { s.pts = b.pts.map(Number); this.emit('wb', s); } } break;
-      case 'wb-pages': if ((this.state.whiteboard === 'all' || priv) && Array.isArray(b.pages) && b.pages.length && (b.ts || 0) > this.wbPagesTs) { this.wbPages = cleanPages(b.pages); this.wbPagesTs = b.ts; this.emit('wb-pages'); } break;
-      case 'wb-page-del': if (priv) this.applyPageDel(b.id); break;
-      case 'wb-goto': if (priv) this.emit('wb-goto', String(b.pg || '')); break;
-      case 'wb-undo': { const i = this.wb.findIndex((s) => s.id === b.id); if (i >= 0 && (this.wb[i].by === uid || priv)) { this.wb.splice(i, 1); this.emit('wb-full'); } break; }
-      case 'wb-clear': if (priv) { this.wb = b.pg ? this.wb.filter((s) => (s.pg || 'p1') !== b.pg) : []; this.emit('wb-full'); } break;
-      case 'wb-open': if (priv) this.emit('wb-open', b.open); break;
+      case 'wb': if (okStroke(b.s)) { const i = this.wb.findIndex((s) => s.id === b.s.id); b.s.by = uid; if (i >= 0) this.wb[i] = b.s; else this.wb.push(b.s); this.emit('wb', b.s); } break;
+      case 'wb-move': { const s = this.wb.find((x) => x.id === b.id); if (s && Array.isArray(b.pts) && b.pts.length === 4) { s.pts = b.pts.map(Number); this.emit('wb', s); } } break;
+      case 'wb-pages': if (Array.isArray(b.pages) && b.pages.length && (b.ts || 0) > this.wbPagesTs) { this.wbPages = cleanPages(b.pages); this.wbPagesTs = b.ts; this.emit('wb-pages'); } break;
+      case 'wb-page-del': this.applyPageDel(b.id); break;
+      case 'wb-goto': this.wbShow.pg = String(b.pg || ''); this.emit('wb-goto', this.wbShow.pg); break;
+      case 'wb-undo': { const i = this.wb.findIndex((s) => s.id === b.id); if (i >= 0) { this.wb.splice(i, 1); this.emit('wb-full'); } break; }
+      case 'wb-clear': { this.wb = b.pg ? this.wb.filter((s) => (s.pg || 'p1') !== b.pg) : []; this.emit('wb-full'); } break;
+      case 'wb-open': this.wbShow.on = !!b.open; this.emit('wb-open', !!b.open); break;
       case 'file': if (this.net.policy.allowFileSharing) { this.files.set(b.f.id, { ...b.f, from: uid, holders: [uid] }); this.emit('files'); } break;
       case 'file-have': { const f = this.files.get(b.id); if (f && !f.holders.includes(uid)) f.holders.push(uid); break; }
       case 'file-req': this.serveFile(uid, b.id); break;
       case 'file-del': { const f = this.files.get(b.id); if (f && (f.from === uid || priv)) { this.files.delete(b.id); this.emit('files'); } break; }
-      case 'rec': if (priv) { this.state.recording = b.on ? { by: uid, at: Date.now() } : null; if (b.on) this.emit('rec-request', { by: m.prof.name }); this.emit('update'); } break;
+      case 'rec': if (priv) { this.state.recording = b.on ? { by: uid, at: Date.now(), kind: b.kind === 'live' ? 'live' : 'rec', id: String(b.id || '').slice(0, 40) } : null; if (!b.on) this.emit('rec-off'); this.askConsent(); this.emit('update'); } break;
       case 'end': if (priv) { this.emit('ended', m.prof.name); this.leave(false, 'ended'); } break;
       case 'typing': this.emit('typing', uid); break;
     }
@@ -643,7 +666,7 @@ export class Room extends EventTarget {
   applyPatch(uid, patch) {
     if (!patch || !this.canModerate(uid)) return;
     const hostOk = uid === this.state.hostUid || this.isHost(uid);
-    const before = { ...this.state };
+    const before = { ...this.state }, oldPresenter = this.presenterUid();
     for (const k of Object.keys(patch)) {
       if (!(k in DEFAULT_ROOM_STATE)) continue;
       if (HOST_ONLY.includes(k) && !hostOk) continue;
@@ -656,6 +679,9 @@ export class Room extends EventTarget {
       this.media.setCam(false); this.emit('toast', 'A host turned off your camera.');
     }
     if (patch.screenShare && !this.canShare(this.me) && this.media.screen) this.media.stopScreen();
+    const pres = this.presenterUid();
+    if (pres !== oldPresenter) this.emit('presenter', { uid: pres, was: oldPresenter });
+    if (this.wbHeld.length) { const h = this.wbHeld.filter((x) => this.canDraw(x.uid) && Date.now() - x.at < 6000); this.wbHeld = this.wbHeld.filter((x) => !h.includes(x)); for (const x of h) this.onCtl(x.uid, x.b); }
     if (patch.session && patch.session !== before.session) this.emit('session', patch.session);
     this.persistIfHost();
     this.applyAudioRules(); this.updateSenders(); this.sendMe();
@@ -695,7 +721,7 @@ export class Room extends EventTarget {
     if (on) mods.push(uid);
     this.patch({ mods });
   }
-  transferHost(uid) { if (this.isHost()) this.patch({ hostUid: uid, mods: this.state.mods.filter((x) => x !== uid) }); }
+  transferHost(uid) { if (this.isHost()) this.patch({ hostUid: uid, mods: [...new Set([...this.state.mods, this.me])].filter((x) => x !== uid) }); } // the old host stays on as co-host
   kick(uid, { ban = false, reason = '' } = {}) {
     if (!this.canModerate() || uid === this.state.hostUid) return;
     if (this.role(uid) === 'mod' && !this.isHost()) return;
@@ -737,16 +763,41 @@ export class Room extends EventTarget {
     this.publishStats();
     setTimeout(() => this.leave(false, 'ended'), 1300);
   }
-  setRecording(on) {
+  // kind: 'rec' = saved on this computer, 'live' = broadcast on YouTube.
+  setRecording(on, kind = 'rec') {
     if (!this.canModerate()) return;
-    this.state.recording = on ? { by: this.me, at: Date.now() } : null;
-    this.bcast({ t: 'rec', on });
-    const m = this.members.get(this.me); if (m) m.consent = on ? true : null;
+    const id = on ? C.randId() : '';
+    this.state.recording = on ? { by: this.me, at: Date.now(), kind, id } : null;
+    this.bcast({ t: 'rec', on, kind, id });
+    const m = this.members.get(this.me); if (m) { m.consent = on ? true : null; m.cid = id; }
+    this.sendMe();
     this.emit('update');
   }
+  // Once per recording / broadcast (also when I join while it is already running): a recording is
+  // announced to everyone; a public YouTube broadcast asks each person first.
+  askConsent() {
+    const r = this.state.recording, m = this.members.get(this.me);
+    if (!r || !m || r.by === this.me || this.askedFor === (r.id || r.at)) return;
+    this.askedFor = r.id || r.at;
+    m.consent = null; m.cid = '';
+    const by = this.members.get(r.by);
+    this.emit(r.kind === 'live' ? 'rec-request' : 'rec-notice', { by: by ? by.prof.name : 'The host', kind: r.kind || 'rec' });
+  }
   setConsent(ok) {
-    const m = this.members.get(this.me); if (m) m.consent = ok;
+    const m = this.members.get(this.me), r = this.state.recording;
+    if (m) { m.consent = ok; m.cid = (r && r.id) || ''; }
     this.sendMe();
+    this.emit('update');
+  }
+  // May this person's picture and voice be captured now? Local recordings include everyone (they are
+  // told). A YouTube broadcast needs a "yes" given for exactly this broadcast.
+  consented(uid) {
+    if (uid === this.me) return true;
+    const m = this.members.get(uid), r = this.state.recording;
+    if (!m || !r) return false;
+    // 1.x apps still ask their user; a "no" given there is respected
+    if (r.kind !== 'live') return !(m.consent === false && !m.cid);
+    return m.consent === true && m.cid === r.id;
   }
   reportUser(uid, reason, msgId, toAdmin) {
     const target = this.members.get(uid);
@@ -833,7 +884,7 @@ export class Room extends EventTarget {
   closePoll(id) { const pl = this.polls.get(id); if (!pl) return; pl.closed = true; this.bcast({ t: 'poll-close', id }); this.emit('polls'); }
   deletePoll(id) { this.polls.delete(id); this.bcast({ t: 'poll-del', id }); this.emit('polls'); }
   // whiteboard
-  canDraw() { return this.state.whiteboard === 'all' || this.canModerate(); }
+  canDraw(uid = this.me) { return uid === this.presenterUid(); }
   wbStroke(s) {
     if (!this.canDraw()) return;
     s.by = this.me;
@@ -847,7 +898,7 @@ export class Room extends EventTarget {
     }
   }
   wbClear(pg) {
-    if (!this.canModerate()) return;
+    if (!this.canDraw()) return;
     this.wb = pg ? this.wb.filter((s) => (s.pg || 'p1') !== pg) : [];
     this.bcast({ t: 'wb-clear', pg }); this.emit('wb-full');
   }
@@ -866,7 +917,7 @@ export class Room extends EventTarget {
     return pg.id;
   }
   wbDeletePage(id) {
-    if (!this.canModerate() || this.wbPages.length <= 1) return false;
+    if (!this.canDraw() || this.wbPages.length <= 1) return false;
     this.applyPageDel(id); this.bcast({ t: 'wb-page-del', id });
     return true;
   }
@@ -876,8 +927,8 @@ export class Room extends EventTarget {
     this.wb = this.wb.filter((s) => (s.pg || 'p1') !== id);
     this.emit('wb-pages'); this.emit('wb-full');
   }
-  wbGotoAll(pg) { if (this.canModerate()) this.bcast({ t: 'wb-goto', pg }); }
-  wbOpenAll(open) { if (this.canModerate()) this.bcast({ t: 'wb-open', open }); }
+  wbGotoAll(pg) { if (!this.canDraw() || this.wbShow.pg === pg) return; this.wbShow.pg = pg; this.bcast({ t: 'wb-goto', pg }); }
+  wbOpenAll(open) { if (!this.canDraw()) return; this.wbShow.on = !!open; this.bcast({ t: 'wb-open', open }); }
 
   // ------------------------------------------------------------------ files (P2P, chunked)
   shareFile(file) {
@@ -896,7 +947,7 @@ export class Room extends EventTarget {
     if (!f || f.blob || f.progress != null) return;
     const src = f.holders.find((u) => u !== this.me && this.peerUp(u));
     if (!src) { this.emit('toast', 'Nobody who has this file is in the room right now.'); return; }
-    f.progress = 0; f.parts = []; f.got = 0;
+    f.progress = 0; f.parts = []; f.got = 0; f.last = Date.now();
     this.ctl(src, { t: 'file-req', id });
     this.emit('files');
   }
@@ -912,13 +963,14 @@ export class Room extends EventTarget {
     const buf = new Uint8Array(await f.blob.arrayBuffer());
     for (let off = 0; off < buf.length; off += CHUNK) {
       if (p.file.readyState !== 'open') return;
-      if (p.file.bufferedAmount > (1 << 20)) await new Promise((r) => { p.file.onbufferedamountlow = () => { p.file.onbufferedamountlow = null; r(); }; });
+      if (p.file.bufferedAmount > (1 << 20)) await new Promise((r) => { const go = () => { p.file.removeEventListener('bufferedamountlow', go); p.file.removeEventListener('close', go); r(); }; p.file.addEventListener('bufferedamountlow', go); p.file.addEventListener('close', go); });
       const part = buf.subarray(off, off + CHUNK);
       const pk = new Uint8Array(4 + part.length);
       new DataView(pk.buffer).setUint32(0, n);
       pk.set(part, 4);
       p.file.send(pk);
     }
+    if (p.file.readyState !== 'open') return;
     p.file.send(JSON.stringify({ t: 'end', id, n }));
   }
   onFileData(uid, data) {
@@ -928,6 +980,7 @@ export class Room extends EventTarget {
       else if (h.t === 'end') {
         const id = this.transfers.get(uid + ':' + h.n); this.transfers.delete(uid + ':' + h.n);
         const f = this.files.get(id); if (!f || !f.parts) return;
+        if (f.got !== f.size) { this.fileFailed(f); return; }
         f.blob = new Blob(f.parts, { type: f.type }); f.parts = null; f.progress = null;
         if (!f.holders.includes(this.me)) f.holders.push(this.me);
         this.bcast({ t: 'file-have', id });
@@ -938,10 +991,16 @@ export class Room extends EventTarget {
     const n = new DataView(data).getUint32(0);
     const id = this.transfers.get(uid + ':' + n);
     const f = this.files.get(id); if (!f || !f.parts) return;
-    f.parts.push(data.slice(4)); f.got += data.byteLength - 4;
+    f.parts.push(data.slice(4)); f.got += data.byteLength - 4; f.last = Date.now();
     const pr = Math.floor((f.got / f.size) * 100);
     if (pr !== f.progress) { f.progress = pr; this.emit('file-progress', f); }
   }
+  fileFailed(f) {
+    f.progress = null; f.parts = null; f.got = 0;
+    this.emit('files'); this.emit('toast', 'Download of ' + f.name + ' was interrupted. Press Download to try again.');
+  }
+  // A sender who left mid-transfer must not leave the file stuck at "37%".
+  checkTransfers() { for (const f of this.files.values()) if (f.progress != null && Date.now() - (f.last || 0) > 20000) this.fileFailed(f); }
   deleteFile(id) {
     const f = this.files.get(id);
     if (!f || !(f.from === this.me || this.canModerate())) return;
@@ -991,14 +1050,15 @@ export class Room extends EventTarget {
   }
 
   // ------------------------------------------------------------------ leave
-  async leave(quiet, reason) {
-    if (this.phase === 'left') return;
+  leave(quiet, reason) { return this.leaving || (this.leaving = this._leave(quiet, reason)); }
+  async _leave(quiet, reason) {
     const wasIn = this.phase === 'in';
     this.phase = 'left';
+    this.emit('leaving');
     [this.knockTimer, this.beatTimer, this.statsTimer, this.levelTimer, this.listingTimer].forEach(clearInterval);
     clearTimeout(this.founderTimer);
     this.media.removeEventListener('change', this.onMedia);
-    if (this.media.screen) this.media.stopScreen();
+    this.media.stopAll(); // camera, microphone and screen are released before anything else
     if (wasIn) {
       if (this.me === this.state.hostUid && this.members.size <= 1) this.publishStats();
       else if (this.me === this.state.hostUid) store.push('att:' + this.id, { start: this.analytics().start, end: Date.now(), peak: this.analytics().peak, rows: this.analytics().rows }, 50);
@@ -1008,7 +1068,7 @@ export class Room extends EventTarget {
     }
     if (this.bus) {
       if (this.listed) this.bus.clear(T('rooms/' + this.id + '/' + this.me));
-      await new Promise((r) => setTimeout(r, 250));
+      if (wasIn) await new Promise((r) => setTimeout(r, 250));
       this.bus.end();
     }
     for (const uid of [...this.peers.keys()]) this.closePeer(uid);
@@ -1016,6 +1076,16 @@ export class Room extends EventTarget {
     this.net.setRoom(null);
     this.emit('closed', reason || (quiet ? 'denied' : 'left'));
   }
+}
+
+// Puts the wanted track on a sender. If the wish changes while a swap is running, it is applied
+// right after it, so a camera that was switched off can never be put back by an older swap.
+export async function syncSender(sender, want) {
+  if (sender._busy) { sender._again = true; return; }
+  sender._busy = true;
+  try {
+    do { sender._again = false; const t = want() || null; if (sender.track !== t) await sender.replaceTrack(t); } while (sender._again);
+  } catch (e) { /* connection closed */ } finally { sender._busy = false; }
 }
 
 // Whiteboard input checks (strokes come from other people's devices).

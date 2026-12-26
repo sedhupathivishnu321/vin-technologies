@@ -125,6 +125,7 @@ function authScreen(mode = accounts().length ? 'login' : 'signup', pick) {
 
 export async function logout() {
   if (app.room && !(await confirmBox('Leave the room and log out?', 'You are in a live room.', 'Log out', true))) return;
+  if (app.live) await app.live.stop();
   if (app.room) await app.room.leave();
   if (app.media) app.media.stopAll();
   if (app.net) await app.net.logout();
@@ -221,10 +222,12 @@ export function statusLabel(s) { return { online: 'Online', away: 'Away', busy: 
 export function route() {
   const h = location.hash.replace(/^#\/?/, '');
   const [path, qs] = h.split('?');
-  return { parts: path.split('/').filter(Boolean).map(decodeURIComponent), q: new URLSearchParams(qs || '') };
+  return { parts: path.split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch (e) { return x; } }), q: new URLSearchParams(qs || '') };
 }
+let renderSeq = 0;
 async function render() {
   if (!app.id) return;
+  const seq = ++renderSeq;
   if (app.cleanup) { try { app.cleanup(); } catch (e) {} app.cleanup = null; }
   const r = route();
   const v = $('#view');
@@ -237,7 +240,15 @@ async function render() {
   };
   const fn = map[r.parts[0] || ''] || views.dashboard;
   v.innerHTML = '';
-  app.cleanup = (await fn(v, r, app)) || null;
+  let done = null;
+  try { done = (await fn(v, r, app)) || null; }
+  catch (e) {
+    console.error(e);
+    if (seq === renderSeq) v.innerHTML = '<div class="page narrow"><div class="empty"><p>This page could not be shown.</p><button class="btn primary" onclick="location.reload()">Reload</button></div></div>';
+  }
+  // another page was opened while this one was still loading
+  if (seq !== renderSeq) { if (done) done(); return; }
+  app.cleanup = done;
   refreshChrome();
   if (r.parts[0] !== 'room') v.focus({ preventScroll: true });
 }

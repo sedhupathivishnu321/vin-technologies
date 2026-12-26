@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>YouTube sign-in</title></head>
+<body style="font-family:system-ui,sans-serif;padding:24px"><p id="m">Finishing sign-in…</p>
+<script>
+  // Google returns here with the result after "#". Hand it to the Study Room tab (same site only) and close.
+  (function () {
+    var p = new URLSearchParams(location.hash.slice(1) || location.search.slice(1));
+    history.replaceState(null, '', location.pathname);
+    var c = new BroadcastChannel('vsr-yt-auth');
+    c.postMessage({ state: p.get('state') || '', token: p.get('access_token') || '', expires: +p.get('expires_in') || 0, scope: p.get('scope') || '', error: p.get('error') || '' });
+    document.getElementById('m').textContent = p.get('access_token') ? 'Signed in. You can close this window.' : 'Sign-in was not completed. You can close this window.';
+    setTimeout(function () { window.close(); }, 300);
+  })();
+</script></body></html>

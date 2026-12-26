@@ -1,6 +1,6 @@
 // VIN Study Room — static configuration. No server: everything below is either a public
 // rendezvous broker (used only to exchange encrypted, signed connection messages) or a STUN server.
-export const APP_VERSION = '1.2.2';
+export const APP_VERSION = '2.0.0';
 
 // Topic namespace. Change it to fork a completely separate network.
 const testNs = typeof location !== 'undefined' && /^[\w-]{1,24}$/.test(new URLSearchParams(location.search).get('ns') || '') ? new URLSearchParams(location.search).get('ns') : '';
@@ -49,3 +49,11 @@ export const ADMIN_SIGN_PUB = 'BAgs-PJRWLu8_RKRccb19otuGZvc6j_cperfrv0xdEItQZLYw
 export const ADMIN_ECDH_PUB = 'BOQkGCbCPQvKo55GI5hvA5yiv9W3BPYCDiS3cNLwrj-RK_l2JZbOWBrzOBpakdqItspi-mkrUh_2kQdl9qFellc';
 
 export const UPDATE_URL = 'https://vintechnologies.co.in/study-room/desktop/version.json';
+
+// YouTube live. The client ID identifies this website to Google when a host signs in with a YouTube
+// channel (it is public by design). Create it in Google Cloud Console, see README "YouTube sign-in".
+// While it is empty, hosts can still go live with a stream key.
+export const YT_CLIENT_ID = '';
+// Automated tests may send the broadcast to a local server instead of YouTube.
+const ti = testNs ? new URLSearchParams(location.search).get('ingest') || '' : '';
+export const TEST_INGEST = /^http:\/\/127\.0\.0\.1:\d+\//.test(ti) ? ti : '';

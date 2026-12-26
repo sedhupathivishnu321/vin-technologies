@@ -12,7 +12,7 @@
 <meta property="og:description" content="Video calls, screen sharing, whiteboard, polls, chat and file sharing. Peer-to-peer and encrypted.">
 <meta property="og:image" content="https://vintechnologies.co.in/og-image.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="shortcut icon" href="/favicon.ico">
-<link rel="preload" href="/assets/fonts/material-symbols-outlined-subset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/material-symbols-outlined-subset.woff2?v=2" as="font" type="font/woff2" crossorigin>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5507647400600607"
      crossorigin="anonymous"></script>
 <style>
@@ -20,7 +20,7 @@
 @font-face{font-family:"Instrument Sans";font-weight:400 700;font-display:swap;src:url(/assets/fonts/instrument-sans-latin.woff2) format("woff2")}
 @font-face{font-family:"Wix Madefor Display";font-weight:600 700;font-display:swap;src:url(/assets/fonts/wix-madefor-display-latin.woff2) format("woff2")}
 @font-face{font-family:"Source Code Pro";font-weight:500 600;font-display:swap;src:url(/assets/fonts/source-code-pro-latin.woff2) format("woff2")}
-@font-face{font-family:"Material Symbols Outlined";font-weight:300 600;font-display:block;src:url(/assets/fonts/material-symbols-outlined-subset.woff2) format("woff2")}
+@font-face{font-family:"Material Symbols Outlined";font-weight:300 600;font-display:block;src:url(/assets/fonts/material-symbols-outlined-subset.woff2?v=2) format("woff2")}
 :root{--primary:#002670;--on-primary:#fff;--primary-container:#0B3B9B;--on-primary-container:#93ADFF;--secondary:#9D4300;--secondary-container:#FD761A;
   --surface:#FAF8FF;--lowest:#fff;--low:#F4F3FB;--cont:#EEEDF6;--on-surface:#1A1B21;--variant:#444652;--outline:#747684;--outline-variant:#C4C6D4;
   --success-c:#7FFC97;--on-success-c:#002109;--warning-c:#FFDCC3;--on-warning-c:#2F1500;
@@ -92,7 +92,20 @@ main{max-width:1200px;margin:0 auto;padding:40px 24px 56px;display:flex;flex-dir
 footer{border-top:1px solid var(--outline-variant);background:var(--low)}
 .foot{max-width:1200px;margin:0 auto;padding:20px 24px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;color:var(--variant);font-size:12px}
 .foot nav{display:flex;flex-wrap:wrap;gap:6px 16px}.foot a{color:var(--variant);font-weight:600}
+html:not(.icons) .ms{color:transparent!important}
 </style>
+<script>
+  // Icons are letters of an icon font. Until it has arrived they stay invisible (instead of showing
+  // cut-off words such as "mi" next to the labels); a failed download is tried again.
+  (function(){
+    var d=document.documentElement,n=0;
+    function ok(){d.classList.add('icons')}
+    function late(){d.classList.add('icons-late');if(++n>6)return;setTimeout(function(){var f=new FontFace('Material Symbols Outlined','url(/assets/fonts/material-symbols-outlined-subset.woff2?v=2&r='+n+')',{weight:'300 600'});f.load().then(function(x){document.fonts.add(x);ok()},late)},1200*n)}
+    if(!document.fonts||!window.FontFace){ok();return}
+    document.fonts.load('20px "Material Symbols Outlined"','mic').then(function(f){f.length?ok():late()},late);
+    setTimeout(function(){if(!d.classList.contains('icons'))d.classList.add('icons-late')},3000);
+  })();
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -117,15 +130,16 @@ footer{border-top:1px solid var(--outline-variant);background:var(--low)}
 <section><div class="sec-h"><div><h2>What you can do</h2><p>Everything a study group needs, in one room.</p></div></div>
 <div class="fgrid">
   <div class="fcard"><span class="ms">videocam</span><h3>Group video and voice calls</h3><p>Small groups of up to 8 where everyone sees everyone, with device selection, a network quality indicator and automatic reconnection.</p></div>
-  <div class="fcard alt"><span class="ms">groups</span><h3>Large meetings, up to 200</h3><p>The presenter's screen is shown to everyone first. Each person picks the 4 to 8 cameras they want to see. The host, moderators and allowed speakers talk; others raise a hand.</p></div>
+  <div class="fcard alt"><span class="ms">groups</span><h3>Large meetings, up to 200</h3><p>The presenter's screen is shown to everyone first. Each person picks the 4 to 8 cameras they want to see. The host, co-hosts and allowed speakers talk; others raise a hand.</p></div>
   <div class="fcard"><span class="ms">present_to_all</span><h3>Screen sharing with sound</h3><p>Share your whole screen, a window or a browser tab. Play a video and everyone hears its sound together with your voice.</p></div>
-  <div class="fcard alt"><span class="ms">draw</span><h3>Whiteboard with pages</h3><p>Pen, highlighter, shapes and text everyone sees live. Add pages, paste screenshots and images (Ctrl+V), move and resize them, and save any page.</p></div>
+  <div class="fcard alt"><span class="ms">draw</span><h3>Whiteboard with pages</h3><p>Everyone sees the board live; only the presenter draws, and the host can hand that to anyone. Pen, highlighter, shapes and text. Add pages, paste screenshots and images (Ctrl+V), move and resize them, and save any page.</p></div>
   <div class="fcard"><span class="ms">bar_chart</span><h3>Polls and quizzes</h3><p>Ask a question, collect votes live, or run a quiz that reveals the correct answer when you close it.</p></div>
   <div class="fcard alt"><span class="ms">chat</span><h3>Chat and private messages</h3><p>Group chat with search, private messages inside a room, and encrypted one-to-one messages outside rooms.</p></div>
   <div class="fcard"><span class="ms">folder_open</span><h3>Share notes and PDFs</h3><p>Send notes, PDFs, images and documents to everyone in the room, peer-to-peer (up to 100 MB per file).</p></div>
-  <div class="fcard alt"><span class="ms">workspace_premium</span><h3>Host and moderator controls</h3><p>Waiting room, password, lock, mute or remove participants, ban, slow mode, chat off, screen-share limits, moderators.</p></div>
-  <div class="fcard"><span class="ms">radio_button_checked</span><h3>Recording with consent</h3><p>Hosts can record to their own computer. Everyone is asked first; anyone who declines is left out.</p></div>
+  <div class="fcard alt"><span class="ms">workspace_premium</span><h3>Host and co-host controls</h3><p>Waiting room, password, lock, mute or remove participants, ban, slow mode, chat off, screen-share limits, co-hosts.</p></div>
+  <div class="fcard"><span class="ms">radio_button_checked</span><h3>Recording</h3><p>The host and co-hosts can record to their own computer. Everyone in the room is told, and a REC sign stays visible.</p></div>
   <div class="fcard alt"><span class="ms">analytics</span><h3>Attendance</h3><p>See who joined, when and for how long, peak count and session time, and export attendance as CSV.</p></div>
+  <div class="fcard"><span class="ms">live_tv</span><h3>YouTube live</h3><p>Hosts can broadcast a room on their own YouTube channel with a stream key or by signing in. Everyone is asked first; anyone who declines does not appear.</p></div>
 </div></section>
 
 <section><div class="sec-h"><div><h2>How to start</h2></div></div>
@@ -136,8 +150,8 @@ footer{border-top:1px solid var(--outline-variant);background:var(--low)}
   <li><b>Study</b>The bottom bar has mic, camera, screen share, hand, reactions, whiteboard and recording; the side panel has chat, people, files, polls and host tools.</li>
 </ol></section>
 
-<section class="desk" id="desktop"><div><h2>Desktop app for Windows</h2><p>The same Study Room with a system tray, start with Windows, desktop alerts, a global mute shortcut (Ctrl + Shift + M), computer sound sharing and update notices. Windows 10/11, 64-bit. The installer is new and unsigned, so SmartScreen may warn: choose More info → Run anyway.</p></div>
-<a class="btn" href="https://github.com/sedhupathivishnu321/vin-technologies/releases/download/study-room-v1.2.2/VIN-Study-Room-Setup-1.2.2.exe"><span class="ms">download</span>Download installer</a></section>
+<section class="desk" id="desktop"><div><h2>Desktop app for Windows</h2><p>The same Study Room with a system tray, start with Windows, desktop alerts, a global mute shortcut (Ctrl + Shift + M), computer sound sharing, update notices and YouTube live with any stream key. Version 2 is rewritten in Rust and is a small download. Your account from version 1 is taken over when you first open it; uninstall version 1 afterwards. Windows 10/11, 64-bit. The installer is new and unsigned, so SmartScreen may warn: choose More info → Run anyway.</p></div>
+<a class="btn" href="https://github.com/sedhupathivishnu321/vin-technologies/releases/download/study-room-v2.0.0/VIN-Study-Room-Setup-2.0.0.exe"><span class="ms">download</span>Download installer</a></section>
 
 <section><div class="sec-h"><div><h2>Good to know</h2></div></div>
 <table class="tbl">
@@ -145,6 +159,7 @@ footer{border-top:1px solid var(--outline-variant);background:var(--low)}
 <tr><th>Strict networks</th><td>Some college, office or mobile networks block direct connections. If someone cannot connect, try a different network or add a TURN relay under Settings → Network.</td></tr>
 <tr><th>Chat history and files</th><td>Chat history is saved on each person's device. Files can be downloaded while someone who has them is in the room. Nothing is stored on a server.</td></tr>
 <tr><th>Privacy</th><td>Private rooms are end-to-end encrypted with a key that only people holding the invite link (and password, if set) have. Public rooms are listed with their name, subject, host name and number of people inside.</td></tr>
+<tr><th>YouTube live</th><td>The broadcast goes from the host's computer straight to YouTube and is then public or unlisted there under YouTube's terms. In the browser (Chrome or Edge on a computer) it needs a stream key of the type HLS; the Windows app works with every key.</td></tr>
 <tr><th>Safety</th><td>Report any user from the chat or the people list. Reports go to the room's hosts and, encrypted, to the VIN Study Room administrator, who can suspend or block accounts.</td></tr>
 <tr><th>Browsers</th><td>Recent Chrome, Edge, Firefox or Safari on a computer or phone. Screen sharing works on computers.</td></tr>
 </table></section>

@@ -1,5 +1,5 @@
 {
-  "version": "1.2.2",
-  "url": "https://github.com/sedhupathivishnu321/vin-technologies/releases/download/study-room-v1.2.2/VIN-Study-Room-Setup-1.2.2.exe",
-  "notes": "Double-tap (or double-click) a video to pin it as your main video; phone-friendly call screen."
+  "version": "2.0.0",
+  "url": "https://github.com/sedhupathivishnu321/vin-technologies/releases/download/study-room-v2.0.0/VIN-Study-Room-Setup-2.0.0.exe",
+  "notes": "Camera off is now instant and reliable, YouTube live, and a new smaller app written in Rust. Your account is kept."
 }

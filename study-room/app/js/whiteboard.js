@@ -31,9 +31,9 @@ export class Whiteboard {
         <input class="wb-size" type="range" min="1" max="24" value="4" aria-label="Stroke width">
         <span class="wb-sep"></span>
         <button class="wb-a" data-act="undo" title="Undo my last stroke on this page">Undo</button>
-        <button class="wb-a" data-act="clear" title="Clear this page (host/moderator)">Clear</button>
+        <button class="wb-a" data-act="clear" title="Clear this page">Clear</button>
         <button class="wb-a" data-act="png" title="Download this page as PNG">Save PNG</button>
-        <span class="wb-lock"></span>
+        <span class="wb-lock"></span><button class="wb-a wb-take" data-act="take" title="Draw on the board yourself" hidden>Take over drawing</button>
       </div>
       <div class="wb-stage"><canvas></canvas><div class="wb-hint" hidden>Paste an image with <b>Ctrl+V</b> or drop it here</div></div>
       <div class="wb-pages" role="navigation" aria-label="Whiteboard pages">
@@ -41,8 +41,7 @@ export class Whiteboard {
         <span class="wb-pl"></span>
         <button class="wb-a" data-act="next" aria-label="Next page">${svg('chevron_right')}</button>
         <button class="wb-a" data-act="add" title="Add a page">+ Page</button>
-        <button class="wb-a" data-act="delpage" title="Delete this page (host/moderator)">Delete page</button>
-        <button class="wb-a mod-wb" data-act="goto" title="Bring everyone to this page">Show this page to everyone</button>
+        <button class="wb-a" data-act="delpage" title="Delete this page">Delete page</button>
         <span class="wb-tabs"></span>
       </div>`;
     this.stage = host.querySelector('.wb-stage');
@@ -55,7 +54,8 @@ export class Whiteboard {
       if (b.dataset.tool) { this.setTool(b.dataset.tool); }
       if (b.dataset.color) { this.color = b.dataset.color; host.querySelectorAll('.wb-c').forEach((x) => x.classList.toggle('on', x === b)); }
       if (b.dataset.act === 'undo') room.wbUndo(this.pg);
-      if (b.dataset.act === 'clear') { if (room.canModerate()) { if (confirm('Clear this page for everyone?')) room.wbClear(this.pg); } else alert('Only the host or a moderator can clear the board.'); }
+      if (b.dataset.act === 'clear' && room.canDraw() && confirm('Clear this page for everyone?')) room.wbClear(this.pg);
+      if (b.dataset.act === 'take') room.setPresenter(room.me);
       if (b.dataset.act === 'png') this.download();
     });
     host.querySelector('.wb-pages').addEventListener('click', (e) => {
@@ -64,12 +64,12 @@ export class Whiteboard {
       if (b.dataset.pg) this.setPage(b.dataset.pg);
       else if (b.dataset.act === 'prev' && i > 0) this.setPage(ids[i - 1]);
       else if (b.dataset.act === 'next' && i < ids.length - 1) this.setPage(ids[i + 1]);
-      else if (b.dataset.act === 'add') { const id = room.wbAddPage(); if (id) this.setPage(id); else alert(room.canDraw() ? 'Up to 30 pages.' : 'Drawing is limited to hosts and moderators.'); }
+      else if (b.dataset.act === 'add') { const id = room.wbAddPage(); if (id) this.setPage(id); else if (room.canDraw()) alert('Up to 30 pages.'); }
       else if (b.dataset.act === 'delpage') {
-        if (!room.canModerate()) { alert('Only the host or a moderator can delete pages.'); return; }
+        if (!room.canDraw()) return;
         if (room.wbPages.length <= 1) { alert('The board needs at least one page.'); return; }
         if (confirm('Delete this page and everything on it, for everyone?')) room.wbDeletePage(this.pg);
-      } else if (b.dataset.act === 'goto') room.wbGotoAll(this.pg);
+      }
     });
     host.querySelector('.wb-size').addEventListener('input', (e) => { this.size = +e.target.value; });
     host.querySelector('.wb-file').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) this.insertImage(f); e.target.value = ''; });
@@ -98,6 +98,7 @@ export class Whiteboard {
       const f = [...(e.dataTransfer ? e.dataTransfer.files : [])].find((x) => x.type.startsWith('image/'));
       if (f) this.insertImage(f, this.pt(e));
     });
+    if (room.wbShow.pg && room.wbPages.find((p) => p.id === room.wbShow.pg)) this.pg = room.wbShow.pg;
     this.resize(); this.updLock(); this.drawPages();
   }
   visible() { return this.host.offsetParent !== null && !this.host.hidden; }
@@ -106,21 +107,26 @@ export class Whiteboard {
     this.host.querySelectorAll('.wb-t[data-tool]').forEach((x) => x.classList.toggle('on', x.dataset.tool === t));
     this.updLock();
   }
-  setPage(id) { this.pg = id; this.sel = null; this.drawPages(); this.redraw(); }
+  setPage(id) { this.pg = id; if (this.room.canDraw()) this.room.wbGotoAll(id); // everyone follows the presenter
+    this.sel = null; this.drawPages(); this.redraw(); }
   drawPages() {
     const pages = this.room.wbPages, i = pages.findIndex((p) => p.id === this.pg);
     this.host.querySelector('.wb-pl').textContent = `Page ${i + 1} of ${pages.length}`;
     this.host.querySelector('[data-act="prev"]').disabled = i <= 0;
     this.host.querySelector('[data-act="next"]').disabled = i >= pages.length - 1;
-    this.host.querySelector('[data-act="delpage"]').hidden = !this.room.canModerate() || pages.length <= 1;
-    this.host.querySelector('.mod-wb').hidden = !this.room.canModerate();
+    this.host.querySelector('[data-act="delpage"]').hidden = pages.length <= 1;
     const counts = {};
     for (const s of this.room.wb) counts[s.pg || 'p1'] = (counts[s.pg || 'p1'] || 0) + 1;
     this.host.querySelector('.wb-tabs').innerHTML = pages.length > 1 ? pages.map((p, k) => `<button class="wb-tab${p.id === this.pg ? ' on' : ''}" data-pg="${this.esc(p.id)}" title="${this.esc(p.name)} (${counts[p.id] || 0} items)">${k + 1}</button>`).join('') : '';
   }
   updLock() {
     const can = this.room.canDraw();
-    this.lockEl.textContent = can ? '' : 'View only: the host has limited drawing to hosts and moderators';
+    const p = this.room.members.get(this.room.presenterUid());
+    this.host.classList.toggle('view', !can);
+    this.lockEl.textContent = can ? '' : 'View only. ' + (p ? p.prof.name : 'The host') + ' is presenting.';
+    this.lockEl.title = this.lockEl.textContent;
+    this.host.querySelector('.wb-take').hidden = can || !this.room.canModerate();
+    if (!can) { this.sel = null; this.drag = null; this.cur = null; const t = this.stage.querySelector('.wb-text'); if (t) t.remove(); }
     this.cv.style.cursor = !can ? 'not-allowed' : this.tool === 'select' ? 'default' : 'crosshair';
     if (this.host.querySelector('.wb-pages')) this.drawPages();
   }
@@ -226,7 +232,7 @@ export class Whiteboard {
     this.cv.addEventListener('keydown', (e) => {
       if ((e.key === 'Delete' || e.key === 'Backspace') && this.sel) {
         const s = this.room.wb.find((q) => q.id === this.sel);
-        if (s && (s.by === this.room.me || this.room.canModerate())) {
+        if (s && this.room.canDraw()) {
           this.room.wb = this.room.wb.filter((q) => q.id !== s.id);
           this.room.bcast({ t: 'wb-undo', id: s.id }); this.sel = null; this.redraw();
         }
@@ -239,8 +245,10 @@ export class Whiteboard {
     inp.className = 'wb-text'; inp.placeholder = 'Type, then Enter';
     const r = this.stage.getBoundingClientRect();
     inp.style.left = (e.clientX - r.left) + 'px'; inp.style.top = (e.clientY - r.top - 14) + 'px';
-    this.stage.appendChild(inp); inp.focus();
+    this.stage.appendChild(inp); setTimeout(() => inp.focus());
+    let over = false; // removing the box fires blur, which used to add the text a second time
     const done = (ok) => {
+      if (over) return; over = true;
       if (ok && inp.value.trim()) this.room.wbStroke({ id: randId(), pg: this.pg, tool: 'text', color: this.color, w: Math.max(14, this.size * 5), pts: [x, y], text: inp.value.slice(0, 300) });
       inp.remove(); this.redraw();
     };
@@ -249,7 +257,7 @@ export class Whiteboard {
   }
   // Shrink an image until its data URL fits one message, then place it on the current page.
   async insertImage(file, at) {
-    if (!this.room.canDraw()) { alert('Drawing is limited to hosts and moderators in this room.'); return; }
+    if (!this.room.canDraw()) return;
     if (!file || !file.type.startsWith('image/')) return;
     let src, iw, ih;
     try { ({ src, iw, ih } = await shrinkToFit(file)); } catch (e) { alert('That image could not be read.'); return; }
@@ -278,6 +286,17 @@ export class Whiteboard {
   }
 }
 
+// Long text continues on the next line instead of running off the board.
+function wrapText(c, text, max) {
+  const out = []; let line = '';
+  for (let w of text.split(/\s+/)) {
+    if (line && c.measureText(line + ' ' + w).width > max) { out.push(line); line = ''; }
+    while (c.measureText(w).width > max && w.length > 1) { let n = w.length; while (n > 1 && c.measureText(w.slice(0, n)).width > max) n--; out.push(w.slice(0, n)); w = w.slice(n); }
+    line = line ? line + ' ' + w : w;
+  }
+  if (line) out.push(line);
+  return out;
+}
 async function shrinkToFit(file) {
   const url = URL.createObjectURL(file);
   const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
@@ -314,7 +333,7 @@ export function drawStroke(c, s, onLoad) {
   if (s.tool === 'eraser') c.globalCompositeOperation = 'destination-out';
   if (s.tool === 'text') {
     c.font = `600 ${s.w}px "Instrument Sans", system-ui, sans-serif`; c.textBaseline = 'middle';
-    c.fillText(s.text || '', p[0], p[1]);
+    wrapText(c, s.text || '', Math.max(160, W - p[0] - 20)).forEach((l, i) => c.fillText(l, p[0], p[1] + i * s.w * 1.25));
   } else if (s.tool === 'rect') {
     c.strokeRect(Math.min(p[0], p[2]), Math.min(p[1], p[3]), Math.abs(p[2] - p[0]), Math.abs(p[3] - p[1]));
   } else if (s.tool === 'ellipse') {

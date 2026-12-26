@@ -64,7 +64,8 @@ function myRooms() {
   return store.u.keys('room:').map((k) => store.u.get(k)).filter((r) => r && r.state && r.state.hostUid === app.id.uid && !r.call).sort((a, b) => (b.t || 0) - (a.t || 0));
 }
 export function inviteUrl(id, name, pw, large) {
-  const base = location.href.split('#')[0];
+  // the desktop app runs from an internal address that nobody else can open
+  const base = window.vinDesktop ? 'https://vintechnologies.co.in/study-room/app/' : location.href.split('#')[0];
   return base + joinLink({ roomId: id, name, pw, large });
 }
 
@@ -229,7 +230,6 @@ export function create(v, r) {
           ${sw('chatEnabled', st.chatEnabled !== false, 'Chat', 'Students can send messages in the room.')}
           <div class="rule"><span class="swt"><b>Slow mode</b><small>Limit how often each student can post.</small></span>${segc('slowMode', st.slowMode || 0, [[0, 'Off'], [5, '5s'], [10, '10s'], [30, '30s'], [60, '60s']])}</div>
           <div class="rule"><span class="swt"><b>Screen sharing</b><small>Who can present their screen.</small></span>${segc('screenShare', st.screenShare || (isLarge ? 'hosts' : 'all'), [['all', 'Everyone'], ['hosts', 'Hosts']])}</div>
-          <div class="rule"><span class="swt"><b>Whiteboard</b><small>Who can draw on the board.</small></span>${segc('whiteboard', st.whiteboard || 'all', [['all', 'Everyone'], ['hosts', 'Hosts']])}</div>
           <div class="rule"><span class="swt"><b>Polls</b><small>Who can create polls and quizzes.</small></span>${segc('polls', st.polls || 'all', [['all', 'Everyone'], ['hosts', 'Hosts']])}</div>
         </section>
       </div>
@@ -259,7 +259,6 @@ export function create(v, r) {
     const rules = [];
     if (!val('chatEnabled')) rules.push('chat off'); else if (+val('slowMode')) rules.push('slow mode ' + val('slowMode') + ' s');
     if (val('screenShare') === 'hosts') rules.push('hosts share screen');
-    if (val('whiteboard') === 'hosts') rules.push('hosts draw');
     if (val('polls') === 'hosts') rules.push('hosts run polls');
     $('#cr-sum', v).innerHTML = [
       [large ? 'groups' : 'people', (large ? 'Large meeting' : 'Small group') + ' · up to ' + capN.value],
@@ -299,16 +298,17 @@ export function create(v, r) {
     const large = liveNow ? isLarge : val('size') === 'large';
     const lim = large ? maxLarge : maxSmall;
     const id = ex ? ex.id : C.randId(10);
-    const state = {
-      ...(ex ? ex.state : {}),
+    // only the edited fields go to a live room: saved copies of the rest would stop the session
+    const edited = {
       name, subject: val('subject').trim(), desc: val('desc').trim(),
       visibility: val('vis') || 'private', cap: Math.max(2, Math.min(lim, +capN.value || 6)), large,
       inviteOnly: !!val('inviteOnly'), chatEnabled: !!val('chatEnabled'), slowMode: +val('slowMode') || 0,
-      screenShare: val('screenShare'), whiteboard: val('whiteboard'), polls: val('polls'), hostUid: app.id.uid,
+      screenShare: val('screenShare'), whiteboard: 'hosts', polls: val('polls'),
     };
+    const state = { ...(ex ? ex.state : {}), ...edited, hostUid: app.id.uid };
     const password = ex ? ex.password || '' : String(val('pw') || '');
     store.u.set('room:' + id, { ...(ex || {}), id, state, password, t: Date.now(), created: ex ? ex.created : Date.now() });
-    if (app.room && app.room.id === id) { app.room.patch(state); toast('Room updated.', 'ok'); location.hash = '#/room/' + id; return; }
+    if (app.room && app.room.id === id) { app.room.patch(edited); toast('Room updated.', 'ok'); location.hash = '#/room/' + id; return; }
     location.hash = joinLink({ roomId: id, name: state.name, pw: password, large: state.large });
   };
   if (ex) $('#del', v).onclick = async () => {
@@ -557,9 +557,10 @@ export function settings(v) {
       <div class="two"><label class="fld"><span>Username</span><input id="t-user" value="${esc((s.turn[0] && s.turn[0].username) || '')}"></label><label class="fld"><span>Password</span><input id="t-cred" type="password" value="${esc((s.turn[0] && s.turn[0].credential) || '')}"></label></div>
     </section>
     <div class="row end"><button class="btn danger ghost" id="wipe">Clear all local data</button><button class="btn primary" id="save">Save settings</button></div></div>`;
-  let stream;
+  let stream, gone = false;
   const fill = async () => {
     const d = await Media.devices();
+    if (gone) return;
     const opt = (list, cur, def) => `<option value="">${def}</option>` + list.map((x, i) => `<option value="${esc(x.deviceId)}" ${x.deviceId === cur ? 'selected' : ''}>${esc(x.label || def + ' ' + (i + 1))}</option>`).join('');
     $('#s-mic', v).innerHTML = opt(d.mic, s.mic, 'Default microphone');
     $('#s-cam', v).innerHTML = opt(d.cam, s.cam, 'Default camera');
@@ -568,10 +569,16 @@ export function settings(v) {
   };
   fill();
   let raf, actx;
-  $('#test', v).onclick = async () => {
+  const testBtn = $('#test', v);
+  testBtn.onclick = async () => {
     try {
       stream && stream.getTracks().forEach((t) => t.stop());
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: $('#s-mic', v).value || undefined }, video: { deviceId: $('#s-cam', v).value || undefined } });
+      stream = null;
+      if (testBtn.dataset.on) { testBtn.dataset.on = ''; testBtn.textContent = 'Test camera and mic'; $('#pv', v).srcObject = null; return; }
+      testBtn.disabled = true;
+      const got = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: $('#s-mic', v).value || undefined }, video: { deviceId: $('#s-cam', v).value || undefined } });
+      if (gone) { got.getTracks().forEach((t) => t.stop()); return; } // left Settings meanwhile
+      stream = got; testBtn.dataset.on = '1'; testBtn.textContent = 'Stop test';
       $('#pv', v).srcObject = stream; fill();
       actx = actx || new AudioContext();
       const an = actx.createAnalyser(); actx.createMediaStreamSource(stream).connect(an);
@@ -579,6 +586,7 @@ export function settings(v) {
       const tick = () => { an.getByteTimeDomainData(buf); let m = 0; for (const b of buf) m = Math.max(m, Math.abs(b - 128)); const el = $('#lvl', v); if (!el) return; el.style.width = Math.min(100, m * 1.6) + '%'; raf = requestAnimationFrame(tick); };
       tick();
     } catch (e) { toast('Could not open camera/mic: ' + (e.name || e), 'bad'); }
+    finally { testBtn.disabled = false; }
   };
   $('#tspk', v).onclick = async () => {
     const a = new Audio('data:audio/wav;base64,' + testTone());
@@ -601,7 +609,8 @@ export function settings(v) {
     if (n.notifyDesktop && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
     if (desk) desk.setSettings({ autoStart: $('#s-auto', v).checked, closeToTray: $('#s-tray', v).checked });
     if (app.media) { Object.assign(app.media.s, n); app.media.applyProfile(); }
-    if (app.room) { Object.assign(app.room.s, n); app.room.setSpeaker(n.speaker); app.room.applyBitrate(); }
+    if (app.media && n.audioOnly) app.media.setCam(false);
+    if (app.room) { if (!!app.room.s.audioOnly !== n.audioOnly) app.room.bcast({ t: 'prefs', noVideo: n.audioOnly }); Object.assign(app.room.s, n); app.room.setSpeaker(n.speaker); app.room.applyBitrate(); }
     toast('Settings saved.', 'ok');
   };
   $('#wipe', v).onclick = async () => {
@@ -609,7 +618,7 @@ export function settings(v) {
     Object.keys(localStorage).filter((k) => k.startsWith('vsr:')).forEach((k) => localStorage.removeItem(k));
     sessionStorage.clear(); location.reload();
   };
-  return () => { cancelAnimationFrame(raf); stream && stream.getTracks().forEach((t) => t.stop()); actx && actx.close(); };
+  return () => { gone = true; cancelAnimationFrame(raf); stream && stream.getTracks().forEach((t) => t.stop()); actx && actx.close(); };
 }
 function testTone() {
   const sr = 8000, n = sr * 0.6, buf = new DataView(new ArrayBuffer(44 + n));

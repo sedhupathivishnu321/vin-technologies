@@ -7,7 +7,7 @@
 //  - each viewer receives only what it shows: the presenter (screen / spotlight), the voices of
 //    allowed speakers, and the 4-8 cameras the viewer picked (auto-filled with speakers);
 //  - only the host, moderators and people the host allowed can speak or present.
-import { Room } from './room.js';
+import { Room, syncSender } from './room.js';
 import { TreePlanner, COST, FANOUT, BITRATE } from './tree.js';
 import * as C from './crypto.js';
 import * as store from './store.js';
@@ -15,6 +15,11 @@ import * as store from './store.js';
 const KINDS = ['v', 'h', 's', 'a'];
 // Priority when upload is short: voice > presenter screen > spotlight > camera tiles.
 const PRIO = { a: 3, s: 2, h: 1, v: 0 };
+// Not worth repairing when lost.
+const EPHEMERAL = ['react', 'typing'];
+// Only the newest one per object counts.
+const LATEST = ['vote', 'wb-move', 'rec', 'wb-pages', 'wb-goto', 'wb-open', 'prefs'];
+const objId = (m) => m.id || (m.s && m.s.id) || (m.msg && m.msg.id) || (m.poll && m.poll.id) || (m.f && m.f.id) || '';
 const MOBILE = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
 
 export class HybridRoom extends Room {
@@ -32,6 +37,7 @@ export class HybridRoom extends Room {
     this.localMuted = new Set();
     this.suspect = new Map(); // uid -> until: relays that stopped answering
     this.orphanLog = new Map(); // parent uid -> [timestamps of orphan reports]
+    this.qe = C.randId().slice(0, 8); this.q = 0; this.sentLog = []; // numbered broadcasts, see "repair" below
   }
   get large() { return !!this.state.large; }
   get beatMs() { return this.large ? 20000 : 12000; }
@@ -55,17 +61,95 @@ export class HybridRoom extends Room {
   }
 
   // ------------------------------------------------------------------ control plane over the bus
-  bcast(obj) { if (!this.large) return super.bcast(obj); if (this.phase === 'in') this.send({ t: 'c', m: obj }); }
+  bcast(obj) {
+    if (!this.large) return super.bcast(obj);
+    if (this.phase !== 'in') return;
+    if (EPHEMERAL.includes(obj.t)) { this.send({ t: 'c', m: obj }); return; }
+    const q = ++this.q, now = Date.now();
+    this.sentLog.push({ q, at: now, m: obj });
+    while (this.sentLog.length > 300 || (this.sentLog[0] && now - this.sentLog[0].at > 180000)) this.sentLog.shift();
+    this.send({ t: 'c', m: obj, q, e: this.qe });
+    clearTimeout(this.qT);
+    if (obj.t === 'end' || obj.t === 'bye') { this.send({ t: 'c', m: obj, q, e: this.qe }); return; } // no time left for a repair
+    this.qT = setTimeout(() => { if (this.phase === 'in') this.send({ t: 'q', q: this.q, e: this.qe }); }, 2000);
+  }
+
+  // ------------------------------------------------------------------ repair of lost messages
+  // The brokers deliver "at most once". Every broadcast is numbered; the latest number is
+  // repeated 2 s later and in each beat, so a receiver sees gaps and asks the sender again.
+  rxOf(uid, q, e, isMsg) {
+    const m = this.members.get(uid); if (!m || uid === this.me) return null;
+    if (!m.rx || m.rx.e !== e) {
+      const fresh = !!m.rx || (m.joinedAt || 0) > (this.joinedAt || 0); // I was here from their first message on
+      m.rx = { e, base: fresh ? 0 : q - (isMsg ? 1 : 0), max: 0, got: new Set(), tries: new Map() };
+    }
+    const x = m.rx;
+    x.max = Math.max(x.max, q);
+    if (x.max - x.base > 150) x.base = x.max - 150;
+    return x;
+  }
+  // false = already handled
+  rxMsg(uid, b) {
+    if (!Number.isSafeInteger(b.q) || b.q < 1) return true;
+    const x = this.rxOf(uid, b.q, b.e, true); if (!x) return true;
+    const dup = b.q <= x.base || x.got.has(b.q);
+    if (b.q > x.base) x.got.add(b.q);
+    this.rxSettle(uid, x);
+    return !dup || !!b.r;
+  }
+  rxLatest(uid, b) {
+    if (!Number.isSafeInteger(b.q) || b.q < 0) return;
+    const x = this.rxOf(uid, b.q, b.e, false); if (x) this.rxSettle(uid, x);
+  }
+  rxSettle(uid, x) {
+    while (x.got.has(x.base + 1)) { x.base++; x.got.delete(x.base); x.tries.delete(x.base); }
+    // wait a moment first: the message may only be late, not lost
+    if (x.max > x.base && !x.timer) x.timer = setTimeout(() => { x.timer = null; this.rxAsk(uid, x); }, 900 + Math.random() * 500);
+  }
+  rxAsk(uid, x) {
+    const m = this.members.get(uid);
+    if (this.phase !== 'in' || !m || m.rx !== x) return;
+    const ask = [];
+    for (let q = x.base + 1; q <= x.max && ask.length < 40; q++) {
+      if (x.got.has(q)) continue;
+      const n = (x.tries.get(q) || 0) + 1;
+      if (n > 6) x.got.add(q); else { x.tries.set(q, n); ask.push(q); }
+    }
+    if (ask.length) this.send({ t: 'c-req', q: ask, e: x.e }, uid);
+    while (x.got.has(x.base + 1)) { x.base++; x.got.delete(x.base); x.tries.delete(x.base); }
+    if (x.max > x.base) x.timer = setTimeout(() => { x.timer = null; this.rxAsk(uid, x); }, 3000);
+  }
+  onResend(from, b) {
+    if (b.e !== this.qe || !Array.isArray(b.q)) return;
+    const extra = new Set();
+    for (const q of b.q.slice(0, 40)) {
+      const i = this.sentLog.findIndex((x) => x.q === q);
+      let m = null;
+      if (i >= 0) {
+        m = this.sentLog[i].m;
+        const later = this.sentLog.slice(i + 1), id = objId(m);
+        // never let an old value overwrite a newer one: settings are resent as they are now
+        if (m.t === 'state') m = { t: 'state', patch: Object.fromEntries(Object.keys(m.patch).map((k) => [k, this.state[k]])) };
+        else if (m.t === 'me') m = this.meMsg();
+        else if (LATEST.includes(m.t) && later.some((y) => y.m.t === m.t && (m.t === 'rec' || objId(y.m) === id))) m = null;
+        else if (m.t.startsWith('wb') && later.some((y) => y.m.t === 'wb-clear')) m = null;
+        else if (id) for (const y of later) if (objId(y.m) === id) extra.add(y); // e.g. the "delete" that followed
+      }
+      this.send({ t: 'c', m, q, e: this.qe, r: 1 }, from);
+    }
+    for (const y of extra) if (!b.q.includes(y.q)) this.send({ t: 'c', m: y.m, q: y.q, e: this.qe, r: 1 }, from);
+  }
   ctl(uid, obj) { if (!this.large) return super.ctl(uid, obj); this.send({ t: 'c', m: obj }, uid); }
   connect(uid) { if (!this.large) return super.connect(uid); }
   memberSummary(m) {
     if (!this.large) return super.memberSummary(m);
-    return { uid: m.uid, prof: { name: m.prof.name, course: m.prof.course || '' }, joinedAt: m.joinedAt, st: stOf(m) };
+    const rx = m.uid === this.me ? [this.qe, this.q] : m.rx ? [m.rx.e, m.rx.max] : null;
+    return { uid: m.uid, prof: { name: m.prof.name, course: m.prof.course || '' }, joinedAt: m.joinedAt, st: stOf(m), rx };
   }
   beatExtra() {
     if (!this.large) return {};
     const m = this.members.get(this.me) || {};
-    const x = { st: { ...stOf(m), mic: this.media.micOn, cam: this.media.camOn, screen: !!this.media.screen, sa: !!this.media.screenAudio }, free: this.free(), freeP: Math.round((this.free() + this.preemptable('s')) * 100) / 100, prof: { name: this.prof().name, course: this.prof().course } };
+    const x = { st: { ...stOf(m), mic: this.media.micOn, cam: this.media.camOn, screen: !!this.media.screen, sa: !!this.media.screenAudio }, free: this.free(), freeP: Math.round((this.free() + this.preemptable('s')) * 100) / 100, freeH: Math.round((this.free() + this.preemptable('h')) * 100) / 100, prof: { name: this.prof().name, course: this.prof().course }, q: this.q, e: this.qe };
     if (this.actingHost() === this.me) x.ids = [...this.members.keys()];
     return x;
   }
@@ -76,16 +160,22 @@ export class HybridRoom extends Room {
     let m = this.members.get(from);
     if (!m && this.knownIds.has(from)) m = this.addMember(from, b.prof, b.joinedAt);
     if (!m) return super.onBeat(from, b);
-    m.lastBeat = Date.now(); m.free = b.free || 0; m.freeP = b.freeP == null ? m.free : b.freeP;
+    m.lastBeat = Date.now(); m.free = b.free || 0; m.freeP = b.freeP == null ? m.free : b.freeP; m.freeH = b.freeH == null ? m.free : b.freeH;
     if (b.st) Object.assign(m, b.st);
+    this.rxLatest(from, b);
     this.scheduleReconcile();
   }
   onAdmit(from, b) {
     super.onAdmit(from, b);
     if (!this.large) return;
-    for (const x of b.members || []) { const m = this.members.get(x.uid); if (m && x.st) Object.assign(m, x.st); }
-    const ah = this.actingHost();
-    if (ah && ah !== this.me) this.ctl(ah, { t: 'sync-req' });
+    for (const x of b.members || []) { const m = this.members.get(x.uid); if (m && x.st) Object.assign(m, x.st); if (m && !m.rx && Array.isArray(x.rx) && x.uid !== this.me && Number.isSafeInteger(x.rx[1])) m.rx = { e: x.rx[0], base: x.rx[1], max: x.rx[1], got: new Set(), tries: new Map() }; }
+    const askSync = (n) => {
+      if (this.synced || this.phase !== 'in' || n > 5) return;
+      const ah = this.actingHost();
+      if (ah && ah !== this.me) this.ctl(ah, { t: 'sync-req' });
+      setTimeout(() => askSync(n + 1), 5000);
+    };
+    askSync(0);
     this.scheduleReconcile();
   }
   syncMsg() {
@@ -114,10 +204,12 @@ export class HybridRoom extends Room {
   silentFor(uid) { const m = this.members.get(uid); return m ? Date.now() - Math.max(m.lastSig || 0, m.lastBeat || 0, m.joinedAt || 0) : Infinity; }
   onSig(from, b) {
     this.heard(from);
-    if (b.t === 'c') { if (this.members.has(from) && b.m && typeof b.m === 'object') this.onCtl(from, b.m); return; }
+    if (b.t === 'c') { if (!this.members.has(from) || (this.phase === 'in' && !this.rxMsg(from, b))) return; if (b.m && typeof b.m === 'object') this.onCtl(from, b.m); return; }
     if (!this.large || this.phase !== 'in' || !this.members.has(from)) return;
     if (this.state.bans.includes(from)) return;
     switch (b.t) {
+      case 'q': return this.rxLatest(from, b);
+      case 'c-req': return this.onResend(from, b);
       case 'sub': return this.onSub(from, b.tree);
       case 'unsub': return this.onUnsub(from, b.tree);
       case 'orphan': return this.onOrphan(from, b.tree, b.pre ? null : b.par, b.pre ? b.par : null);
@@ -173,7 +265,9 @@ export class HybridRoom extends Room {
     const out = [...this.watch].filter(has).slice(0, n);
     if (out.length < n) {
       const rank = (u) => (this.role(u) === 'host' ? 0 : this.role(u) === 'mod' ? 1 : this.isSpeaker(u) ? 2 : 3);
-      const auto = [...this.members.keys()].filter((u) => has(u) && !out.includes(u) && rank(u) < 3).sort((a, b) => rank(a) - rank(b));
+      // fill empty tiles with every camera that is on: speakers first, then by join order
+      const auto = [...this.members.keys()].filter((u) => has(u) && !out.includes(u))
+        .sort((a, b) => rank(a) - rank(b) || (this.members.get(a).joinedAt || 0) - (this.members.get(b).joinedAt || 0));
       out.push(...auto.slice(0, n - out.length));
     }
     return out;
@@ -231,7 +325,8 @@ export class HybridRoom extends Room {
         const m = this.members.get(u);
         if (!m) return 0;
         if (m.free == null) return 2;
-        return kind === 's' || kind === 'a' ? (m.freeP ?? m.free) : m.free;
+        // camera tiles give way to a spotlight at relays too, not only at the source
+        return kind === 's' || kind === 'a' ? (m.freeP ?? m.free) : kind === 'h' ? (m.freeH ?? m.free) : m.free;
       });
       this.planners.set(tree, P);
     }
@@ -266,8 +361,8 @@ export class HybridRoom extends Room {
     let par = P.pick(v, exclude);
     let displaced = null;
     if (!par) {
-      const ins = P.insertion(v);
-      if (ins && !exclude.has(ins.parent)) { par = ins.parent; displaced = ins.displaced; }
+      const ins = P.insertion(v, exclude);
+      if (ins) { par = ins.parent; displaced = ins.displaced; }
     }
     if (!par) {
       if (!P.waiting.includes(v)) P.waiting.push(v);
@@ -277,9 +372,9 @@ export class HybridRoom extends Room {
     P.reserve(par);
     const k = tree + '|' + v;
     const done = (ok) => this.feedResult(tree, v, par, ok, exclude, displaced);
-    if (par === this.me) { done(this.feed(tree, v)); return; }
+    if (par === this.me) { done(this.feed(tree, v, displaced)); return; }
     this.pendingFeeds.set(k, { par, done, timer: setTimeout(() => { if (this.silentFor(par) > 9000) this.markSuspect(par); done(false); }, 7000) });
-    this.send({ t: 'feed', tree, child: v }, par);
+    this.send({ t: 'feed', tree, child: v, drop: displaced || undefined }, par);
   }
   feedResult(tree, v, par, ok, exclude, displaced) {
     const k = tree + '|' + v;
@@ -355,10 +450,11 @@ export class HybridRoom extends Room {
   // ------------------------------------------------------------------ relay side
   // The coordinator asks me to forward `tree` to `child`.
   onFeed(from, b) {
-    const ok = from === b.tree.split(':')[0] && this.feed(b.tree, b.child);
+    const ok = from === b.tree.split(':')[0] && this.feed(b.tree, b.child, b.drop);
     this.send({ t: 'feed-res', tree: b.tree, child: b.child, ok }, from);
   }
-  feed(tree, child) {
+  // `drop`: the child whose slot is taken over. A full relay could never add first and drop later.
+  feed(tree, child, drop) {
     const [src, kind] = tree.split(':');
     if (!this.members.has(child) || child === this.me || this.state.bans.includes(child)) return false;
     const mine = src === this.me;
@@ -366,6 +462,7 @@ export class HybridRoom extends Room {
     const budget = this.relayCap() + (mine ? 4 : 0);
     const key = edgeKey(tree, this.me, child);
     const existing = this.edges.get(key);
+    if (!existing && drop && drop !== child) this.closeEdge(edgeKey(tree, this.me, drop));
     if (!existing && this.usage() + COST[kind] > budget + 1e-9) {
       if (!this.makeRoom(kind, this.usage() + COST[kind] - budget)) return false;
     }
@@ -427,8 +524,7 @@ export class HybridRoom extends Room {
       e.file.binaryType = 'arraybuffer'; e.file.bufferedAmountLowThreshold = 1 << 18;
     } else {
       const tr = pc.addTransceiver(kind === 'a' ? 'audio' : 'video', { direction: 'sendonly' });
-      const t = this.treeTrack(tree);
-      if (t) await tr.sender.replaceTrack(t);
+      await syncSender(tr.sender, () => this.treeTrack(tree));
       if (kind !== 'a') try { tr.sender.track && (tr.sender.track.contentHint = kind === 's' ? 'detail' : 'motion'); } catch (err) {}
     }
     const offer = await pc.createOffer();
@@ -541,8 +637,8 @@ export class HybridRoom extends Room {
     if (!this.large) return super.updateSenders();
     for (const e of this.edges.values()) {
       if (e.dir !== 'down' || e.kind === 'f' || e.tree.split(':')[0] !== this.me) continue;
-      const s = e.pc.getSenders()[0]; const want = this.treeTrack(e.tree);
-      if (s && s.track !== want) { try { await s.replaceTrack(want); } catch (err) {} }
+      const s = e.pc.getSenders()[0];
+      if (s) await syncSender(s, () => this.treeTrack(e.tree));
     }
     this.applyBitrate();
   }
@@ -564,6 +660,7 @@ export class HybridRoom extends Room {
     el.play().catch(() => this.emit('autoplay-blocked'));
     this.applyAudioRules();
   }
+  resumeAudio() { super.resumeAudio(); for (const el of this.audioEls.values()) el.play().catch(() => {}); }
   detachAudioSrc(src) { const el = this.audioEls.get(src); if (el) { el.srcObject = null; el.remove(); this.audioEls.delete(src); } }
   applyAudioRules() {
     if (!this.large) return super.applyAudioRules();
@@ -628,7 +725,7 @@ export class HybridRoom extends Room {
     if (!f || f.blob || f.progress != null) return;
     const src = f.holders.find((u) => u !== this.me && this.members.has(u));
     if (!src) { this.emit('toast', 'Nobody who has this file is in the room right now.'); return; }
-    f.progress = 0; f.parts = []; f.got = 0;
+    f.progress = 0; f.parts = []; f.got = 0; f.last = Date.now();
     this.send({ t: 'file-link', id }, src);
     this.emit('files');
   }
@@ -661,11 +758,11 @@ export class HybridRoom extends Room {
   }
   setSpotlight(uid) { this.patch({ spotlight: uid || '' }); }
 
-  async leave(quiet, reason) {
-    clearInterval(this.subTimer); clearTimeout(this.recT);
+  async _leave(quiet, reason) {
+    clearInterval(this.subTimer); clearTimeout(this.recT); clearTimeout(this.qT);
     for (const k of [...this.edges.keys()]) this.closeEdge(k);
     for (const src of [...this.audioEls.keys()]) this.detachAudioSrc(src);
-    return super.leave(quiet, reason);
+    return super._leave(quiet, reason);
   }
 }
 

@@ -10,11 +10,39 @@
 <meta name="theme-color" content="#002670">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="/assets/fonts/material-symbols-outlined-subset.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=7">
+<link rel="preload" href="/assets/fonts/material-symbols-outlined-subset.woff2?v=2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css?v=11">
+<script>
+  // Icons are letters of an icon font. Until it has arrived they stay invisible (instead of showing
+  // cut-off words such as "mi" next to the labels); a failed download is tried again.
+  (function(){
+    var d=document.documentElement,n=0;
+    function ok(){d.classList.add('icons')}
+    function late(){d.classList.add('icons-late');if(++n>6)return;setTimeout(function(){var f=new FontFace('Material Symbols Outlined','url(/assets/fonts/material-symbols-outlined-subset.woff2?v=2&r='+n+')',{weight:'300 600'});f.load().then(function(x){document.fonts.add(x);ok()},late)},1200*n)}
+    if(!document.fonts||!window.FontFace){ok();return}
+    document.fonts.load('20px "Material Symbols Outlined"','mic').then(function(f){f.length?ok():late()},late);
+    setTimeout(function(){if(!d.classList.contains('icons'))d.classList.add('icons-late')},3000);
+  })();
+</script>
 <script>
   // apply the saved theme before first paint
   (function(){try{var s=JSON.parse(localStorage.getItem('vsr:session')||sessionStorage.getItem('vsr:session')||'null');var t='auto';if(s){var x=JSON.parse(localStorage.getItem('vsr:'+s.uid+':settings')||'{}');t=x.theme||'auto'}var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})();
+</script>
+<script>
+  // Phone layout. Phones in Chrome's "Desktop site" mode lay the page out ~980 px wide, so the
+  // phone CSS never applies; detect a touch phone there, zoom to the real width and force it.
+  (function(){
+    var d=document.documentElement;
+    function fit(){
+      var coarse=matchMedia('(pointer: coarse)').matches;
+      var real=Math.min(screen.width,screen.height)>0?(innerWidth>innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height)):innerWidth;
+      d.style.zoom='';d.classList.remove('dz');d.style.removeProperty('--z');
+      if(coarse&&Math.min(screen.width,screen.height)<700&&innerWidth>real*1.25){
+        var z=innerWidth/real; d.style.zoom=z; d.style.setProperty('--z',z); d.classList.add('dz','m');
+      } else d.classList.toggle('m', innerWidth<=900);
+    }
+    fit(); addEventListener('resize',function(){clearTimeout(fit.t);fit.t=setTimeout(fit,150)});
+  })();
 </script>
 </head>
 <body>
@@ -22,6 +50,14 @@
 <div id="toasts" aria-live="polite"></div>
 <div id="modal-root"></div>
 <noscript><p style="padding:24px">Study Room needs JavaScript.</p></noscript>
+<script>
+  // If a script fails to download (weak network), say so instead of showing the spinner for ever.
+  (function(){
+    function stuck(){var a=document.getElementById('app');if(a&&a.classList.contains('booting'))a.innerHTML='<div class="boot"><p>Study Room could not load completely. Check your internet connection.</p><button class="btn primary" onclick="location.reload()">Try again</button></div>'}
+    addEventListener('error',function(e){if(e.target&&e.target.tagName==='SCRIPT')stuck()},true);
+    setTimeout(stuck,20000);
+  })();
+</script>
 <script type="module" src="js/main.js"></script>
 <script nomodule>document.getElementById('app').innerHTML='<p style="padding:24px">Please open Study Room in a recent version of Chrome, Edge, Firefox or Safari.</p>'</script>
 </body>

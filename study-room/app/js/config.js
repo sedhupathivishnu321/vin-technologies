@@ -53,7 +53,7 @@ export const UPDATE_URL = 'https://vintechnologies.co.in/study-room/desktop/vers
 // YouTube live. The client ID identifies this website to Google when a host signs in with a YouTube
 // channel (it is public by design). Create it in Google Cloud Console, see README "YouTube sign-in".
 // While it is empty, hosts can still go live with a stream key.
-export const YT_CLIENT_ID = '';
+export const YT_CLIENT_ID = '597643431697-a6rau2krf8p88cq0v0tuqqnq95u9hap9.apps.googleusercontent.com';
 // Automated tests may send the broadcast to a local server instead of YouTube.
 const ti = testNs ? new URLSearchParams(location.search).get('ingest') || '' : '';
 export const TEST_INGEST = /^http:\/\/127\.0\.0\.1:\d+\//.test(ti) ? ti : '';

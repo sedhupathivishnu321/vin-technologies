@@ -229,15 +229,17 @@ async function setup(app, room) {
     <div class="tabs" role="tablist"><button type="button" role="tab" data-m="account">YouTube channel</button><button type="button" role="tab" data-m="key">Stream key</button></div>
     <div class="col">
       <div data-p="account" class="col">
-        <p id="yl-who"></p>
+        ${can ? `<p id="yl-who"></p>
         <div class="row"><button type="button" class="btn" id="yl-in">Sign in with Google</button></div>
         <label class="fld"><span>Title on YouTube</span><input id="yl-title" maxlength="100" value="${esc(room.state.name)}"></label>
-        <label class="fld"><span>Who can watch</span><select id="yl-priv"><option value="unlisted">Unlisted: anyone with the link</option><option value="public">Public: everyone</option><option value="private">Private: only you</option></select></label>
-        ${can || window.vinDesktop ? '' : `<details id="yl-own"><summary>Site owner: set up sign-in</summary><label class="fld"><span>Google client ID</span><input id="yl-cid" placeholder="1234-abc.apps.googleusercontent.com" autocomplete="off" spellcheck="false"></label></details>`}
+        <label class="fld"><span>Who can watch</span><select id="yl-priv"><option value="unlisted">Unlisted: anyone with the link</option><option value="public">Public: everyone</option><option value="private">Private: only you</option></select></label>` : `<p id="yl-who"><b>You can go live right now with a stream key.</b> Signing in with your channel is not switched on yet.</p>
+        <div class="row wrap"><button type="button" class="btn primary" id="yl-usekey">Use a stream key</button></div>
+        ${window.vinDesktop ? '' : '<p class="fine">Do you own this website? <a href="#/youtube-setup" data-close>Set up sign-in</a> with a step-by-step guide. Your call keeps running.</p>'}`}
       </div>
       <div data-p="key" class="col">
+        <ol class="ys-do"><li><a href="https://studio.youtube.com" target="_blank" rel="noopener">Open YouTube Studio</a>, then <b>Create</b> → <b>Go live</b> → <b>Stream</b>.</li>${native() ? '<li>Copy the <b>stream key</b>.</li>' : '<li>Make a <b>new stream key</b> and choose the type <b>HLS</b>.</li><li>Copy the key.</li>'}<li>Paste it here:</li></ol>
         <label class="fld"><span>Stream key</span><input id="yl-key" type="password" autocomplete="off" spellcheck="false" value="${esc(saved)}"></label>
-        <p class="fine">${native() ? 'Copy it from YouTube Studio → Create → Go live → Stream.' : 'In YouTube Studio → Create → Go live → Stream, make a <b>new stream key</b> and choose the streaming protocol <b>HLS</b>. Keys of the usual type (RTMP) do not work from a web page; use the desktop app for those.'}</p>
+        ${native() ? '' : '<p class="fine">Keys of the usual type (RTMP) do not work from a web page. Use the Study Room desktop app for those.</p>'}
         <label class="chk"><input type="checkbox" id="yl-rem" ${saved ? 'checked' : ''}> Remember the key on this device</label>
         <p class="fine">Anyone who has this key can stream to your channel. It is sent only to YouTube.</p>
       </div>
@@ -252,16 +254,18 @@ async function setup(app, room) {
         $$('[data-m]', el).forEach((b) => { b.classList.toggle('on', b.dataset.m === mode); b.setAttribute('aria-selected', b.dataset.m === mode); });
         $$('[data-p]', el).forEach((p) => { p.hidden = p.dataset.p !== mode; });
         const ch = yt.signedIn();
-        $('#yl-who', el).innerHTML = ch ? `Signed in as <b>${esc(ch.name)}</b>` : can || $('#yl-cid', el) ? 'Sign in with the Google account of your YouTube channel. Study Room creates the broadcast for you.' : 'YouTube sign-in is not set up in this app yet. Use a stream key for now.';
-        $('#yl-in', el).textContent = ch ? 'Use another account' : 'Sign in with Google';
-        $('#yl-in', el).disabled = busy || (!can && !$('#yl-cid', el));
+        if (can) {
+          $('#yl-who', el).innerHTML = ch ? `Signed in as <b>${esc(ch.name)}</b>` : 'Sign in with the Google account of your YouTube channel. Study Room creates the broadcast for you.';
+          $('#yl-in', el).textContent = ch ? 'Use another account' : 'Sign in with Google';
+          $('#yl-in', el).disabled = busy;
+        }
+        $('#yl-go', el).hidden = !can && mode === 'account';
         $('#yl-go', el).disabled = busy || (mode === 'account' && !ch);
         $('#yl-go', el).textContent = busy ? 'Starting…' : 'Go live';
       };
       $$('[data-m]', el).forEach((b) => { b.onclick = () => { mode = b.dataset.m; err(''); draw(); }; });
-      $('#yl-in', el).onclick = async () => {
-        const c = $('#yl-cid', el);
-        if (c) { const id = c.value.trim(); if (!yt.validClientId(id)) { $('#yl-own', el).open = true; err('YouTube sign-in is not set up on this site yet. The site owner has to add its Google client ID once. Use a stream key for now.'); return; } yt.setClientId(id); }
+      const uk = $('#yl-usekey', el); if (uk) uk.onclick = () => { mode = 'key'; draw(); $('#yl-key', el).focus(); };
+      if (can) $('#yl-in', el).onclick = async () => {
         err(''); if (yt.signedIn()) yt.signOut();
         busy = true; draw(); $('#yl-go', el).textContent = 'Go live';
         try { await yt.signIn(); } catch (e) { err(e.message || String(e)); }

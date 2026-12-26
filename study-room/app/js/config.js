@@ -35,6 +35,7 @@ export const DEFAULT_POLICY = {
   allowScreenShare: true,
   wordFilter: [],
   announcement: '',
+  ytClientId: '',    // Google client ID for YouTube sign-in (set by the setup assistant)
   banned: [],        // uids that may not use the network
   suspended: {},     // uid -> until (ms epoch)
   verifiedHosts: [],

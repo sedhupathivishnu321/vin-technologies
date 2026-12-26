@@ -6,6 +6,7 @@ import { $, $$, esc, ic, avatar, toast, modal, notify, beep, shrinkImage, downlo
 import * as views from './views.js';
 import * as roomview from './roomview.js';
 import * as admin from './admin.js';
+import { ytSetup } from './ytsetup.js';
 
 export const app = { id: null, profile: null, net: null, room: null, media: null, cleanup: null, version: APP_VERSION };
 window.__vsr = app; // handy for debugging / e2e tests
@@ -236,7 +237,7 @@ async function render() {
   const map = {
     '': views.dashboard, explore: views.explore, create: views.create, messages: views.messages, notifications: views.notifications,
     profile: views.profile, user: views.userProfile, settings: views.settings, search: views.search,
-    join: roomview.prejoin, room: roomview.roomPage, host: roomview.hostDashboard, mod: roomview.modDashboard, admin: admin.adminPage,
+    join: roomview.prejoin, room: roomview.roomPage, host: roomview.hostDashboard, mod: roomview.modDashboard, admin: admin.adminPage, 'youtube-setup': ytSetup,
   };
   const fn = map[r.parts[0] || ''] || views.dashboard;
   v.innerHTML = '';

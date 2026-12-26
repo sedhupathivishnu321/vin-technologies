@@ -69,6 +69,21 @@ async function publishPolicy(p) {
   return signed;
 }
 
+export const hasAdminKey = () => !!keyFromSession();
+async function readKey(file) {
+  let k; try { k = JSON.parse(await file.text()); } catch (e) { k = {}; }
+  if (k.kind !== 'vin-study-room-admin' || !k.signPriv) throw new Error('That is not a Study Room admin key file. Its name is study-room-admin-key.json.');
+  if (k.signPub !== ADMIN_SIGN_PUB) throw new Error('This key does not match the admin key configured for this site.');
+  return k;
+}
+// Switches YouTube sign-in on for everyone (used by the setup assistant). Other settings stay as they are.
+export async function publishYtClient(id, file) {
+  if (file) { adminKey = await readKey(file); sessionStorage.setItem('vsr:adminkey', JSON.stringify(adminKey)); }
+  if (!keyFromSession()) throw new Error('Choose the admin key file first.');
+  if (!app.net.bus.online()) throw new Error('You are offline. Check your internet connection and try again.');
+  if (!(await publishPolicy({ ...DEFAULT_POLICY, ...app.net.policy, ytClientId: id }))) throw new Error('Signing failed.');
+}
+
 export function adminPage(v) {
   const configured = !/^B[\w-]{80,}$/.test(ADMIN_SIGN_PUB) ? false : true;
   if (!keyFromSession()) return lockScreen(v, configured);
@@ -136,6 +151,7 @@ export function adminPage(v) {
         <section class="card form"><h2>Content</h2>
         <label class="fld"><span>Blocked words (comma separated, masked with *** in chat)</span><textarea data-p="wordFilter" rows="2">${esc(pol.wordFilter.join(', '))}</textarea></label>
         <label class="fld"><span>Announcement banner shown to every student (empty for none)</span><input data-p="announcement" maxlength="200" value="${esc(pol.announcement)}"></label></section>
+        <section class="card"><h2>YouTube channel sign-in</h2><p class="muted">${pol.ytClientId ? 'Switched on for everyone.' : 'Lets hosts go live by signing in with their channel instead of a stream key.'}</p><a class="btn" href="#/youtube-setup">${pol.ytClientId ? 'Change it' : 'Start the guided setup'}</a></section>
         <section class="card"><h2>Storage and recordings</h2><p class="muted">Study Room has no server storage. Files move directly between participants and recordings are saved on the recording host's computer, so there is nothing to clean up centrally. Use the switches above to turn file sharing or recording off for everyone, and the size limit to cap transfers.</p></section>
         <p class="fine">Changes apply after <b>Sign and publish policy</b>. For durability also download <b>policy.json</b> and commit it to <code>study-room/app/policy.json</code> on the website.</p>`;
       el.addEventListener('change', (e) => {
@@ -223,12 +239,10 @@ function lockScreen(v, configured) {
   $('#ak', v).onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
     try {
-      const k = JSON.parse(await f.text());
-      if (k.kind !== 'vin-study-room-admin' || !k.signPriv) throw new Error('not an admin key');
-      if (k.signPub !== ADMIN_SIGN_PUB) { $('#ake', v).textContent = 'This key does not match the admin key configured for this site.'; return; }
+      const k = await readKey(f);
       sessionStorage.setItem('vsr:adminkey', JSON.stringify(k)); adminKey = k;
       location.reload();
-    } catch (err) { $('#ake', v).textContent = 'That is not a Study Room admin key file.'; }
+    } catch (err) { $('#ake', v).textContent = err.message; }
   };
   $('#gen', v).onclick = async () => {
     const k = await C.newAdminKeys();

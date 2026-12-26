@@ -5,17 +5,19 @@ import { YT_CLIENT_ID } from './config.js';
 
 const API = 'https://www.googleapis.com/youtube/v3/';
 const SCOPE = 'https://www.googleapis.com/auth/youtube';
-let token = '', expires = 0, channel = null;
+let lastWin = null, token = '', expires = 0, channel = null;
 
 export const validClientId = (s) => /^[\w-]{10,120}\.apps\.googleusercontent\.com$/.test(s || '');
-export const clientId = () => YT_CLIENT_ID || store.get('ytClientId', '');
+// from the site itself, else from the signed site policy, else tried out in this browser only
+export const siteClientId = () => { const p = store.get('policy', {}).ytClientId; return YT_CLIENT_ID || (validClientId(p) ? p : ''); };
+export const clientId = () => siteClientId() || store.get('ytClientId', '');
 export const setClientId = (s) => store.set('ytClientId', s);
 export const signedIn = () => (token && Date.now() < expires ? channel : null);
 // The desktop app has its own client (a different type at Google) built in.
 export async function canSignIn() { return window.vinDesktop && window.vinDesktop.ytSignIn ? !!(await window.vinDesktop.ytReady()) : validClientId(clientId()); }
 
-export async function signIn() {
-  const r = window.vinDesktop && window.vinDesktop.ytSignIn ? await window.vinDesktop.ytSignIn() : await popup();
+export async function signIn(id = clientId()) {
+  const r = window.vinDesktop && window.vinDesktop.ytSignIn ? await window.vinDesktop.ytSignIn() : await popup(id);
   token = r.token; expires = Date.now() + (r.expires || 3600) * 1000 - 60000;
   const c = await api('GET', 'channels', { part: 'snippet', mine: 'true' });
   const ch = c.items && c.items[0];
@@ -27,14 +29,16 @@ export function signOut() {
   if (token) fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(token), { method: 'POST', mode: 'no-cors' }).catch(() => {});
   token = ''; channel = null;
 }
-function popup() {
+function popup(id) {
   const state = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
   const q = new URLSearchParams({
-    client_id: clientId(), redirect_uri: new URL('yt-auth.html', location.href.split('#')[0].split('?')[0]).href,
+    client_id: id, redirect_uri: new URL('yt-auth.html', location.href.split('#')[0].split('?')[0]).href,
     response_type: 'token', scope: SCOPE, state, include_granted_scopes: 'false', prompt: 'select_account',
   });
   const bc = new BroadcastChannel('vsr-yt-auth');
-  const w = window.open('https://accounts.google.com/o/oauth2/v2/auth?' + q, 'vsr-yt', 'width=520,height=680');
+  // a new window per attempt: the previous one may be just about to close itself
+  try { if (lastWin) lastWin.close(); } catch (e) {}
+  const w = lastWin = window.open('https://accounts.google.com/o/oauth2/v2/auth?' + q, 'vsr-yt-' + state.slice(0, 8), 'width=520,height=680');
   if (!w) { bc.close(); return Promise.reject(new Error('The sign-in window was blocked. Allow pop-ups for this site and try again.')); }
   return new Promise((res, rej) => {
     const end = (f, x) => { clearTimeout(tm); bc.close(); f(x); };
